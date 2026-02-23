@@ -1,0 +1,262 @@
+/* Depreciation CSS */
+:root {
+  --dep-primary: #3B82F6;
+  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  --dep-text-primary: #1e293b;
+  --dep-text-secondary: #64748b;
+  --dep-bg-secondary: #f8fafc;
+  --dep-bg-tertiary: #f1f5f9;
+  --dep-border: #e2e8f0;
+  --dep-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+  --dep-spacing-sm: 1rem;
+  --dep-spacing-md: 1.5rem;
+  --dep-spacing-lg: 2rem;
+  --dep-radius-sm: 8px;
+  --dep-radius-md: 12px;
+  --dep-radius-lg: 16px;
+  --dep-radius-xl: 20px;
+}
+
+.depeciation-container {
+  min-height: 100vh;
+  background: var(--dep-bg-secondary);
+  padding: var(--dep-spacing-lg);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--dep-spacing-lg);
+  padding: var(--dep-spacing-lg);
+  background: white;
+  border-radius: var(--dep-radius-xl);
+  box-shadow: var(--dep-shadow-md);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--dep-spacing-md);
+}
+
+.header-icon {
+  color: var(--dep-primary);
+}
+
+.header-content h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.header-content p {
+  color: var(--dep-text-secondary);
+  margin: 0.25rem 0 0 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--dep-spacing-sm);
+}
+
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  border: none;
+  border-radius: var(--dep-radius-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--gradient-blue);
+  color: white;
+}
+
+.btn-secondary {
+  background: white;
+  border: 2px solid var(--dep-border);
+}
+
+.btn-primary-small {
+  padding: 0.5rem 1rem;
+  background: var(--gradient-blue);
+  color: white;
+  border: none;
+  border-radius: var(--dep-radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.btn-icon-danger {
+  padding: 0.5rem;
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+  border: none;
+  border-radius: var(--dep-radius-sm);
+  cursor: pointer;
+}
+
+.alert-success {
+  display: flex;
+  align-items: center;
+  gap: var(--dep-spacing-sm);
+  padding: var(--dep-spacing-md);
+  background: rgba(16, 185, 129, 0.1);
+  border: 2px solid #10B981;
+  border-radius: var(--dep-radius-md);
+  margin-bottom: var(--dep-spacing-lg);
+}
+
+.card {
+  background: white;
+  border-radius: var(--dep-radius-lg);
+  box-shadow: var(--dep-shadow-md);
+  margin-bottom: var(--dep-spacing-lg);
+}
+
+.card-header {
+  padding: var(--dep-spacing-lg);
+  border-bottom: 2px solid var(--dep-bg-tertiary);
+}
+
+.card-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--dep-spacing-md);
+  padding: var(--dep-spacing-lg);
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--dep-border);
+  border-radius: var(--dep-radius-sm);
+}
+
+.table-container {
+  overflow-x: auto;
+  padding: var(--dep-spacing-lg);
+}
+
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.budget-table thead {
+  background: var(--dep-bg-tertiary);
+}
+
+.budget-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.budget-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--dep-border);
+}
+
+.table-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--dep-border);
+  border-radius: var(--dep-radius-sm);
+}
+
+.asset-card {
+  background: var(--dep-bg-secondary);
+  border-radius: var(--dep-radius-lg);
+  padding: var(--dep-spacing-lg);
+  border: 2px solid var(--dep-border);
+  margin-bottom: var(--dep-spacing-md);
+}
+
+.asset-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--dep-spacing-md);
+}
+
+.depreciation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--dep-spacing-md);
+}
+
+.depreciation-table th {
+  padding: 0.75rem;
+  background: white;
+  border-bottom: 2px solid var(--dep-border);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.depreciation-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--dep-border);
+}
+
+.info-card {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+  border-radius: var(--dep-radius-lg);
+  padding: var(--dep-spacing-lg);
+  border: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.info-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: var(--dep-spacing-md);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--dep-spacing-md);
+}
+
+.info-item strong {
+  color: var(--dep-primary);
+}
+
+.info-item p {
+  font-size: 0.938rem;
+  color: var(--dep-text-secondary);
+  line-height: 1.6;
+  margin: 0.5rem 0 0 0;
+}
+
+@media (max-width: 768px) {
+  .depeciation-container {
+    padding: var(--dep-spacing-sm);
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
