@@ -1,12 +1,40 @@
-# React + Vite
+# StrategyCom
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Este repositorio contiene la aplicación StrategyCom con backend y frontend separados.
 
-Currently, two official plugins are available:
+## Estructura principal
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `Backend/` - servidor Express que expone la API.
+- `frontend/` - aplicación React + Vite.
 
-## Expanding the ESLint configuration
+> Nota: la aplicación principal está en `frontend/`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Arranque del backend
+
+```bash
+cd Backend
+npm install
+npm run dev
+```
+
+El backend debe quedar disponible en:
+
+- `http://127.0.0.1:5000/health`
+
+## Arranque del frontend
+
+```bash
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 4173
+```
+
+El frontend debe quedar disponible en:
+
+- `http://127.0.0.1:4173/index.html`
+
+## Recomendaciones
+
+- Usa Node.js `20.19.0` o superior (ideal `22.12.0+`) para el frontend Vite.
+- Si el backend ya está corriendo en el puerto `5000`, deténlo antes de arrancar otra instancia.
+- Si necesitas ejecutar el frontend en otro puerto, ajusta el flag `--port`.

@@ -1,402 +1,486 @@
 /* 
 ARCHIVO: HomePage.jsx
-RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\public\HomePage.jsx
+RUTA: C:\Users\user\Downloads\StrategyCom-main\frontend\src\pages\public\HomePage.jsx
 */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  CheckCircle, 
-  Target, 
-  TrendingUp, 
-  Users, 
-  BarChart3, 
-  Lightbulb, 
-  Shield, 
-  Zap,
+import {
+  ArrowRight,
+  CheckCircle,
+  Target,
+  TrendingUp,
+  Users,
+  BarChart3,
+  Lightbulb,
+  Shield,
   Play,
   Star,
   ChevronDown,
   Award,
   Globe,
-  Briefcase
+  Sparkles,
+  MapPin,
+  Clock,
 } from 'lucide-react';
 import './HomePage.css';
 
+const STATS = [
+  { value: '500+', label: 'Emprendedores' },
+  { value: '50+', label: 'Industrias' },
+  { value: '37+', label: 'Módulos' },
+  { value: '95%', label: 'Satisfacción' },
+];
+
+const FEATURES = [
+  {
+    icon: Target,
+    title: 'Análisis estratégico',
+    desc: 'Canvas, PESTEL, Porter y FODA integrados para decisiones más rápidas y claras.',
+    color: 'violet',
+  },
+  {
+    icon: BarChart3,
+    title: 'Datos de industria local',
+    desc: 'Benchmarks de más de 50 industrias chilenas para comparar tu plan con el mercado real.',
+    color: 'emerald',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Ventajas competitivas',
+    desc: 'Detecta tu ventaja y transforma el análisis en pasos prácticos hacia el crecimiento.',
+    color: 'amber',
+  },
+  {
+    icon: Users,
+    title: 'Diseñado para emprendedores',
+    desc: 'Sin jerga. Sin complejidad extra. Solo foco en lo que necesitas para avanzar.',
+    color: 'rose',
+  },
+  {
+    icon: Lightbulb,
+    title: 'Metodología validada',
+    desc: 'Frameworks reconocidos adaptados a tu realidad, no a una plantilla genérica.',
+    color: 'blue',
+  },
+  {
+    icon: Shield,
+    title: 'Ejecución clara',
+    desc: 'Cada análisis termina con un plan accionable, para que no te quedes solo en ideas.',
+    color: 'indigo',
+  },
+];
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Define tu foco',
+    desc: 'Afina qué problema resuelves y para quién lo haces.',
+    img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=480&q=80',
+  },
+  {
+    num: '02',
+    title: 'Mide tu mercado',
+    desc: 'Descubre las oportunidades y riesgos que rodean tu idea.',
+    img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=480&q=80',
+  },
+  {
+    num: '03',
+    title: 'Elige tu ventaja',
+    desc: 'Identifica lo que te hace único frente a la competencia.',
+    img: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=480&q=80',
+  },
+  {
+    num: '04',
+    title: 'Prepara la ejecución',
+    desc: 'Convierte el análisis en acciones con impacto inmediato.',
+    img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=480&q=80',
+  },
+];
+
+const BENEFITS = [
+  {
+    title: 'Metodología con respaldo académico',
+    desc: 'Frameworks reconocidos y ajustados al ritmo de los emprendedores.',
+  },
+  {
+    title: 'Datos reales del mercado chileno',
+    desc: 'Información aplicable para decisiones defensibles ante clientes e inversores.',
+  },
+  {
+    title: 'Interfaz clara y simple',
+    desc: 'Cada módulo guía tu análisis paso a paso sin saturarte de opciones.',
+  },
+  {
+    title: 'Resultados accionables',
+    desc: 'No hay trabajo sin uso: termina con un plan y tareas concretas.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'María González',
+    role: 'Fundadora · TechStart',
+    city: 'Santiago',
+    rating: 5,
+    content: 'Por fin una herramienta que no asume que soy MBA. Pude estructurar mi pitch para inversores en una tarde.',
+    img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80',
+  },
+  {
+    name: 'Carlos Mendoza',
+    role: 'CEO · GreenSolutions',
+    city: 'Valparaíso',
+    rating: 5,
+    content: 'Tener Canvas, Porter y FODA integrados me ahorró semanas. Los datos de industria son un diferencial enorme.',
+    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80',
+  },
+  {
+    name: 'Ana Rodríguez',
+    role: 'Emprendedora · FoodTech',
+    city: 'Concepción',
+    rating: 5,
+    content: 'Los benchmarks reales me dieron argumentos concretos. Antes los inventaba, ahora los sé.',
+    img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80',
+  },
+];
+
+const CITIES = ['Santiago', 'Valparaíso', 'Concepción', 'Temuco', 'Antofagasta', 'La Serena'];
+
+const AnimatedCounter = ({ target }) => {
+  const [value, setValue] = useState('0');
+  const ref = useRef(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || started.current) return;
+
+        started.current = true;
+        const prefix = target.match(/^[^0-9]*/)?.[0] || '';
+        const suffix = target.match(/[^0-9]*$/)?.[0] || '';
+        const number = parseFloat(target.replace(/[^0-9.]/g, '')) || 0;
+        const steps = 50;
+        let frame = 0;
+
+        const tick = () => {
+          frame += 1;
+          const current = (number / steps) * frame;
+          if (frame >= steps) {
+            setValue(`${prefix}${target}${suffix}`);
+            return;
+          }
+          setValue(`${prefix}${current.toFixed(target.includes('.') ? 1 : 0)}${suffix}`);
+          requestAnimationFrame(tick);
+        };
+
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.35 }
+    );
+
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return <span ref={ref}>{value}</span>;
+};
+
 const HomePage = () => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
   useEffect(() => {
-    setIsVisible(true);
+    setVisible(true);
   }, []);
 
-  const features = [
-    {
-      icon: Target,
-      title: "Análisis Estratégico Integral",
-      description: "Canvas, PESTEL, Porter, FODA y más herramientas en una plataforma unificada",
-      color: "blue"
-    },
-    {
-      icon: BarChart3,
-      title: "Datos Financieros Reales",
-      description: "Factores críticos con datos reales de industrias para decisiones informadas",
-      color: "green"
-    },
-    {
-      icon: TrendingUp,
-      title: "Ventajas Competitivas",
-      description: "Identifica y desarrolla ventajas sustentables basadas en análisis profundo",
-      color: "purple"
-    },
-    {
-      icon: Users,
-      title: "Para Emprendedores",
-      description: "Diseñado específicamente para startups y pequeñas empresas en crecimiento",
-      color: "orange"
-    },
-    {
-      icon: Lightbulb,
-      title: "Metodología Probada",
-      description: "Basado en frameworks académicos y mejores prácticas empresariales",
-      color: "red"
-    },
-    {
-      icon: Shield,
-      title: "Plan de Acción Claro",
-      description: "Convierte el análisis en estrategias concretas y pasos implementables",
-      color: "indigo"
-    }
-  ];
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveTestimonial((current) => (current + 1) % TESTIMONIALS.length);
+    }, 5200);
+    return () => window.clearInterval(interval);
+  }, []);
 
-  const steps = [
-    {
-      number: "01",
-      title: "Define el Problema",
-      description: "Identifica claramente el problema que tu emprendimiento busca resolver"
-    },
-    {
-      number: "02", 
-      title: "Analiza el Entorno",
-      description: "Usa PESTEL y Porter para entender el mercado y la competencia"
-    },
-    {
-      number: "03",
-      title: "Identifica Factores Críticos",
-      description: "Descubre qué elementos son clave para el éxito en tu industria"
-    },
-    {
-      number: "04",
-      title: "Desarrolla Ventajas",
-      description: "Crea ventajas competitivas sustentables basadas en tu análisis"
-    }
-  ];
-
-  const testimonials = [
-    {
-      name: "María González",
-      role: "Fundadora, TechStart",
-      content: "StrategyCom me ayudó a estructurar mi idea de negocio de manera profesional. Las herramientas son intuitivas y los resultados, increíbles.",
-      rating: 5
-    },
-    {
-      name: "Carlos Mendoza", 
-      role: "CEO, GreenSolutions",
-      content: "La integración de todas las metodologías en una plataforma me ahorró semanas de trabajo. Recomendado 100%.",
-      rating: 5
-    },
-    {
-      name: "Ana Rodríguez",
-      role: "Emprendedora, FoodTech",
-      content: "Los datos financieros reales me dieron la confianza necesaria para presentar mi plan a inversores.",
-      rating: 5
-    }
-  ];
-
-  const stats = [
-    { number: "500+", label: "Emprendedores" },
-    { number: "50+", label: "Industrias" },
-    { number: "9", label: "Metodologías" },
-    { number: "95%", label: "Satisfacción" }
-  ];
+  const scrollToFeatures = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="homepage">
-      {/* Hero Section */}
-      <section className="hero-section">
-        <div className="hero-background">
-          <div className="hero-gradient"></div>
-          <div className="hero-pattern"></div>
+    <div className="hp">
+      <section className="hp-hero">
+        <div className="hp-hero__bg">
+          <img
+            src="https://images.unsplash.com/photo-1553484771-371a605b060b?w=1920&q=85"
+            alt="Equipo colaborando en planificación estratégica"
+            className="hp-hero__bg-img"
+          />
+          <div className="hp-hero__overlay" />
         </div>
-        
-        <div className="hero-content">
-          <div className="hero-badge">
-            <span className="badge-text">Plataforma #1 para Emprendedores</span>
-            <Award size={16} />
+
+        <div className={`hp-hero__inner ${visible ? 'is-visible' : ''}`}>
+          <div className="hp-hero__badge">
+            <Sparkles size={14} />
+            Plataforma estratégica para emprendedores chilenos
           </div>
-          
-          <h1 className={`hero-title ${isVisible ? 'animate-in' : ''}`}>
-            Transforma tu Idea en un
-            <span className="title-highlight"> Plan Estratégico</span>
-            <br />Profesional
+
+          <h1 className="hp-hero__title">
+            Claridad estratégica
+            <br />
+            <em>cuando más la necesitas.</em>
           </h1>
-          
-          <p className={`hero-subtitle ${isVisible ? 'animate-in' : ''}`}>
-            La plataforma integral que combina las mejores metodologías de análisis estratégico 
-            para convertir tu emprendimiento en un negocio exitoso y sustentable.
+
+          <p className="hp-hero__sub">
+            StrategyCom reúne las mejores metodologías de planificación en una sola plataforma,
+            diseñada para quienes quieren avanzar con foco y resultados.
           </p>
-          
-          <div className={`hero-actions ${isVisible ? 'animate-in' : ''}`}>
-            <Link to="/problem-analysis" className="cta-primary">
-              Comenzar Ahora
-              <ArrowRight size={20} />
+
+          <div className="hp-hero__actions">
+            <Link to="/problem-analysis" className="btn btn--primary">
+              Comenzar ahora <ArrowRight size={18} />
             </Link>
-            
-            <button className="cta-secondary">
-              <Play size={18} />
-              Ver Demo
+            <button type="button" className="btn btn--ghost" onClick={scrollToFeatures}>
+              <span className="btn__play">
+                <Play size={13} fill="currentColor" />
+              </span>
+              Ver cómo funciona
             </button>
           </div>
-          
-          <div className="hero-stats">
-            {stats.map((stat, index) => (
-              <div key={index} className="stat-item">
-                <span className="stat-number">{stat.number}</span>
-                <span className="stat-label">{stat.label}</span>
+
+          <div className="hp-hero__stats">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="hp-hero__stat">
+                <strong>
+                  <AnimatedCounter target={stat.value} />
+                </strong>
+                <span>{stat.label}</span>
               </div>
             ))}
           </div>
         </div>
-        
-        <div className="scroll-indicator">
-          <ChevronDown size={24} />
+
+        <button type="button" className="hp-hero__scroll" onClick={scrollToFeatures} aria-label="Bajar al contenido">
+          <ChevronDown size={22} />
+        </button>
+      </section>
+
+      <div className="hp-strip">
+        <div className="hp-strip__inner">
+          <span className="hp-strip__lbl">Emprendedores de</span>
+          {CITIES.map((city) => (
+            <span key={city} className="hp-strip__city">
+              <MapPin size={11} />
+              {city}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section id="features" className="hp-section hp-features">
+        <div className="hp-container">
+          <div className="hp-head">
+            <p className="hp-head__eyebrow">Herramientas</p>
+            <h2 className="hp-head__title">
+              Todo lo que necesitas,
+              <br />
+              <em>en un solo lugar.</em>
+            </h2>
+            <p className="hp-head__sub">
+              Un espacio pensado para avanzar desde el análisis hacia la ejecución sin perder el foco.
+            </p>
+          </div>
+
+          <div className="hp-features__grid">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <article key={feature.title} className={`hp-feat hp-feat--${feature.color}`}>
+                  <div className="hp-feat__icon">
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="hp-feat__title">{feature.title}</h3>
+                  <p className="hp-feat__desc">{feature.desc}</p>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="features-section">
-        <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">
-              Todo lo que necesitas para 
-              <span className="text-gradient"> Triunfar</span>
+      <section className="hp-section hp-how">
+        <div className="hp-container">
+          <div className="hp-head">
+            <p className="hp-head__eyebrow">El proceso</p>
+            <h2 className="hp-head__title">
+              De la idea al plan,
+              <br />
+              <em>paso a paso.</em>
             </h2>
-            <p className="section-subtitle">
-              Herramientas profesionales diseñadas específicamente para emprendedores ambiciosos
+            <p className="hp-head__sub">
+              Un flujo estructurado que te guía desde la pregunta inicial hasta una estrategia ejecutable.
             </p>
           </div>
-          
-          <div className="features-grid">
-            {features.map((feature, index) => (
-              <div key={index} className={`feature-card ${feature.color}`}>
-                <div className="feature-icon">
-                  <feature.icon size={24} />
+
+          <div className="hp-steps">
+            {STEPS.map((step) => (
+              <article key={step.num} className="hp-step">
+                <div className="hp-step__img-wrap">
+                  <img src={step.img} alt={step.title} className="hp-step__img" loading="lazy" />
+                  <span className="hp-step__num">{step.num}</span>
                 </div>
-                <h3 className="feature-title">{feature.title}</h3>
-                <p className="feature-description">{feature.description}</p>
-                <div className="feature-glow"></div>
-              </div>
+                <h3 className="hp-step__title">{step.title}</h3>
+                <p className="hp-step__desc">{step.desc}</p>
+              </article>
             ))}
+          </div>
+
+          <div className="hp-how__foot">
+            <Link to="/problem-analysis" className="btn btn--primary">
+              Iniciar proceso estratégico <ArrowRight size={18} />
+            </Link>
+            <span className="hp-how__time">
+              <Clock size={14} /> Primera sesión: ~30 min
+            </span>
           </div>
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="how-it-works-section">
-        <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">
-              Cómo Funciona
-              <span className="text-gradient"> StrategyCom</span>
-            </h2>
-            <p className="section-subtitle">
-              Un proceso simple y estructurado para desarrollar tu estrategia empresarial
-            </p>
-          </div>
-          
-          <div className="steps-container">
-            {steps.map((step, index) => (
-              <div key={index} className="step-item">
-                <div className="step-number">{step.number}</div>
-                <div className="step-content">
-                  <h3 className="step-title">{step.title}</h3>
-                  <p className="step-description">{step.description}</p>
+      <section className="hp-section hp-benefits">
+        <div className="hp-container hp-benefits__grid">
+          <div className="hp-benefits__img-col">
+            <div className="hp-benefits__img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=85"
+                alt="Equipo trabajando en estrategia"
+                className="hp-benefits__img"
+                loading="lazy"
+              />
+              <div className="hp-benefits__pill hp-benefits__pill--1">
+                <Award size={16} />
+                <div>
+                  <strong>+500</strong>
+                  <span>emprendedores</span>
                 </div>
-                {index < steps.length - 1 && <div className="step-connector"></div>}
               </div>
-            ))}
+              <div className="hp-benefits__pill hp-benefits__pill--2">
+                <Globe size={16} />
+                <div>
+                  <strong>95%</strong>
+                  <span>satisfacción</span>
+                </div>
+              </div>
+            </div>
           </div>
-          
-          <div className="process-cta">
-            <Link to="/problem-analysis" className="cta-primary">
-              Iniciar Proceso Estratégico
-              <ArrowRight size={20} />
+
+          <div className="hp-benefits__text">
+            <p className="hp-head__eyebrow">Por qué StrategyCom</p>
+            <h2 className="hp-benefits__title">
+              Diseñado para emprendedores,
+              <br />
+              <em>no para consultores.</em>
+            </h2>
+            <p className="hp-benefits__lead">
+              Las metodologías existen desde hace décadas. El problema es que muchas veces estaban reservadas para
+              grandes empresas. StrategyCom las pone al alcance de tu estrategia.
+            </p>
+            <ul className="hp-benefits__list">
+              {BENEFITS.map((benefit) => (
+                <li key={benefit.title} className="hp-benefits__item">
+                  <CheckCircle size={18} className="hp-benefits__check" />
+                  <div>
+                    <strong>{benefit.title}</strong>
+                    <p>{benefit.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link to="/problem-analysis" className="btn btn--primary hp-benefits__cta">
+              Empezar ahora <ArrowRight size={18} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section className="benefits-section">
-        <div className="container">
-          <div className="benefits-content">
-            <div className="benefits-text">
-              <h2 className="benefits-title">
-                ¿Por qué elegir
-                <span className="text-gradient"> StrategyCom?</span>
-              </h2>
-              
-              <div className="benefits-list">
-                <div className="benefit-item">
-                  <CheckCircle className="benefit-check" />
+      <section className="hp-section hp-testi">
+        <div className="hp-container">
+          <div className="hp-head">
+            <p className="hp-head__eyebrow">Testimonios</p>
+            <h2 className="hp-head__title">
+              Lo que dicen quienes
+              <br />
+              <em>ya lo están usando.</em>
+            </h2>
+          </div>
+
+          <div className="hp-testi__grid">
+            {TESTIMONIALS.map((testimonial, index) => (
+              <article
+                key={testimonial.name}
+                className={`hp-testi__card ${index === activeTestimonial ? 'is-active' : ''}`}
+                onClick={() => setActiveTestimonial(index)}
+              >
+                <div className="hp-testi__stars">
+                  {Array.from({ length: testimonial.rating }).map((_, starIndex) => (
+                    <Star key={starIndex} size={14} fill="currentColor" />
+                  ))}
+                </div>
+                <blockquote className="hp-testi__quote">"{testimonial.content}"</blockquote>
+                <div className="hp-testi__author">
+                  <img src={testimonial.img} alt={testimonial.name} className="hp-testi__avatar" />
                   <div>
-                    <h4>Metodología Académica Probada</h4>
-                    <p>Basado en frameworks reconocidos mundialmente</p>
+                    <strong>{testimonial.name}</strong>
+                    <span>{testimonial.role}</span>
+                    <span className="hp-testi__city">
+                      <MapPin size={11} />
+                      {testimonial.city}
+                    </span>
                   </div>
                 </div>
-                
-                <div className="benefit-item">
-                  <CheckCircle className="benefit-check" />
-                  <div>
-                    <h4>Datos Financieros Reales</h4>
-                    <p>Información actual de más de 50 industrias</p>
-                  </div>
-                </div>
-                
-                <div className="benefit-item">
-                  <CheckCircle className="benefit-check" />
-                  <div>
-                    <h4>Interfaz Intuitiva y Moderna</h4>
-                    <p>Diseño centrado en la experiencia del usuario</p>
-                  </div>
-                </div>
-                
-                <div className="benefit-item">
-                  <CheckCircle className="benefit-check" />
-                  <div>
-                    <h4>Resultados Implementables</h4>
-                    <p>No solo análisis, sino planes de acción concretos</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="benefits-visual">
-              <div className="visual-card main-card">
-                <div className="card-header">
-                  <Briefcase size={24} />
-                  <span>Tu Plan Estratégico</span>
-                </div>
-                <div className="card-progress">
-                  <div className="progress-item completed">
-                    <CheckCircle size={16} />
-                    <span>Análisis del Problema</span>
-                  </div>
-                  <div className="progress-item completed">
-                    <CheckCircle size={16} />
-                    <span>Canvas Method</span>
-                  </div>
-                  <div className="progress-item active">
-                    <div className="progress-dot active"></div>
-                    <span>Análisis PESTEL</span>
-                  </div>
-                  <div className="progress-item">
-                    <div className="progress-dot"></div>
-                    <span>5 Fuerzas Porter</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="visual-card stats-card">
-                <Globe size={20} />
-                <span className="stats-number">85%</span>
-                <span className="stats-label">Éxito Empresarial</span>
-              </div>
-              
-              <div className="visual-card trend-card">
-                <TrendingUp size={20} />
-                <div className="trend-line"></div>
-              </div>
-            </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hp-testi__nav">
+            {TESTIMONIALS.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`hp-testi__dot ${index === activeTestimonial ? 'is-active' : ''}`}
+                onClick={() => setActiveTestimonial(index)}
+                aria-label={`Mostrar testimonio ${index + 1}`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="testimonials-section">
-        <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">
-              Lo que dicen nuestros
-              <span className="text-gradient"> Emprendedores</span>
-            </h2>
-          </div>
-          
-          <div className="testimonial-container">
-            <div className="testimonial-content">
-              <div className="testimonial-stars">
-                {[...Array(testimonials[activeTestimonial].rating)].map((_, i) => (
-                  <Star key={i} size={20} fill="currentColor" />
-                ))}
-              </div>
-              
-              <blockquote className="testimonial-quote">
-                "{testimonials[activeTestimonial].content}"
-              </blockquote>
-              
-              <div className="testimonial-author">
-                <div className="author-info">
-                  <h4 className="author-name">{testimonials[activeTestimonial].name}</h4>
-                  <p className="author-role">{testimonials[activeTestimonial].role}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="testimonial-navigation">
-              {testimonials.map((_, index) => (
-                <button 
-                  key={index}
-                  className={`nav-dot ${activeTestimonial === index ? 'active' : ''}`}
-                  onClick={() => setActiveTestimonial(index)}
-                />
-              ))}
-            </div>
-          </div>
+      <section className="hp-cta">
+        <div className="hp-cta__bg">
+          <img
+            src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1920&q=80"
+            alt="Personas trabajando en planificación estratégica"
+            className="hp-cta__bg-img"
+          />
+          <div className="hp-cta__overlay" />
         </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="cta-section">
-        <div className="cta-background">
-          <div className="cta-gradient"></div>
-          <div className="cta-pattern"></div>
-        </div>
-        
-        <div className="container">
-          <div className="cta-content">
-            <h2 className="cta-title">
-              ¿Listo para transformar tu idea en realidad?
-            </h2>
-            <p className="cta-subtitle">
-              Únete a cientos de emprendedores que ya están construyendo el futuro con StrategyCom
-            </p>
-            
-            <div className="cta-actions">
-              <Link to="/problem-analysis" className="cta-primary large">
-                Empezar Gratis Ahora
-                <ArrowRight size={24} />
-              </Link>
-              
-              <Link to="/about" className="cta-secondary">
-                Conocer Más del Proyecto
-              </Link>
-            </div>
-            
-            <p className="cta-note">
-              Sin tarjeta de crédito • Acceso inmediato • Soporte incluido
-            </p>
+        <div className="hp-cta__inner">
+          <span className="hp-cta__badge">
+            <Award size={14} /> Sin tarjeta de crédito · Acceso inmediato
+          </span>
+          <h2 className="hp-cta__title">
+            Tu negocio merece
+            <br />
+            <em>una estrategia real.</em>
+          </h2>
+          <p className="hp-cta__sub">
+            Únete a los emprendedores que ya tienen claridad sobre hacia dónde van y cómo llegar ahí.
+          </p>
+          <div className="hp-cta__actions">
+            <Link to="/problem-analysis" className="btn btn--cta">
+              Empezar gratis ahora <ArrowRight size={20} />
+            </Link>
+            <Link to="/about" className="btn btn--cta-ghost">
+              Conocer el proyecto
+            </Link>
           </div>
         </div>
       </section>

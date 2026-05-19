@@ -3,17 +3,17 @@
 /* ============================================================ */
 :root {
   --navbar-height: 70px;
-  --navbar-bg: #ffffff;
+  --navbar-bg: var(--c-surface);
   --navbar-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   --navbar-scrolled-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  --primary-color: #3B82F6;
-  --primary-hover: #2563EB;
-  --text-color: #1e293b;
-  --text-secondary: #64748b;
-  --border-color: #e2e8f0;
-  --success-color: #10B981;
-  --danger-color: #EF4444;
-  --warning-color: #F59E0B;
+  --primary-color: var(--c-blue);
+  --primary-hover: var(--c-violet);
+  --text-color: var(--c-ink);
+  --text-secondary: var(--c-ink-2);
+  --border-color: var(--c-border);
+  --success-color: var(--c-emerald);
+  --danger-color: var(--c-rose);
+  --warning-color: var(--c-amber);
   --transition-speed: 0.3s;
   --z-navbar: 1000;
   --z-dropdown: 1001;
@@ -35,9 +35,9 @@
 
 .scroll-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(90deg, var(--c-blue) 0%, var(--c-violet-lt) 100%);
   transition: width 0.1s ease-out;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
 }
 
 /* ============================================================ */
@@ -103,7 +103,7 @@
 .brand-text {
   font-size: 1.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, #8B5CF6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -148,7 +148,7 @@
   transform: translateX(-50%) scaleX(0);
   width: 80%;
   height: 2px;
-  background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(90deg, var(--c-blue) 0%, #8B5CF6 100%);
   transition: transform var(--transition-speed) ease;
 }
 
@@ -274,7 +274,7 @@
   top: 0;
   width: 3px;
   height: 100%;
-  background: linear-gradient(180deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(180deg, var(--c-blue) 0%, #8B5CF6 100%);
   transform: scaleY(0);
   transition: transform 0.2s ease;
 }
@@ -345,7 +345,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, #8B5CF6 100%);
   display: flex;
   align-items: center;
   justify-content: center;

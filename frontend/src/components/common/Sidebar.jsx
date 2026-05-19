@@ -1,10 +1,22 @@
-// frontend/src/components/common/Sidebar.jsx
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  BarChart3, Target, MessageSquare, Users, Calendar, FileText, 
-  TrendingUp, Brain, Lightbulb, PieChart, Building, DollarSign,
-  ChevronDown, ChevronRight, Compass, Flag
+import {
+  BarChart3,
+  Target,
+  MessageSquare,
+  Users,
+  Calendar,
+  FileText,
+  TrendingUp,
+  Brain,
+  Lightbulb,
+  PieChart,
+  Building,
+  DollarSign,
+  ChevronDown,
+  ChevronRight,
+  Compass,
+  Flag
 } from 'lucide-react';
 import './Sidebar.css';
 
@@ -17,13 +29,6 @@ const Sidebar = ({ isOpen, onClose }) => {
     operations: false,
     financial: false
   });
-
-  const toggleSection = (section) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
 
   const menuItems = [
     {
@@ -86,7 +91,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       type: 'section',
       expanded: expandedSections.operations,
       items: [
-        { id: 'operations-objectives', label: 'Objetivos Operacionales', icon: Target, path: '/Operations-objectives' },
+        { id: 'operations-objectives', label: 'Objetivos Operacionales', icon: Target, path: '/operations-objectives' },
         { id: 'flow-diagram', label: 'Diagrama de Flujo', icon: TrendingUp, path: '/flow-diagram' },
         { id: 'gantt-chart', label: 'Cronograma Gantt', icon: Calendar, path: '/gantt-chart' },
         { id: 'operations-budget', label: 'Presupuesto Operacional', icon: DollarSign, path: '/operations-budget' }
@@ -114,24 +119,43 @@ const Sidebar = ({ isOpen, onClose }) => {
     }
   ];
 
+  React.useEffect(() => {
+    const currentSection = menuItems.find(
+      (section) =>
+        section.type === 'section' &&
+        section.items.some((item) => item.path === location.pathname)
+    );
+
+    if (currentSection) {
+      setExpandedSections((prev) => ({
+        ...prev,
+        [currentSection.id]: true
+      }));
+    }
+  }, [location.pathname]);
+
+  const handleToggle = (sectionId) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId]
+    }));
+  };
+
+  const isActive = (path) => location.pathname === path;
+
   const NavItem = ({ item, isSubItem = false }) => {
-    const isActive = location.pathname === item.path;
+    const active = isActive(item.path);
     const Icon = item.icon;
 
     return (
       <Link
         to={item.path}
-        onClick={() => {
-          if (onClose) onClose();
-        }}
-        className={`w-full flex items-center space-x-3 px-4 py-3 text-left rounded-lg transition-colors ${
-          isActive
-            ? 'bg-blue-600 text-white shadow-lg'
-            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
-        } ${isSubItem ? 'ml-4 text-sm' : ''}`}
+        onClick={onClose}
+        className={`nav-item ${isSubItem ? 'nav-item-sub' : ''} ${active ? 'active' : ''}`}
+        aria-current={active ? 'page' : undefined}
       >
-        <Icon size={isSubItem ? 16 : 18} />
-        <span className={`${isSubItem ? 'text-sm' : ''}`}>{item.label}</span>
+        <Icon className={isSubItem ? 'nav-icon-sub' : 'nav-icon'} />
+        <span>{item.label}</span>
       </Link>
     );
   };
@@ -142,69 +166,58 @@ const Sidebar = ({ isOpen, onClose }) => {
 
     return (
       <button
-        onClick={() => toggleSection(section.id)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+        type="button"
+        onClick={() => handleToggle(section.id)}
+        className={`section-header ${section.expanded ? 'expanded' : ''}`}
       >
-        <div className="flex items-center space-x-3">
-          <Icon size={18} />
-          <span className="font-medium">{section.label}</span>
+        <div className="section-header-content">
+          <Icon className="section-icon" />
+          <span>{section.label}</span>
         </div>
-        <ChevronIcon size={16} />
+        <ChevronIcon className="chevron-icon" />
       </button>
     );
   };
 
   return (
     <>
-      {/* Overlay para móvil */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={onClose}
-        />
-      )}
+      {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
 
-      {/* Sidebar */}
-      <aside
-        className={`fixed top-16 left-0 h-full bg-white border-r border-gray-200 w-64 transform transition-transform duration-300 ease-in-out z-50 lg:translate-x-0 lg:static lg:z-auto ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="h-full overflow-y-auto">
-          <nav className="p-4 space-y-2">
-            {menuItems.map((item) => (
-              <div key={item.id}>
-                {item.type === 'single' ? (
-                  <NavItem item={item} />
-                ) : (
-                  <div className="space-y-1">
-                    <SectionHeader section={item} />
-                    {item.expanded && (
-                      <div className="space-y-1 ml-2">
-                        {item.items.map((subItem) => (
-                          <NavItem key={subItem.id} item={subItem} isSubItem />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
+      <aside className={`sidebar-container ${isOpen ? 'open' : ''}`} aria-label="Panel de navegación">
+        <div className="sidebar-brand">
+          <div>
+            <p className="sidebar-brand-title">StrategyCom</p>
+            <p className="sidebar-brand-subtitle">Centro de toma de decisiones</p>
+          </div>
+          <span className="sidebar-brand-tag">Beta</span>
+        </div>
 
-          {/* Footer del sidebar */}
-          <div className="p-4 border-t border-gray-200 mt-auto">
-            <div className="bg-blue-50 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-blue-800 mb-1">
-                ¿Necesitas ayuda?
-              </h4>
-              <p className="text-xs text-blue-600 mb-2">
-                Consulta nuestra documentación
-              </p>
-              <button className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors">
-                Ver Guías
-              </button>
+        <nav className="sidebar-nav" role="navigation" aria-label="Menú principal">
+          {menuItems.map((item) => (
+            <div key={item.id}>
+              {item.type === 'single' ? (
+                <NavItem item={item} />
+              ) : (
+                <div className="section-group">
+                  <SectionHeader section={item} />
+                  {item.expanded && (
+                    <div className="sub-items-container">
+                      {item.items.map((subItem) => (
+                        <NavItem key={subItem.id} item={subItem} isSubItem />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="help-card">
+            <h4 className="help-card-title">¿Necesitas ayuda?</h4>
+            <p className="help-card-text">Consulta la documentación estratégica y guías rápidas.</p>
+            <button type="button" className="help-card-button">Ver guías</button>
           </div>
         </div>
       </aside>
