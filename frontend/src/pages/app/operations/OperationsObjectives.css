@@ -3,29 +3,29 @@
 /* ============================================================ */
 :root {
   /* Colores principales */
-  --ops-primary: #3B82F6;
-  --ops-primary-hover: #2563EB;
+  --ops-primary: var(--c-blue);
+  --ops-primary-hover: var(--c-blue);
   --ops-primary-light: rgba(59, 130, 246, 0.1);
   
   /* Gradientes */
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
   --gradient-purple: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  --gradient-red: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
+  --gradient-red: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
   
   /* Colores de texto */
-  --ops-text-primary: #1e293b;
-  --ops-text-secondary: #64748b;
+  --ops-text-primary: var(--c-ink);
+  --ops-text-secondary: var(--c-ink-2);
   --ops-text-tertiary: #94a3b8;
   
   /* Colores de fondo */
-  --ops-bg-primary: #ffffff;
-  --ops-bg-secondary: #f8fafc;
+  --ops-bg-primary: var(--c-surface);
+  --ops-bg-secondary: var(--c-bg);
   --ops-bg-tertiary: #f1f5f9;
   
   /* Bordes y sombras */
-  --ops-border: #e2e8f0;
+  --ops-border: var(--c-border);
   --ops-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
   --ops-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --ops-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -338,12 +338,12 @@
 
 .kpi-card.gradient-blue .kpi-icon {
   background: rgba(59, 130, 246, 0.1);
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .kpi-card.gradient-green .kpi-icon {
   background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .kpi-card.gradient-purple .kpi-icon {
@@ -353,7 +353,7 @@
 
 .kpi-card.gradient-orange .kpi-icon {
   background: rgba(245, 158, 11, 0.1);
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .kpi-content {
@@ -542,7 +542,7 @@
 }
 
 .star-icon {
-  color: #F59E0B;
+  color: var(--c-amber);
   animation: starPulse 2s ease-in-out infinite;
 }
 
@@ -764,12 +764,12 @@
 /* Status Badges */
 .status-badge.status-blue {
   background: rgba(59, 130, 246, 0.1);
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .status-badge.status-green {
   background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .status-badge.status-purple {
@@ -784,28 +784,28 @@
 
 .status-badge.status-orange {
   background: rgba(245, 158, 11, 0.1);
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .status-badge.status-red {
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 /* Priority Badges */
 .priority-badge.priority-alta {
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .priority-badge.priority-media {
   background: rgba(245, 158, 11, 0.1);
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .priority-badge.priority-baja {
   background: rgba(59, 130, 246, 0.1);
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 /* ============================================================ */
@@ -1056,7 +1056,7 @@
   gap: 0.5rem;
   padding: 0.375rem 0.75rem;
   background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  color: var(--c-emerald);
   border-radius: 50px;
   font-size: 0.813rem;
   font-weight: 600;
@@ -1064,7 +1064,7 @@
 
 .days-remaining.urgent {
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 /* ============================================================ */
@@ -1102,8 +1102,8 @@
 }
 
 .btn-action.danger:hover {
-  border-color: #EF4444;
-  color: #EF4444;
+  border-color: var(--c-rose);
+  color: var(--c-rose);
   background: rgba(239, 68, 68, 0.1);
 }
 
@@ -1191,7 +1191,7 @@
 
 .milestone.completed {
   background: var(--gradient-green);
-  border-color: #10B981;
+  border-color: var(--c-emerald);
   color: white;
 }
 
@@ -1221,17 +1221,17 @@
 
 .insight-card.insight-success {
   background: rgba(16, 185, 129, 0.05);
-  border-color: #10B981;
+  border-color: var(--c-emerald);
 }
 
 .insight-card.insight-warning {
   background: rgba(245, 158, 11, 0.05);
-  border-color: #F59E0B;
+  border-color: var(--c-amber);
 }
 
 .insight-card.insight-info {
   background: rgba(59, 130, 246, 0.05);
-  border-color: #3B82F6;
+  border-color: var(--c-blue);
 }
 
 .insight-icon {
@@ -1239,15 +1239,15 @@
 }
 
 .insight-card.insight-success .insight-icon {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .insight-card.insight-warning .insight-icon {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .insight-card.insight-info .insight-icon {
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .insight-content h4 {

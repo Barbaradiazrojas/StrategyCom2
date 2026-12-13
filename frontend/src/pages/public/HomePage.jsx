@@ -147,7 +147,7 @@ const TESTIMONIALS = [
 const CITIES = ['Santiago', 'Valparaíso', 'Concepción', 'Temuco', 'Antofagasta', 'La Serena'];
 
 const AnimatedCounter = ({ target }) => {
-  const [value, setValue] = useState('0');
+  const [value, setValue] = useState(target);
   const ref = useRef(null);
   const started = useRef(false);
 
@@ -167,7 +167,7 @@ const AnimatedCounter = ({ target }) => {
           frame += 1;
           const current = (number / steps) * frame;
           if (frame >= steps) {
-            setValue(`${prefix}${target}${suffix}`);
+          setValue(target);
             return;
           }
           setValue(`${prefix}${current.toFixed(target.includes('.') ? 1 : 0)}${suffix}`);

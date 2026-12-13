@@ -23,13 +23,13 @@ import {
   EyeOff
 } from 'lucide-react';
 import './Navbar.css';
+import { useAuth } from '../../context/AuthContext';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState(null);
+  const [loginError, setLoginError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -41,6 +41,7 @@ const Navbar = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isAuthenticated, login, logout } = useAuth();
   const userMenuRef = useRef(null);
   const loginModalRef = useRef(null);
 
@@ -69,16 +70,6 @@ const Navbar = () => {
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    const userData = localStorage.getItem('userData');
-    
-    if (token && userData) {
-      setIsAuthenticated(true);
-      setUser(JSON.parse(userData));
-    }
   }, []);
 
 const navigationItems = [
@@ -117,7 +108,7 @@ const navigationItems = [
       { name: 'Presupuesto de Marketing', path: '/marketing-budget', section: 'Plan de Marketing' },
       
       // ========== PLAN DE OPERACIONES  ==========
-      { name: 'Objetivos de Operaciones', path: '/Operations-objectives', section: 'Plan de Operaciones' },
+      { name: 'Objetivos de Operaciones', path: '/operations-objectives', section: 'Plan de Operaciones' },
       { name: 'Procesos Operativos', path: '/operational-processes', section: 'Plan de Operaciones' },
       { name: 'Capacidad y Recursos', path: '/capacity-resources', section: 'Plan de Operaciones' },
       { name: 'Control de Calidad', path: '/quality-control', section: 'Plan de Operaciones' },
@@ -142,40 +133,24 @@ const navigationItems = [
       ...prev,
       [name]: value
     }));
+    setLoginError('');
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    
-    try {
-      if (loginForm.email && loginForm.password) {
-        const mockUser = {
-          id: 1,
-          name: 'Juan Pérez',
-          email: loginForm.email,
-          avatar: null
-        };
-        
-        localStorage.setItem('authToken', 'mock-token-123');
-        localStorage.setItem('userData', JSON.stringify(mockUser));
-        
-        setIsAuthenticated(true);
-        setUser(mockUser);
-        setIsLoginModalOpen(false);
-        setLoginForm({ email: '', password: '' });
-        
-        navigate('/dashboard');
-      }
-    } catch (error) {
-      console.error('Error en login:', error);
+    const result = await login(loginForm);
+    if (!result.success) {
+      setLoginError(result.message);
+      return;
     }
+    setLoginError('');
+    setIsLoginModalOpen(false);
+    setLoginForm({ email: '', password: '' });
+    navigate('/dashboard');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userData');
-    setIsAuthenticated(false);
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
     setIsUserMenuOpen(false);
     navigate('/');
   };
@@ -283,9 +258,9 @@ const navigationItems = [
                       <p className="user-email">{user?.email}</p>
                     </div>
                     <div className="dropdown-divider" />
-                    <button className="dropdown-item" onClick={() => navigate('/profile')}>
+                    <button className="dropdown-item" onClick={() => navigate('/dashboard')}>
                       <Settings size={16} />
-                      Configuración
+                      Mi panel
                     </button>
                     <button className="dropdown-item logout" onClick={handleLogout}>
                       <LogOut size={16} />
@@ -417,13 +392,15 @@ const navigationItems = [
                 </div>
               </div>
 
+              {loginError && <p className="login-error" role="alert">{loginError}</p>}
+
               <button type="submit" className="login-submit">
                 Ingresar
               </button>
 
               <div className="modal-footer">
-                <p>¿No tienes cuenta? <a href="/register">Regístrate aquí</a></p>
-                <p><a href="/forgot-password">¿Olvidaste tu contraseña?</a></p>
+                <p>¿No tienes cuenta? <Link to="/register" onClick={() => setIsLoginModalOpen(false)}>Regístrate aquí</Link></p>
+                <p><Link to="/forgot-password" onClick={() => setIsLoginModalOpen(false)}>¿Olvidaste tu contraseña?</Link></p>
               </div>
             </form>
           </div>

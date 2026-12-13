@@ -5,7 +5,7 @@
   max-width: 1600px;
   margin: 0 auto;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--c-bg);
 }
 
 /* Header */
@@ -40,12 +40,12 @@
 .policies-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.5rem 0;
 }
 
 .policies-header p {
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0;
 }
 
@@ -79,8 +79,8 @@
 
 .action-button.secondary {
   background: white;
-  color: #1e293b;
-  border: 2px solid #e2e8f0;
+  color: var(--c-ink);
+  border: 2px solid var(--c-border);
 }
 
 .action-button.secondary:hover {
@@ -137,13 +137,13 @@
   margin: 0 0 0.5rem 0;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .category-info p {
   margin: 0;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.5;
 }
 
@@ -155,7 +155,7 @@
 
 .progress-bar {
   height: 8px;
-  background: #e2e8f0;
+  background: var(--c-border);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -171,12 +171,12 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .progress-percentage {
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 /* Policy Content */
@@ -193,7 +193,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding-bottom: 2rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--c-border);
   margin-bottom: 2rem;
 }
 
@@ -207,12 +207,12 @@
   margin: 0 0 0.5rem 0;
   font-size: 1.75rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .policy-title p {
   margin: 0;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.6;
 }
 
@@ -226,7 +226,7 @@
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-size: 0.875rem;
 }
 
@@ -238,7 +238,7 @@
 }
 
 .step-card {
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 12px;
   padding: 1.5rem;
   transition: all 0.3s ease;
@@ -272,7 +272,7 @@
 .checkbox-button {
   width: 32px;
   height: 32px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   background: transparent;
   display: flex;
@@ -288,8 +288,8 @@
 }
 
 .checkbox-button.checked {
-  border-color: #10b981;
-  background: #10b981;
+  border-color: var(--c-emerald);
+  background: var(--c-emerald);
 }
 
 .step-content {
@@ -323,12 +323,12 @@
   margin: 0 0 0.5rem 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .step-description {
   margin: 0;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -336,7 +336,7 @@
 .expand-button {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--c-ink-2);
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 6px;
@@ -345,15 +345,15 @@
 }
 
 .expand-button:hover {
-  background: #e2e8f0;
-  color: #1e293b;
+  background: var(--c-border);
+  color: var(--c-ink);
 }
 
 /* Step Details */
 .step-details {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 2px solid #e2e8f0;
+  border-top: 2px solid var(--c-border);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -366,12 +366,12 @@
   margin: 0 0 1rem 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .detail-section p {
   margin: 0;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.8;
 }
 
@@ -388,16 +388,16 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.6;
   padding: 0.75rem;
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(251, 191, 36, 0.05) 100%);
   border-radius: 8px;
-  border-left: 3px solid #f59e0b;
+  border-left: 3px solid var(--c-amber);
 }
 
 .best-practices li svg {
-  color: #f59e0b;
+  color: var(--c-amber);
   flex-shrink: 0;
   margin-top: 0.125rem;
 }
@@ -413,13 +413,13 @@
   align-items: center;
   gap: 0.75rem;
   padding: 1rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-border);
 }
 
 .meta-item svg {
-  color: #64748b;
+  color: var(--c-ink-2);
   flex-shrink: 0;
 }
 
@@ -439,7 +439,7 @@
 
 .meta-value {
   font-size: 0.9375rem;
-  color: #1e293b;
+  color: var(--c-ink);
   font-weight: 600;
 }
 
@@ -450,13 +450,13 @@
   margin: 0 0 1rem 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .notes-section textarea {
   width: 100%;
   padding: 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -485,7 +485,7 @@
   gap: 1.5rem;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--c-border);
 }
 
 .guide-header svg {
@@ -497,12 +497,12 @@
   margin: 0 0 0.5rem 0;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .guide-header p {
   margin: 0;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .guide-tips-grid {
@@ -513,9 +513,9 @@
 
 .tip-card {
   padding: 1.5rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 12px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   transition: all 0.3s ease;
 }
 
@@ -541,12 +541,12 @@
   margin: 0 0 0.75rem 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .tip-card p {
   margin: 0;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.6;
   font-size: 0.9375rem;
 }

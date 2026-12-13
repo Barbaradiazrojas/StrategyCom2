@@ -33,8 +33,8 @@ export default function RegisterForm({ onSubmit, loading }) {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres');
+    if (formData.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres');
       return;
     }
 
@@ -110,9 +110,9 @@ export default function RegisterForm({ onSubmit, loading }) {
           placeholder="••••••••"
           required
           disabled={loading}
-          minLength={6}
+          minLength={8}
         />
-        <div className="form-text">Mínimo 6 caracteres</div>
+        <div className="form-text">Mínimo 8 caracteres</div>
       </div>
 
       <div className="mb-3">

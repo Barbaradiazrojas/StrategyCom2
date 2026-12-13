@@ -2,10 +2,10 @@
 
 /* Variables CSS para consistencia */
 :root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   --warning-gradient: linear-gradient(135deg, #fcb045 0%, #fd1d1d 100%);
-  --info-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --info-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --glass-bg: rgba(255, 255, 255, 0.15);
   --glass-border: rgba(255, 255, 255, 0.2);
   --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -17,7 +17,7 @@
 /* Contenedor principal */
 .benchmarking-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   padding: 2rem;
   position: relative;
   overflow-x: hidden;
@@ -53,7 +53,7 @@
 .benchmarking-header h1 {
   font-size: 3rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  background: linear-gradient(135deg, var(--c-surface) 0%, #f0f0f0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -175,7 +175,7 @@
 .project-input {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 1rem;
   transition: var(--transition);
@@ -185,7 +185,7 @@
 
 .project-input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--c-violet);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
   background: rgba(255, 255, 255, 1);
 }
@@ -225,7 +225,7 @@
 }
 
 .comparison-table th {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   color: white;
   padding: 1rem 0.75rem;
   font-weight: 600;
@@ -245,7 +245,7 @@
 
 .comparison-table td {
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--c-border);
   transition: var(--transition);
 }
 
@@ -261,7 +261,7 @@
 
 .criterion-row td {
   padding: 1rem 0.75rem;
-  border-bottom: 2px solid #3b82f6;
+  border-bottom: 2px solid var(--c-blue);
 }
 
 .competitor-header {
@@ -276,7 +276,7 @@
   right: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  background: #ef4444;
+  background: var(--c-rose);
   color: white;
   border: none;
   border-radius: 50%;
@@ -291,7 +291,7 @@
 
 .competitor-header .delete-competitor:hover {
   transform: translateY(-50%) scale(1.1);
-  background: #dc2626;
+  background: var(--c-rose);
 }
 
 .editable-cell {
@@ -314,7 +314,7 @@
 .editable-cell select:focus,
 .editable-cell textarea:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
 }
@@ -329,11 +329,11 @@
   font-weight: 600;
 }
 
-.rating-1 { color: #ef4444; }
+.rating-1 { color: var(--c-rose); }
 .rating-2 { color: #f97316; }
-.rating-3 { color: #f59e0b; }
+.rating-3 { color: var(--c-amber); }
 .rating-4 { color: #84cc16; }
-.rating-5 { color: #10b981; }
+.rating-5 { color: var(--c-emerald); }
 
 /* Panel lateral */
 .side-panel {
@@ -415,8 +415,8 @@
 }
 
 .add-criterion:hover {
-  border-color: #3b82f6;
-  color: #3b82f6;
+  border-color: var(--c-blue);
+  color: var(--c-blue);
   background: rgba(59, 130, 246, 0.05);
 }
 
@@ -437,7 +437,7 @@
 }
 
 .remove-criterion {
-  background: #ef4444;
+  background: var(--c-rose);
   color: white;
   border: none;
   border-radius: 50%;
@@ -452,7 +452,7 @@
 
 .remove-criterion:hover {
   transform: scale(1.1);
-  background: #dc2626;
+  background: var(--c-rose);
 }
 
 /* Guía de ayuda */
@@ -477,13 +477,13 @@
   padding: 0.75rem;
   background: rgba(59, 130, 246, 0.05);
   border-radius: 6px;
-  border-left: 3px solid #3b82f6;
+  border-left: 3px solid var(--c-blue);
 }
 
 .help-icon {
   width: 16px;
   height: 16px;
-  color: #3b82f6;
+  color: var(--c-blue);
   margin-top: 0.125rem;
   flex-shrink: 0;
 }
@@ -561,7 +561,7 @@
 .modal-input {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 1rem;
   transition: var(--transition);
@@ -569,7 +569,7 @@
 
 .modal-input:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 

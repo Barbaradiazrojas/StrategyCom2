@@ -816,3 +816,8 @@ html {
 .mobile-nav::-webkit-scrollbar-thumb:hover {
   background: var(--primary-hover);
 }
+.login-error {
+  margin: 0 0 12px;
+  color: #b91c1c;
+  font-size: .9rem;
+}

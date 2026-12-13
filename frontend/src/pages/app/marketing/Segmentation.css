@@ -4,7 +4,7 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 2rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   min-height: 100vh;
 }
 
@@ -50,7 +50,7 @@
   border-radius: 50%;
   background: conic-gradient(
     #8b5cf6 var(--progress, 0%),
-    #e2e8f0 var(--progress, 0%)
+    var(--c-border) var(--progress, 0%)
   );
   display: flex;
   align-items: center;
@@ -77,7 +77,7 @@
 
 .completion-label {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-weight: 600;
 }
 
@@ -85,7 +85,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
   color: white;
   padding: 0.75rem 1.5rem;
   border-radius: 10px;
@@ -161,11 +161,11 @@
 
 /* Colores por tipo de segmentación */
 .segmentation-card.geographic {
-  border-left-color: #3b82f6;
+  border-left-color: var(--c-blue);
 }
 
 .segmentation-card.demographic {
-  border-left-color: #10b981;
+  border-left-color: var(--c-emerald);
 }
 
 .segmentation-card.psychographic {
@@ -173,7 +173,7 @@
 }
 
 .segmentation-card.behavioral {
-  border-left-color: #f59e0b;
+  border-left-color: var(--c-amber);
 }
 
 .card-header-segment {
@@ -199,11 +199,11 @@
 }
 
 .geographic-icon {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
 }
 
 .demographic-icon {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
 }
 
 .psychographic-icon {
@@ -211,19 +211,19 @@
 }
 
 .behavioral-icon {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
 }
 
 .card-title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.25rem;
 }
 
 .card-subtitle {
   font-size: 0.95rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 /* ========================================
@@ -258,7 +258,7 @@
 .segment-textarea {
   width: 100%;
   padding: 0.875rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 10px;
   font-size: 1rem;
   font-family: inherit;
@@ -286,13 +286,13 @@
 /* Efectos específicos por tipo */
 .geographic .segment-input:focus,
 .geographic .segment-textarea:focus {
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .demographic .segment-input:focus,
 .demographic .segment-textarea:focus {
-  border-color: #10b981;
+  border-color: var(--c-emerald);
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
@@ -304,7 +304,7 @@
 
 .behavioral .segment-input:focus,
 .behavioral .segment-textarea:focus {
-  border-color: #f59e0b;
+  border-color: var(--c-amber);
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
 }
 
@@ -322,7 +322,7 @@
 .info-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 1.5rem;
   text-align: center;
 }
@@ -337,9 +337,9 @@
   display: flex;
   gap: 1rem;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
   border-radius: 12px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   transition: all 0.3s ease;
 }
 
@@ -362,11 +362,11 @@
 }
 
 .geographic-bg {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
 }
 
 .demographic-bg {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
 }
 
 .psychographic-bg {
@@ -374,19 +374,19 @@
 }
 
 .behavioral-bg {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
 }
 
 .info-content h4 {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.5rem;
 }
 
 .info-content p {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   line-height: 1.6;
   margin: 0;
 }

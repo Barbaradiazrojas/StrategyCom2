@@ -8,7 +8,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   max-width: 1200px;
   margin: 0 auto;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: linear-gradient(135deg, var(--c-bg) 0%, var(--c-border) 100%);
 }
 
 /* Header Section */
@@ -24,17 +24,17 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   gap: 0.75rem;
   font-size: 2.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.5rem;
 }
 
 .title-icon {
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 .page-description {
   font-size: 1.1rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   max-width: 600px;
   margin: 0 auto;
 }
@@ -62,7 +62,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   left: 0;
   right: 0;
   height: 2px;
-  background: #e2e8f0;
+  background: var(--c-border);
   z-index: 1;
   transform: translateY(-50%);
 }
@@ -82,29 +82,29 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   height: 3rem;
   border-radius: 50%;
   background: #f1f5f9;
-  border: 3px solid #e2e8f0;
+  border: 3px solid var(--c-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
+  color: var(--c-ink-2);
   transition: all 0.3s ease;
 }
 
 .progress-step.active .step-circle {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--c-blue);
+  border-color: var(--c-blue);
   color: white;
 }
 
 .step-title {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--c-ink-2);
   text-align: center;
 }
 
 .progress-step.active .step-title {
-  color: #1e293b;
+  color: var(--c-ink);
   font-weight: 600;
 }
 
@@ -120,12 +120,12 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 .step-content h2 {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.5rem;
 }
 
 .step-content p {
-  color: #64748b;
+  color: var(--c-ink-2);
   margin-bottom: 2rem;
   font-size: 1.1rem;
 }
@@ -139,8 +139,8 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .industry-card {
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 2px solid var(--c-border);
   border-radius: 0.75rem;
   padding: 1.5rem;
   cursor: pointer;
@@ -151,7 +151,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .industry-card:hover {
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background: #eff6ff;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px -5px rgba(59, 130, 246, 0.15);
@@ -160,7 +160,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 .industry-info h3 {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.75rem;
 }
 
@@ -172,11 +172,11 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .stat {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .stat strong {
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .arrow-icon {
@@ -185,7 +185,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .industry-card:hover .arrow-icon {
-  color: #3b82f6;
+  color: var(--c-blue);
   transform: translateX(4px);
 }
 
@@ -198,8 +198,8 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .metric-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, var(--c-surface) 0%, var(--c-bg) 100%);
+  border: 1px solid var(--c-border);
   border-radius: 0.75rem;
   padding: 1.5rem;
   text-align: center;
@@ -224,7 +224,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   height: 1.5rem;
 }
 
-.metric-icon.beta { color: #ef4444; }
+.metric-icon.beta { color: var(--c-rose); }
 .metric-icon.debt { color: #f97316; }
 .metric-icon.tax { color: #eab308; }
 .metric-icon.companies { color: #22c55e; }
@@ -233,13 +233,13 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 .metric-label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .metric-value {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.5rem;
 }
 
@@ -269,13 +269,13 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .metric-description {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 /* Factors Evaluation */
 .evaluation-legend {
   background: #f1f5f9;
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid var(--c-blue);
   padding: 1rem;
   border-radius: 0.5rem;
   margin-bottom: 2rem;
@@ -283,7 +283,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .legend-title {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--c-ink);
   display: block;
   margin-bottom: 0.5rem;
 }
@@ -296,7 +296,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .legend-item {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .factors-categories {
@@ -307,7 +307,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .factor-category {
   background: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-border);
   border-radius: 0.75rem;
   overflow: hidden;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
@@ -322,11 +322,11 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
   color: white;
 }
 
-.category-header.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-.category-header.green { background: linear-gradient(135deg, #10b981, #059669); }
+.category-header.blue { background: linear-gradient(135deg, var(--c-blue), var(--c-violet)); }
+.category-header.green { background: linear-gradient(135deg, var(--c-emerald), var(--c-emerald)); }
 .category-header.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
-.category-header.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
-.category-header.red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.category-header.orange { background: linear-gradient(135deg, var(--c-amber), var(--c-amber-lt)); }
+.category-header.red { background: linear-gradient(135deg, var(--c-rose), var(--c-rose)); }
 .category-header.indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); }
 .category-header.pink { background: linear-gradient(135deg, #ec4899, #db2777); }
 
@@ -376,14 +376,14 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .rating-btn:hover {
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background: #eff6ff;
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 .rating-btn.selected {
-  border-color: #3b82f6;
-  background: #3b82f6;
+  border-color: var(--c-blue);
+  background: var(--c-blue);
   color: white;
 }
 
@@ -402,12 +402,12 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .insight-card.risk {
   background: #fef2f2;
-  border-left-color: #ef4444;
+  border-left-color: var(--c-rose);
 }
 
 .insight-card.leverage {
   background: #fffbeb;
-  border-left-color: #f59e0b;
+  border-left-color: var(--c-amber);
 }
 
 .insight-card.competition {
@@ -432,7 +432,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 .critical-factors-summary {
   margin: 2rem 0;
   padding: 2rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 0.75rem;
 }
 
@@ -489,7 +489,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .score-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(90deg, var(--c-blue), var(--c-violet));
   transition: width 0.5s ease;
 }
 
@@ -557,13 +557,13 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 
 .btn-continue,
 .btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(135deg, var(--c-blue), var(--c-violet));
   color: white;
 }
 
 .btn-continue:hover,
 .btn-primary:hover {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  background: linear-gradient(135deg, var(--c-violet), #1e40af);
   transform: translateY(-2px);
   box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
 }
@@ -582,7 +582,7 @@ RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\pages\app\strat
 }
 
 .btn-export:hover {
-  background: #f9fafb;
+  background: var(--c-surface-2);
   border-color: #d1d5db;
 }
 

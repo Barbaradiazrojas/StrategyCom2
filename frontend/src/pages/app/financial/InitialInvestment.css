@@ -1,14 +1,14 @@
 /* Initial Investment CSS */
 :root {
-  --inv-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  --inv-text-primary: #1e293b;
-  --inv-text-secondary: #64748b;
-  --inv-bg-secondary: #f8fafc;
+  --inv-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
+  --inv-text-primary: var(--c-ink);
+  --inv-text-secondary: var(--c-ink-2);
+  --inv-bg-secondary: var(--c-bg);
   --inv-bg-tertiary: #f1f5f9;
-  --inv-border: #e2e8f0;
+  --inv-border: var(--c-border);
   --inv-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --inv-spacing-sm: 1rem;
   --inv-spacing-md: 1.5rem;
@@ -104,7 +104,7 @@
   background: rgba(239, 68, 68, 0.1);
   border: none;
   border-radius: var(--inv-radius-sm);
-  color: #EF4444;
+  color: var(--c-rose);
   cursor: pointer;
 }
 
@@ -114,8 +114,8 @@
   gap: var(--inv-spacing-sm);
   padding: var(--inv-spacing-md);
   background: rgba(16, 185, 129, 0.1);
-  color: #059669;
-  border: 2px solid #10B981;
+  color: var(--c-emerald);
+  border: 2px solid var(--c-emerald);
   border-radius: var(--inv-radius-md);
   margin-bottom: var(--inv-spacing-lg);
 }
@@ -138,15 +138,15 @@
 }
 
 .summary-card.blue svg {
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .summary-card.green svg {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .summary-card.orange svg {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .summary-content {
@@ -212,7 +212,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .table-container {

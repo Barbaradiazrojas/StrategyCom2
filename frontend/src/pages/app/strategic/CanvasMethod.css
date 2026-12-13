@@ -2,10 +2,10 @@
 
 /* Variables CSS para consistencia */
 :root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   --warning-gradient: linear-gradient(135deg, #fcb045 0%, #fd1d1d 100%);
-  --info-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --info-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --glass-bg: rgba(255, 255, 255, 0.15);
   --glass-border: rgba(255, 255, 255, 0.2);
   --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -17,7 +17,7 @@
 /* Fondo principal con patrón geométrico */
 .canvas-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   position: relative;
   overflow-x: auto;
   padding: 2rem;
@@ -68,7 +68,7 @@
 .canvas-header h1 {
   font-size: 3rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  background: linear-gradient(135deg, var(--c-surface) 0%, #f0f0f0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -262,7 +262,7 @@
 .add-btn {
   width: 24px;
   height: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   color: white;
   border: none;
   border-radius: 50%;
@@ -351,12 +351,12 @@
 }
 
 .btn-edit {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, var(--c-violet) 100%);
   color: white;
 }
 
 .btn-delete {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
   color: white;
 }
 
@@ -386,7 +386,7 @@
 .input-field {
   flex: 1;
   padding: 0.5rem 0.75rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 0.9rem;
   transition: var(--transition);
@@ -396,7 +396,7 @@
 
 .input-field:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--c-violet);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
   background: rgba(255, 255, 255, 1);
 }

@@ -1,20 +1,25 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LoginForm from '../../components/forms/LoginForm';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (credentials) => {
     setLoading(true);
-    const result = await login(credentials);
-    if (result.success) {
-      navigate('/dashboard');
+    try {
+      const result = await login(credentials);
+      if (result.success) {
+        navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
+      }
+      return result;
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

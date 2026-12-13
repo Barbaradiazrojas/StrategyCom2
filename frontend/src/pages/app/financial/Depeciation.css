@@ -1,12 +1,12 @@
 /* Depreciation CSS */
 :root {
-  --dep-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --dep-text-primary: #1e293b;
-  --dep-text-secondary: #64748b;
-  --dep-bg-secondary: #f8fafc;
+  --dep-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --dep-text-primary: var(--c-ink);
+  --dep-text-secondary: var(--c-ink-2);
+  --dep-bg-secondary: var(--c-bg);
   --dep-bg-tertiary: #f1f5f9;
-  --dep-border: #e2e8f0;
+  --dep-border: var(--c-border);
   --dep-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --dep-spacing-sm: 1rem;
   --dep-spacing-md: 1.5rem;
@@ -95,7 +95,7 @@
 .btn-icon-danger {
   padding: 0.5rem;
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
   border: none;
   border-radius: var(--dep-radius-sm);
   cursor: pointer;
@@ -107,7 +107,7 @@
   gap: var(--dep-spacing-sm);
   padding: var(--dep-spacing-md);
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
   border-radius: var(--dep-radius-md);
   margin-bottom: var(--dep-spacing-lg);
 }

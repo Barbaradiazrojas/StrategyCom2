@@ -1,169 +1,141 @@
-// frontend/src/hooks/useBusinessPlan.js
-import { useState, useEffect, useCallback } from 'react';
-import { businessPlanService } from '../services/businessPlanService';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
 
+const PLAN_TEMPLATES = [
+  { id: 'new-business', name: 'Nuevo emprendimiento', description: 'Estructura inicial para una empresa en etapa de validación.' },
+  { id: 'business-growth', name: 'Crecimiento', description: 'Base para planificar expansión y consolidación.' }
+];
+
+const createDefaultPlan = (ownerId) => ({
+  id: `default-${ownerId}`,
+  name: 'Mi plan estratégico',
+  status: 'draft'
+});
+
+const readPlan = (key, ownerId) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || createDefaultPlan(ownerId);
+  } catch {
+    return createDefaultPlan(ownerId);
+  }
+};
+
 export const useBusinessPlan = () => {
-  const [businessPlan, setBusinessPlan] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const { user } = useAuth();
+  const ownerId = user?.id || 'guest';
+  const storageKey = `strategyCom_currentPlan:${ownerId}`;
+  const [businessPlan, setBusinessPlan] = useState(() => readPlan(storageKey, ownerId));
+  const planRef = useRef(businessPlan);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Cargar plan de negocio
+  useEffect(() => {
+    const plan = readPlan(storageKey, ownerId);
+    planRef.current = plan;
+    setBusinessPlan(plan);
+  }, [ownerId, storageKey]);
+
+  const persistPlan = useCallback((updates) => {
+    const nextPlan = { ...planRef.current, ...updates };
+    localStorage.setItem(storageKey, JSON.stringify(nextPlan));
+    planRef.current = nextPlan;
+    setBusinessPlan(nextPlan);
+    setError(null);
+    return nextPlan;
+  }, [storageKey]);
+
   const fetchBusinessPlan = useCallback(async () => {
-    if (!user?.id) return;
-
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await businessPlanService.getBusinessPlan(user.id);
-      setBusinessPlan(response.data);
+      const plan = readPlan(storageKey, ownerId);
+      planRef.current = plan;
+      setBusinessPlan(plan);
       setError(null);
+      return plan;
     } catch (err) {
       setError(err.message);
-      console.error('Error fetching business plan:', err);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [ownerId, storageKey]);
 
-  // Crear nuevo plan de negocio
-  const createBusinessPlan = useCallback(async (planData) => {
-    try {
-      const response = await businessPlanService.createBusinessPlan({
-        ...planData,
-        userId: user?.id
-      });
-      setBusinessPlan(response.data);
-      return response.data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [user?.id]);
+  const createBusinessPlan = useCallback(async (planData = {}) => {
+    const plan = {
+      ...createDefaultPlan(ownerId),
+      ...planData,
+      id: planData.id || `plan-${crypto.randomUUID()}`
+    };
+    return persistPlan(plan);
+  }, [ownerId, persistPlan]);
 
-  // Actualizar plan de negocio
-  const updateBusinessPlan = useCallback(async (updates) => {
-    if (!businessPlan?.id) return;
+  const updateBusinessPlan = useCallback(async (updates = {}) => (
+    persistPlan(updates)
+  ), [persistPlan]);
 
-    try {
-      const response = await businessPlanService.updateBusinessPlan(businessPlan.id, updates);
-      setBusinessPlan(response.data);
-      return response.data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [businessPlan?.id]);
-
-  // Actualizar sección específica
   const updateSection = useCallback(async (section, data) => {
-    if (!businessPlan?.id) return;
+    const current = planRef.current[section] || {};
+    return persistPlan({ [section]: { ...current, ...data } });
+  }, [persistPlan]);
 
-    try {
-      let response;
-      switch (section) {
-        case 'strategic':
-          response = await businessPlanService.updateStrategicAnalysis(businessPlan.id, data);
-          break;
-        case 'marketing':
-          response = await businessPlanService.updateMarketingPlan(businessPlan.id, data);
-          break;
-        case 'financial':
-          response = await businessPlanService.updateFinancialPlan(businessPlan.id, data);
-          break;
-        default:
-          throw new Error('Sección no válida');
-      }
+  const updateMarketingData = useCallback((data) => updateSection('marketing', data), [updateSection]);
+  const updateFinancialData = useCallback((data) => updateSection('financial', data), [updateSection]);
+  const updateStrategicData = useCallback((data) => updateSection('strategic', data), [updateSection]);
 
-      setBusinessPlan(prev => ({
-        ...prev,
-        [section]: response.data
-      }));
-      return response.data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [businessPlan?.id]);
-
-  // Generar reporte
-  const generateReport = useCallback(async (format = 'pdf') => {
-    if (!businessPlan?.id) return;
-
-    try {
-      const response = await businessPlanService.generateReport(businessPlan.id, format);
-      return response;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [businessPlan?.id]);
-
-  // Obtener plantillas
-  const getTemplates = useCallback(async () => {
-    try {
-      const response = await businessPlanService.getTemplates();
-      return response.data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
+  const generateReport = useCallback(async (format = 'json') => {
+    if (format !== 'json') throw new Error('Por ahora solo se puede exportar el plan en formato JSON');
+    const report = {
+      ...planRef.current,
+      generatedAt: new Date().toISOString()
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {
+      type: 'application/json'
+    }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'strategycom-plan.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    return report;
   }, []);
 
-  // Crear desde plantilla
-  const createFromTemplate = useCallback(async (templateId, planData) => {
-    try {
-      const response = await businessPlanService.createFromTemplate(templateId, {
-        ...planData,
-        userId: user?.id
-      });
-      setBusinessPlan(response.data);
-      return response.data;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    }
-  }, [user?.id]);
+  const getTemplates = useCallback(async () => PLAN_TEMPLATES, []);
 
-  // Limpiar errores
-  const clearError = useCallback(() => {
-    setError(null);
-  }, []);
+  const createFromTemplate = useCallback(async (templateId, planData = {}) => {
+    const template = PLAN_TEMPLATES.find((item) => item.id === templateId);
+    if (!template) throw new Error('La plantilla seleccionada no existe');
+    return persistPlan({
+      ...createDefaultPlan(ownerId),
+      ...planData,
+      name: planData.name || template.name,
+      templateId
+    });
+  }, [ownerId, persistPlan]);
 
-  // Cargar datos al montar o cuando cambie el usuario
-  useEffect(() => {
-    if (user?.id) {
-      fetchBusinessPlan();
-    }
-  }, [user?.id, fetchBusinessPlan]);
+  const clearError = useCallback(() => setError(null), []);
+  const sections = ['strategic', 'marketing', 'financial', 'hr', 'operations'];
+  const completedSections = sections.filter((section) => (
+    businessPlan[section] && Object.keys(businessPlan[section]).length > 0
+  )).length;
 
   return {
-    // Estado
     businessPlan,
     loading,
     error,
-    
-    // Acciones
     fetchBusinessPlan,
     createBusinessPlan,
     updateBusinessPlan,
     updateSection,
+    updateMarketingData,
+    updateFinancialData,
+    updateStrategicData,
     generateReport,
     getTemplates,
     createFromTemplate,
     clearError,
-
-    // Getters útiles
-    hasStrategicAnalysis: businessPlan?.strategic ? true : false,
-    hasMarketingPlan: businessPlan?.marketing ? true : false,
-    hasFinancialPlan: businessPlan?.financial ? true : false,
-    completionPercentage: businessPlan ? calculateCompletionPercentage(businessPlan) : 0
+    hasStrategicAnalysis: Boolean(businessPlan.strategic),
+    hasMarketingPlan: Boolean(businessPlan.marketing),
+    hasFinancialPlan: Boolean(businessPlan.financial),
+    completionPercentage: Math.round((completedSections / sections.length) * 100)
   };
 };
-
-// Función auxiliar para calcular porcentaje de completitud
-function calculateCompletionPercentage(plan) {
-  const sections = ['strategic', 'marketing', 'financial', 'hr', 'operations'];
-  const completedSections = sections.filter(section => plan[section] && Object.keys(plan[section]).length > 0);
-  return Math.round((completedSections.length / sections.length) * 100);
-}

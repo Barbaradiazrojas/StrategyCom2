@@ -1,10 +1,10 @@
 // frontend/src/pages/app/direction/StrategicObjectives.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save, Edit2, CheckCircle, Target, TrendingUp } from 'lucide-react';
 import './StrategicObjectives.css';
 
 const StrategicObjectives = () => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   
   const [generalObjective, setGeneralObjective] = useState({
@@ -59,6 +59,16 @@ const StrategicObjectives = () => {
     }
   ]);
 
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('strategyCom_strategicObjectives') || 'null');
+      if (saved?.generalObjective) setGeneralObjective(saved.generalObjective);
+      if (saved?.specificObjectives) setSpecificObjectives(saved.specificObjectives);
+    } catch {
+      localStorage.removeItem('strategyCom_strategicObjectives');
+    }
+  }, []);
+
   const handleGeneralChange = (field, value) => {
     setGeneralObjective(prev => ({
       ...prev,
@@ -73,7 +83,10 @@ const StrategicObjectives = () => {
   };
 
   const handleSave = () => {
-    console.log('Guardando objetivos:', { generalObjective, specificObjectives });
+    localStorage.setItem('strategyCom_strategicObjectives', JSON.stringify({
+      generalObjective,
+      specificObjectives
+    }));
     setIsEditing(false);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);

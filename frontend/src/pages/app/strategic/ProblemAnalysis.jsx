@@ -1,6 +1,6 @@
 // frontend/src/pages/app/strategic/ProblemAnalysis.jsx
 import React, { useState, useEffect } from 'react';
-import './ProblemAnalysis.css';
+import { useNavigate } from 'react-router-dom';
 import { 
   AlertCircle, 
   Target, 
@@ -17,10 +17,14 @@ import {
 import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
 import './ProblemAnalysis.css';
 import { strategicService } from '../../../services/businessPlanService';
+import { useAuth } from '../../../context/AuthContext';
 
 
 const ProblemAnalysis = () => {
+  const navigate = useNavigate();
   const { businessPlan, updateBusinessPlan } = useBusinessPlan();
+  const { isAuthenticated } = useAuth();
+  const storageKey = `strategyCom_problemAnalysis:${businessPlan?.id || 'guest'}`;
   const [formData, setFormData] = useState({
     problemDefinition: {
       mainFocus: '',
@@ -52,15 +56,32 @@ const ProblemAnalysis = () => {
   const [completedSteps, setCompletedSteps] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [savedMessage, setSavedMessage] = useState('');
 
   // Cargar datos existentes al montar el componente
   useEffect(() => {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setFormData(prev => ({
+          problemDefinition: { ...prev.problemDefinition, ...parsed.problemDefinition },
+          necessity: { ...prev.necessity, ...parsed.necessity },
+          opportunity: { ...prev.opportunity, ...parsed.opportunity },
+          innovativeSolution: { ...prev.innovativeSolution, ...parsed.innovativeSolution }
+        }));
+        markCompletedSteps(parsed);
+      } catch {
+        localStorage.removeItem('strategyCom_problemAnalysis');
+      }
+    }
     loadExistingData();
-  }, []);
+  }, [storageKey, isAuthenticated]);
 
   const loadExistingData = async () => {
     try {
-      if (businessPlan?.id) {
+      if (isAuthenticated && businessPlan?.id) {
         const existingData = await strategicService.getProblemAnalysis(businessPlan.id);
         if (existingData) {
           setFormData(existingData);
@@ -84,18 +105,23 @@ const ProblemAnalysis = () => {
 
   const handleInputChange = (section, field, value, index = null) => {
     setFormData(prev => {
-      const newData = { ...prev };
-      
-      if (index !== null && Array.isArray(newData[section][field])) {
-        newData[section][field][index] = { ...newData[section][field][index], ...value };
-      } else {
-        newData[section] = {
-          ...newData[section],
-          [field]: value
+      const currentSection = prev[section];
+      if (index !== null && Array.isArray(currentSection[field])) {
+        return {
+          ...prev,
+          [section]: {
+            ...currentSection,
+            [field]: currentSection[field].map((item, itemIndex) => (
+              itemIndex === index ? { ...item, ...value } : item
+            ))
+          }
         };
       }
-      
-      return newData;
+
+      return {
+        ...prev,
+        [section]: { ...currentSection, [field]: value }
+      };
     });
 
     // Limpiar errores cuando el usuario empiece a escribir
@@ -131,7 +157,7 @@ const ProblemAnalysis = () => {
     }));
   };
 
-  const validateStep = (step) => {
+  const getStepErrors = (step) => {
     const newErrors = {};
     
     switch (step) {
@@ -160,8 +186,22 @@ const ProblemAnalysis = () => {
         break;
     }
 
+    return newErrors;
+  };
+
+  const validateStep = (step) => {
+    const newErrors = getStepErrors(step);
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  const validateAllSteps = () => {
+    const allErrors = steps.reduce((combined, _, index) => ({
+      ...combined,
+      ...getStepErrors(index)
+    }), {});
+    setErrors(allErrors);
+    return Object.keys(allErrors).length === 0;
   };
 
   const handleNextStep = () => {
@@ -173,26 +213,84 @@ const ProblemAnalysis = () => {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = async ({ complete = false } = {}) => {
+    if (complete ? !validateAllSteps() : !validateStep(currentStep)) return false;
     setIsLoading(true);
     try {
+      const planId = businessPlan?.id || 'default-plan';
       const dataToSave = {
-        businessPlanId: businessPlan.id,
+        businessPlanId: planId,
         ...formData,
-        completedAt: completedSteps.size === 4 ? new Date().toISOString() : null
+        completedAt: complete ? new Date().toISOString() : null
       };
 
-      await strategicService.saveProblemAnalysis(dataToSave);
-      await updateBusinessPlan();
-      
-      // Mostrar mensaje de éxito
-      alert('Análisis del problema guardado exitosamente');
+      localStorage.setItem(storageKey, JSON.stringify(dataToSave));
+      let savedToServer = false;
+      if (isAuthenticated) {
+        try {
+          await strategicService.saveProblemAnalysis(dataToSave);
+          savedToServer = true;
+        } catch (error) {
+          console.error('No se pudo sincronizar el análisis con el servidor:', error);
+        }
+      }
+      await updateBusinessPlan({ problemAnalysis: dataToSave });
+      setSavedMessage(savedToServer
+        ? 'Análisis guardado y sincronizado'
+        : isAuthenticated
+          ? 'Análisis guardado en este dispositivo; no se pudo sincronizar con el servidor'
+          : 'Análisis guardado en este dispositivo. Inicia sesión para sincronizarlo.');
+      window.setTimeout(() => setSavedMessage(''), 3000);
+      if (complete) setCompletedSteps(new Set([0, 1, 2, 3]));
+      return true;
     } catch (error) {
       console.error('Error guardando análisis:', error);
-      alert('Error al guardar. Por favor intenta nuevamente.');
+      setSavedMessage('No fue posible guardar. Revisa los datos e intenta nuevamente.');
+      return false;
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const goToStep = (step) => {
+    if (step > currentStep) {
+      for (let index = 0; index < step; index += 1) {
+        if (Object.keys(getStepErrors(index)).length > 0) {
+          setErrors(getStepErrors(index));
+          setCurrentStep(index);
+          return;
+        }
+      }
+    }
+    setCurrentStep(step);
+  };
+
+  const downloadTemplate = () => {
+    const content = [
+      'ANÁLISIS DEL PROBLEMA',
+      '',
+      'Foco principal:',
+      'Hipótesis central:',
+      '',
+      'Resultados esperados:',
+      'Soluciones similares:',
+      'Diferenciación:',
+      '',
+      'Segmento objetivo:',
+      'Relación necesidad-segmento:',
+      '',
+      'Descripción de la solución:',
+      'Tendencias actuales:',
+      'Análisis del entorno:',
+      'Nivel de innovación:',
+      'Factibilidad de implementación:'
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'plantilla-analisis-problema.txt';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const steps = [
@@ -620,7 +718,7 @@ const ProblemAnalysis = () => {
                       ? 'bg-green-50 border-2 border-green-200'
                       : 'bg-gray-50 hover:bg-gray-100'
                   }`}
-                  onClick={() => setCurrentStep(index)}
+                  onClick={() => goToStep(index)}
                 >
                   <div className={`p-2 rounded-lg ${
                     isCompleted 
@@ -653,6 +751,11 @@ const ProblemAnalysis = () => {
 
       {/* Main Content */}
       <div className="main-content">
+        {savedMessage && (
+          <div className="pa-save-status" role="status" aria-live="polite">
+            {savedMessage}
+          </div>
+        )}
         {/* Form Content */}
         <div className="form-content">
           <div className="form-container">
@@ -696,11 +799,11 @@ const ProblemAnalysis = () => {
                 ) : (
                   <button
                     onClick={() => {
-                      if (validateStep(currentStep)) {
-                        setCompletedSteps(prev => new Set([...prev, currentStep]));
-                        handleSave();
-                      }
+                      handleSave({ complete: true }).then((saved) => {
+                        if (saved) setShowSuccess(true);
+                      });
                     }}
+                    disabled={isLoading}
                     className="btn btn-success"
                   >
                     <CheckCircle className="h-4 w-4" />
@@ -801,13 +904,13 @@ const ProblemAnalysis = () => {
               <div className="border-t pt-4">
                 <h4 className="font-medium text-gray-900 mb-3">Acciones Rápidas</h4>
                 <div className="space-y-2">
-                  <button className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
+                  <button type="button" onClick={() => navigate('/swot-analysis')} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
                     📊 Ver ejemplos de análisis
                   </button>
-                  <button className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
+                  <button type="button" onClick={downloadTemplate} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
                     📋 Descargar plantilla
                   </button>
-                  <button className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
+                  <button type="button" onClick={() => navigate('/about')} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
                     💡 Solicitar asesoría
                   </button>
                 </div>
@@ -818,7 +921,7 @@ const ProblemAnalysis = () => {
       </div>
 
       {/* Success Modal would go here */}
-      {completedSteps.size === 4 && (
+      {showSuccess && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-8 max-w-md mx-4">
             <div className="text-center">
@@ -832,13 +935,13 @@ const ProblemAnalysis = () => {
               </p>
               <div className="flex gap-3">
                 <button
-                  onClick={() => window.location.href = '/app/strategic/canvas-method'}
+                  onClick={() => navigate('/canvas-method')}
                   className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
                 >
                   Siguiente Módulo
                 </button>
                 <button
-                  onClick={() => setCompletedSteps(new Set([...completedSteps]))}
+                  onClick={() => setShowSuccess(false)}
                   className="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300"
                 >
                   Revisar

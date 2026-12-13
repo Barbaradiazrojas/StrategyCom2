@@ -1,14 +1,14 @@
 /* Sensitivity Analysis CSS */
 :root {
-  --sens-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --sens-text-primary: #1e293b;
-  --sens-text-secondary: #64748b;
+  --sens-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --sens-text-primary: var(--c-ink);
+  --sens-text-secondary: var(--c-ink-2);
   --sens-text-tertiary: #94a3b8;
-  --sens-bg-secondary: #f8fafc;
+  --sens-bg-secondary: var(--c-bg);
   --sens-bg-tertiary: #f1f5f9;
-  --sens-border: #e2e8f0;
+  --sens-border: var(--c-border);
   --sens-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --sens-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
   --sens-spacing-xs: 0.5rem;
@@ -99,7 +99,7 @@
 .btn-icon-danger {
   padding: 0.5rem;
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
   border: none;
   border-radius: var(--sens-radius-sm);
   cursor: pointer;
@@ -116,14 +116,14 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
-  color: #059669;
+  border: 2px solid var(--c-emerald);
+  color: var(--c-emerald);
 }
 
 .alert-info {
   background: rgba(59, 130, 246, 0.1);
-  border: 2px solid #3B82F6;
-  color: #2563EB;
+  border: 2px solid var(--c-blue);
+  color: var(--c-blue);
 }
 
 .card {
@@ -177,7 +177,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .variable-card {
@@ -267,11 +267,11 @@
 }
 
 .sensitivity-table .percentage-cell.positive {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .sensitivity-table .percentage-cell.negative {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .impact-input {
@@ -319,7 +319,7 @@
 }
 
 .bar.negative {
-  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  background: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
 }
 
 .bar:hover {

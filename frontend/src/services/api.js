@@ -24,7 +24,7 @@ api.interceptors.request.use(
     }
 
     // Log de desarrollo
-    if (import.meta.env.DEV ? "development" : "production" === 'development') {
+    if (import.meta.env.DEV) {
       console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`);
     }
 
@@ -40,7 +40,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => {
     // Log de desarrollo
-    if (import.meta.env.DEV ? "development" : "production" === 'development') {
+    if (import.meta.env.DEV) {
       console.log(`✅ API Response: ${response.config.method?.toUpperCase()} ${response.config.url}`, response.status);
     }
 
@@ -56,15 +56,7 @@ api.interceptors.response.use(
 
       switch (status) {
         case 401:
-          // Token expirado o no válido
-          console.warn('🔐 Authentication error - redirecting to login');
-          localStorage.removeItem('authToken');
-          sessionStorage.removeItem('authToken');
-          
-          // Redirigir al login si no estamos ya ahí
-          if (!window.location.pathname.includes('/login')) {
-            window.location.href = '/login';
-          }
+          console.warn('🔐 Authentication required');
           break;
 
         case 403:

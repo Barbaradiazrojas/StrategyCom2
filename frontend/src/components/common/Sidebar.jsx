@@ -217,7 +217,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           <div className="help-card">
             <h4 className="help-card-title">¿Necesitas ayuda?</h4>
             <p className="help-card-text">Consulta la documentación estratégica y guías rápidas.</p>
-            <button type="button" className="help-card-button">Ver guías</button>
+            <Link to="/about" className="help-card-button" onClick={onClose}>Ver guías</Link>
           </div>
         </div>
       </aside>

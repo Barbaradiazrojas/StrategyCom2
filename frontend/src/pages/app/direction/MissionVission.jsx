@@ -5,14 +5,17 @@ import './MissionVission.css';
 
 
 const MissionVision = () => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
+  const [isEditing, setIsEditing] = useState(true);
+  const [formData, setFormData] = useState(() => {
+    const saved = JSON.parse(localStorage.getItem('strategyCom_missionVision') || 'null');
+    return saved || {
     companyName: '',
     whatWeDo: '',
     howWeDo: '',
     forWhom: '',
     vision: '',
     values: ['', '', '', '', '']
+    };
   });
 
   const [isSaved, setIsSaved] = useState(false);
@@ -34,8 +37,10 @@ const MissionVision = () => {
   };
 
   const handleSave = () => {
-    // Aquí iría la lógica para guardar en la base de datos
-    console.log('Guardando datos:', formData);
+    if (!formData.companyName.trim() || !formData.whatWeDo.trim() || !formData.vision.trim()) {
+      return;
+    }
+    localStorage.setItem('strategyCom_missionVision', JSON.stringify(formData));
     setIsEditing(false);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);

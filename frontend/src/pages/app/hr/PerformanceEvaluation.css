@@ -280,14 +280,14 @@
 .metric-value {
   font-size: 2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   line-height: 1;
   margin-bottom: 0.25rem;
 }
 
 .metric-label {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin-bottom: 0.5rem;
 }
 
@@ -301,7 +301,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.75rem;
-  color: #10b981;
+  color: var(--c-emerald);
   font-weight: 600;
 }
 
@@ -316,7 +316,7 @@
   gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 1rem;
 }
 
@@ -339,11 +339,11 @@
 }
 
 .insight-green {
-  border-color: #10b981;
+  border-color: var(--c-emerald);
 }
 
 .insight-orange {
-  border-color: #f59e0b;
+  border-color: var(--c-amber);
 }
 
 .insight-purple {
@@ -351,7 +351,7 @@
 }
 
 .insight-blue {
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
 }
 
 .insight-card:hover {
@@ -371,12 +371,12 @@
 
 .insight-green .insight-icon {
   background: #d1fae5;
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .insight-orange .insight-icon {
   background: #fed7aa;
-  color: #f59e0b;
+  color: var(--c-amber);
 }
 
 .insight-purple .insight-icon {
@@ -386,7 +386,7 @@
 
 .insight-blue .insight-icon {
   background: #dbeafe;
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 .insight-content {
@@ -396,13 +396,13 @@
 .insight-content h4 {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.25rem 0;
 }
 
 .insight-content p {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0;
   line-height: 1.4;
 }
@@ -418,12 +418,12 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #64748b;
+  color: var(--c-ink-2);
   flex-shrink: 0;
 }
 
 .insight-action:hover {
-  background: #e2e8f0;
+  background: var(--c-border);
   color: #334155;
 }
 
@@ -460,11 +460,11 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 2px solid var(--c-border);
   border-radius: 10px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-ink-2);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -508,10 +508,10 @@
   gap: 0.5rem;
   padding: 0.875rem 1.5rem;
   background: white;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-ink-2);
   cursor: pointer;
   transition: all 0.3s ease;
   white-space: nowrap;
@@ -565,7 +565,7 @@
   gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
@@ -585,11 +585,11 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .btn-icon:hover {
-  background: #e2e8f0;
+  background: var(--c-border);
   color: #334155;
 }
 
@@ -640,12 +640,12 @@
 }
 
 .star-filled {
-  color: #fbbf24;
-  fill: #fbbf24;
+  color: var(--c-amber);
+  fill: var(--c-amber);
 }
 
 .star-empty {
-  color: #e2e8f0;
+  color: var(--c-border);
 }
 
 .bar-container {
@@ -666,7 +666,7 @@
 .rating-count {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-ink-2);
   min-width: 80px;
   text-align: right;
 }
@@ -683,7 +683,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 12px;
   transition: all 0.2s ease;
 }
@@ -725,13 +725,13 @@
 .performer-info h4 {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.125rem 0;
 }
 
 .performer-info span {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .performer-score {
@@ -740,12 +740,12 @@
   gap: 0.25rem;
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .star-icon {
-  color: #fbbf24;
-  fill: #fbbf24;
+  color: var(--c-amber);
+  fill: var(--c-amber);
 }
 
 /* Department Performance */
@@ -756,8 +756,8 @@
 }
 
 .department-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 2px solid #e2e8f0;
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
+  border: 2px solid var(--c-border);
   border-radius: 16px;
   padding: 1.5rem;
   transition: all 0.3s ease;
@@ -779,16 +779,16 @@
 .dept-header h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
 .trend-up {
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .trend-down {
-  color: #ef4444;
+  color: var(--c-rose);
 }
 
 .trend-neutral {
@@ -803,13 +803,13 @@
 .score-big {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   line-height: 1;
 }
 
 .score-label {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .dept-meta {
@@ -819,7 +819,7 @@
 
 .dept-meta span {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .dept-progress {
@@ -828,7 +828,7 @@
 
 .progress-bar {
   height: 8px;
-  background: #e2e8f0;
+  background: var(--c-border);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -849,7 +849,7 @@
 
 .employee-card {
   background: white;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 16px;
   padding: 1.5rem;
   transition: all 0.3s ease;
@@ -875,8 +875,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 2px solid #e2e8f0;
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
+  border: 2px solid var(--c-border);
   border-radius: 16px;
   font-size: 2rem;
 }
@@ -888,13 +888,13 @@
 .employee-info h4 {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.25rem 0;
 }
 
 .employee-info p {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0 0 0.5rem 0;
 }
 
@@ -922,7 +922,7 @@
 .score-value {
   font-size: 2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   line-height: 1;
 }
 
@@ -937,7 +937,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .status-badge {
@@ -950,17 +950,17 @@
 
 .status-green {
   background: #d1fae5;
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .status-orange {
   background: #fed7aa;
-  color: #f59e0b;
+  color: var(--c-amber);
 }
 
 .status-blue {
   background: #dbeafe;
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 /* Employee Details */
@@ -972,7 +972,7 @@
 }
 
 .detail-section {
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 12px;
   padding: 1.5rem;
 }
@@ -983,7 +983,7 @@
   gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 1rem 0;
 }
 
@@ -1002,7 +1002,7 @@
 
 .radar-bg {
   fill: none;
-  stroke: #e2e8f0;
+  stroke: var(--c-border);
   stroke-width: 1;
 }
 
@@ -1030,13 +1030,13 @@
 
 .competency-name {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .competency-value {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 /* OKRs List */
@@ -1078,17 +1078,17 @@
 
 .okr-status.status-green {
   background: #d1fae5;
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .okr-status.status-blue {
   background: #dbeafe;
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 .okr-status.status-red {
   background: #fee2e2;
-  color: #ef4444;
+  color: var(--c-rose);
 }
 
 .okr-progress {
@@ -1103,21 +1103,21 @@
 }
 
 .progress-achieved {
-  background: #10b981;
+  background: var(--c-emerald);
 }
 
 .progress-on-track {
-  background: #3b82f6;
+  background: var(--c-blue);
 }
 
 .progress-at-risk {
-  background: #ef4444;
+  background: var(--c-rose);
 }
 
 .progress-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 /* Feedback Summary */
@@ -1131,7 +1131,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-size: 0.875rem;
 }
 
@@ -1167,12 +1167,12 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1212,8 +1212,8 @@
 }
 
 .competency-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 2px solid #e2e8f0;
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
+  border: 2px solid var(--c-border);
   border-radius: 16px;
   padding: 1.5rem;
   text-align: center;
@@ -1241,14 +1241,14 @@
 .competency-card h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.75rem 0;
 }
 
 .comp-score {
   font-size: 2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin-bottom: 0.5rem;
 }
 
@@ -1258,7 +1258,7 @@
 
 .comp-stats {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 /* Development Areas */
@@ -1269,8 +1269,8 @@
 }
 
 .development-area {
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 2px solid var(--c-border);
   border-radius: 12px;
   padding: 1.5rem;
   transition: all 0.3s ease;
@@ -1290,14 +1290,14 @@
 .area-header h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
 .gap-indicator {
   padding: 0.375rem 0.75rem;
   background: #fee2e2;
-  color: #ef4444;
+  color: var(--c-rose);
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -1310,7 +1310,7 @@
 .comparison-bar {
   position: relative;
   height: 40px;
-  background: #e2e8f0;
+  background: var(--c-border);
   border-radius: 8px;
 }
 
@@ -1332,7 +1332,7 @@
   top: -8px;
   width: 4px;
   height: 56px;
-  background: #ef4444;
+  background: var(--c-rose);
   border-radius: 2px;
 }
 
@@ -1344,7 +1344,7 @@
   white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #ef4444;
+  color: var(--c-rose);
 }
 
 .area-footer {
@@ -1352,12 +1352,12 @@
   justify-content: space-between;
   align-items: center;
   padding-top: 1rem;
-  border-top: 2px solid #e2e8f0;
+  border-top: 2px solid var(--c-border);
 }
 
 .area-footer span {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 /* OKRs Overview */
@@ -1374,7 +1374,7 @@
 .okr-stat {
   text-align: center;
   padding: 2rem;
-  background: #f8fafc;
+  background: var(--c-bg);
   border-radius: 16px;
   transition: all 0.3s ease;
 }
@@ -1385,15 +1385,15 @@
 }
 
 .okr-stat.achieved {
-  border: 3px solid #10b981;
+  border: 3px solid var(--c-emerald);
 }
 
 .okr-stat.on-track {
-  border: 3px solid #3b82f6;
+  border: 3px solid var(--c-blue);
 }
 
 .okr-stat.at-risk {
-  border: 3px solid #ef4444;
+  border: 3px solid var(--c-rose);
 }
 
 .okr-stat svg {
@@ -1401,28 +1401,28 @@
 }
 
 .okr-stat.achieved svg {
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .okr-stat.on-track svg {
-  color: #3b82f6;
+  color: var(--c-blue);
 }
 
 .okr-stat.at-risk svg {
-  color: #ef4444;
+  color: var(--c-rose);
 }
 
 .okr-stat .stat-value {
   font-size: 3rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   line-height: 1;
   margin-bottom: 0.5rem;
 }
 
 .okr-stat .stat-label {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-weight: 600;
 }
 
@@ -1434,8 +1434,8 @@
 }
 
 .feedback-item {
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 2px solid var(--c-border);
   border-radius: 12px;
   padding: 1.5rem;
   transition: all 0.3s ease;
@@ -1461,11 +1461,11 @@
 }
 
 .icon-positive {
-  color: #10b981;
+  color: var(--c-emerald);
 }
 
 .icon-constructive {
-  color: #f59e0b;
+  color: var(--c-amber);
 }
 
 .feedback-date {
@@ -1482,7 +1482,7 @@
   gap: 1rem;
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-ink-2);
 }
 
 .feedback-content p {
@@ -1536,7 +1536,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 2rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--c-border);
 }
 
 .modal-header h2 {
@@ -1545,7 +1545,7 @@
   gap: 0.75rem;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
@@ -1563,13 +1563,13 @@
   border: none;
   border-radius: 8px;
   font-size: 1.5rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .close-btn:hover {
-  background: #e2e8f0;
+  background: var(--c-border);
   color: #334155;
 }
 
@@ -1580,7 +1580,7 @@
 .modal-content h3 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 1.5rem 0;
 }
 
@@ -1592,8 +1592,8 @@
 
 .type-card {
   position: relative;
-  background: #f8fafc;
-  border: 3px solid #e2e8f0;
+  background: var(--c-bg);
+  border: 3px solid var(--c-border);
   border-radius: 16px;
   padding: 1.5rem;
   text-align: center;
@@ -1628,13 +1628,13 @@
 .type-card h4 {
   font-size: 1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.5rem 0;
 }
 
 .type-card p {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0 0 0.75rem 0;
   line-height: 1.4;
 }
@@ -1656,7 +1656,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 2rem;
-  border-top: 2px solid #e2e8f0;
+  border-top: 2px solid var(--c-border);
 }
 
 .modal-actions button {

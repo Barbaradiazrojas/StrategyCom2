@@ -1,27 +1,27 @@
 /* frontend/src/pages/app/hr/HRObjectives.css */
 
 :root {
-  --primary-blue: #3B82F6;
-  --primary-blue-dark: #2563EB;
-  --success-green: #10B981;
-  --success-green-dark: #059669;
-  --warning-orange: #F59E0B;
-  --warning-orange-dark: #D97706;
-  --danger-red: #EF4444;
-  --danger-red-dark: #DC2626;
+  --primary-blue: var(--c-blue);
+  --primary-blue-dark: var(--c-blue);
+  --success-green: var(--c-emerald);
+  --success-green-dark: var(--c-emerald);
+  --warning-orange: var(--c-amber);
+  --warning-orange-dark: var(--c-amber-lt);
+  --danger-red: var(--c-rose);
+  --danger-red-dark: var(--c-rose);
   --purple: #8B5CF6;
   --purple-dark: #7C3AED;
   
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
+  --text-primary: var(--c-ink);
+  --text-secondary: var(--c-ink-2);
   --text-light: #94a3b8;
   
-  --bg-white: #ffffff;
-  --bg-gray-50: #f8fafc;
+  --bg-white: var(--c-surface);
+  --bg-gray-50: var(--c-bg);
   --bg-gray-100: #f1f5f9;
-  --bg-gray-200: #e2e8f0;
+  --bg-gray-200: var(--c-border);
   
-  --border-color: #e2e8f0;
+  --border-color: var(--c-border);
   --border-color-light: #f1f5f9;
   
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);

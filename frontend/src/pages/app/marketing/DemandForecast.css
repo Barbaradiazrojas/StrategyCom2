@@ -4,27 +4,27 @@
 /* VARIABLES */
 /* ============================================================ */
 :root {
-  --primary-blue: #3B82F6;
-  --primary-blue-dark: #2563EB;
-  --success-green: #10B981;
-  --success-green-dark: #059669;
+  --primary-blue: var(--c-blue);
+  --primary-blue-dark: var(--c-blue);
+  --success-green: var(--c-emerald);
+  --success-green-dark: var(--c-emerald);
   --purple: #8B5CF6;
   --purple-dark: #7C3AED;
-  --orange: #F59E0B;
-  --orange-dark: #D97706;
-  --red: #EF4444;
-  --red-dark: #DC2626;
+  --orange: var(--c-amber);
+  --orange-dark: var(--c-amber-lt);
+  --red: var(--c-rose);
+  --red-dark: var(--c-rose);
   
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
+  --text-primary: var(--c-ink);
+  --text-secondary: var(--c-ink-2);
   --text-light: #94a3b8;
   
-  --bg-white: #ffffff;
-  --bg-gray-50: #f8fafc;
+  --bg-white: var(--c-surface);
+  --bg-gray-50: var(--c-bg);
   --bg-gray-100: #f1f5f9;
-  --bg-gray-200: #e2e8f0;
+  --bg-gray-200: var(--c-border);
   
-  --border-color: #e2e8f0;
+  --border-color: var(--c-border);
   --border-color-light: #f1f5f9;
   
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);

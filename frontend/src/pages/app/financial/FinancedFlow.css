@@ -1,12 +1,12 @@
 /* Financed Flow CSS */
 :root {
-  --ff-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --ff-text-primary: #1e293b;
-  --ff-text-secondary: #64748b;
-  --ff-bg-secondary: #f8fafc;
+  --ff-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --ff-text-primary: var(--c-ink);
+  --ff-text-secondary: var(--c-ink-2);
+  --ff-bg-secondary: var(--c-bg);
   --ff-bg-tertiary: #f1f5f9;
-  --ff-border: #e2e8f0;
+  --ff-border: var(--c-border);
   --ff-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --ff-spacing-sm: 1rem;
   --ff-spacing-md: 1.5rem;
@@ -87,7 +87,7 @@
   gap: var(--ff-spacing-sm);
   padding: var(--ff-spacing-md);
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
   border-radius: var(--ff-radius-md);
   margin-bottom: var(--ff-spacing-lg);
 }
@@ -144,7 +144,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .table-container {
@@ -191,11 +191,11 @@
 }
 
 .positive {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .negative {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .npv-card {

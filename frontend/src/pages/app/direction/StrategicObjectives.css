@@ -4,7 +4,7 @@
   padding: 2rem;
   max-width: 1600px;
   margin: 0 auto;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
   min-height: 100vh;
 }
 
@@ -15,7 +15,7 @@
   align-items: center;
   margin-bottom: 2rem;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   border-radius: 1rem;
   color: white;
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
@@ -54,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #10b981;
+  color: var(--c-emerald);
   background-color: white;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
@@ -78,7 +78,7 @@
 
 .btn-save {
   background-color: white;
-  color: #667eea;
+  color: var(--c-violet);
 }
 
 .btn-save:hover {
@@ -95,7 +95,7 @@
 
 .btn-edit:hover {
   background-color: white;
-  color: #667eea;
+  color: var(--c-violet);
   transform: translateY(-2px);
 }
 
@@ -127,12 +127,12 @@
   background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border-radius: 0.5rem;
   font-size: 0.9rem;
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid var(--c-blue);
 }
 
 .smart-item strong {
   font-size: 1.5rem;
-  color: #3b82f6;
+  color: var(--c-blue);
   margin-right: 0.25rem;
 }
 
@@ -183,20 +183,20 @@
   font-size: 1rem;
   font-family: inherit;
   transition: all 0.3s ease;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
 }
 
 .textarea-field:focus,
 .input-field:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background-color: white;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .display-text {
   padding: 0.875rem;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
   border-radius: 0.5rem;
   color: #374151;
   line-height: 1.6;
@@ -235,15 +235,15 @@
 }
 
 .smart-card-header.specific {
-  border-bottom-color: #3b82f6;
+  border-bottom-color: var(--c-blue);
 }
 
 .smart-card-header.measurable {
-  border-bottom-color: #10b981;
+  border-bottom-color: var(--c-emerald);
 }
 
 .smart-card-header.achievable {
-  border-bottom-color: #f59e0b;
+  border-bottom-color: var(--c-amber);
 }
 
 .smart-card-header.relevant {
@@ -251,7 +251,7 @@
 }
 
 .smart-card-header.temporal {
-  border-bottom-color: #ef4444;
+  border-bottom-color: var(--c-rose);
 }
 
 .smart-letter {
@@ -267,15 +267,15 @@
 }
 
 .specific .smart-letter {
-  background-color: #3b82f6;
+  background-color: var(--c-blue);
 }
 
 .measurable .smart-letter {
-  background-color: #10b981;
+  background-color: var(--c-emerald);
 }
 
 .achievable .smart-letter {
-  background-color: #f59e0b;
+  background-color: var(--c-amber);
 }
 
 .relevant .smart-letter {
@@ -283,7 +283,7 @@
 }
 
 .temporal .smart-letter {
-  background-color: #ef4444;
+  background-color: var(--c-rose);
 }
 
 .smart-label {
@@ -314,7 +314,7 @@
 }
 
 .objective-card-header {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
   padding: 1rem 1.5rem;
   display: flex;
   justify-content: space-between;
@@ -328,7 +328,7 @@
   width: 36px;
   height: 36px;
   background-color: white;
-  color: #3b82f6;
+  color: var(--c-blue);
   border-radius: 50%;
   font-weight: 700;
   font-size: 1.25rem;
@@ -378,15 +378,15 @@
 }
 
 .specific-label .smart-letter-inline {
-  background-color: #3b82f6;
+  background-color: var(--c-blue);
 }
 
 .measurable-label .smart-letter-inline {
-  background-color: #10b981;
+  background-color: var(--c-emerald);
 }
 
 .achievable-label .smart-letter-inline {
-  background-color: #f59e0b;
+  background-color: var(--c-amber);
 }
 
 .relevant-label .smart-letter-inline {
@@ -394,11 +394,11 @@
 }
 
 .temporal-label .smart-letter-inline {
-  background-color: #ef4444;
+  background-color: var(--c-rose);
 }
 
 .examples-label {
-  color: #f59e0b;
+  color: var(--c-amber);
 }
 
 .textarea-field-compact,
@@ -410,20 +410,20 @@
   font-size: 0.9rem;
   font-family: inherit;
   transition: all 0.3s ease;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
 }
 
 .textarea-field-compact:focus,
 .input-field-compact:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background-color: white;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .display-text-compact {
   padding: 0.75rem;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
   border-radius: 0.5rem;
   color: #374151;
   line-height: 1.5;
@@ -442,7 +442,7 @@
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   border-radius: 1rem;
   padding: 1.5rem;
-  border-left: 6px solid #f59e0b;
+  border-left: 6px solid var(--c-amber);
 }
 
 .tips-card h3 {

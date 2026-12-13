@@ -2,10 +2,10 @@
 
 /* Variables CSS para consistencia */
 :root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   --warning-gradient: linear-gradient(135deg, #fcb045 0%, #fd1d1d 100%);
-  --info-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --info-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --glass-bg: rgba(255, 255, 255, 0.15);
   --glass-border: rgba(255, 255, 255, 0.2);
   --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -17,7 +17,7 @@
 /* Contenedor principal */
 .porter-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   padding: 2rem;
   position: relative;
   overflow-x: hidden;
@@ -53,7 +53,7 @@
 .porter-header h1 {
   font-size: 3rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  background: linear-gradient(135deg, var(--c-surface) 0%, #f0f0f0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -264,7 +264,7 @@
 .industry-input {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 1rem;
   transition: var(--transition);
@@ -274,7 +274,7 @@
 
 .industry-input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--c-violet);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
   background: rgba(255, 255, 255, 1);
 }
@@ -303,7 +303,7 @@
   margin-bottom: 0.75rem;
   background: rgba(255, 255, 255, 0.9);
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-border);
   transition: var(--transition);
 }
 
@@ -350,11 +350,11 @@
   text-align: center;
 }
 
-.rating-1 { color: #10b981; }
+.rating-1 { color: var(--c-emerald); }
 .rating-2 { color: #84cc16; }
-.rating-3 { color: #f59e0b; }
+.rating-3 { color: var(--c-amber); }
 .rating-4 { color: #f97316; }
-.rating-5 { color: #ef4444; }
+.rating-5 { color: var(--c-rose); }
 
 /* Análisis de fuerza */
 .force-analysis {
@@ -375,7 +375,7 @@
   width: 100%;
   min-height: 120px;
   padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 0.95rem;
   transition: var(--transition);
@@ -387,7 +387,7 @@
 
 .analysis-textarea:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--c-violet);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
   background: rgba(255, 255, 255, 1);
 }
@@ -496,9 +496,9 @@
   font-size: 1.2rem;
 }
 
-.attractiveness-high { color: #10b981; }
-.attractiveness-medium { color: #f59e0b; }
-.attractiveness-low { color: #ef4444; }
+.attractiveness-high { color: var(--c-emerald); }
+.attractiveness-medium { color: var(--c-amber); }
+.attractiveness-low { color: var(--c-rose); }
 
 /* Recomendaciones */
 .recommendations {
@@ -522,13 +522,13 @@
   padding: 0.75rem;
   background: rgba(59, 130, 246, 0.05);
   border-radius: 8px;
-  border-left: 3px solid #3b82f6;
+  border-left: 3px solid var(--c-blue);
 }
 
 .recommendation-icon {
   width: 16px;
   height: 16px;
-  color: #3b82f6;
+  color: var(--c-blue);
   margin-top: 0.125rem;
   flex-shrink: 0;
 }

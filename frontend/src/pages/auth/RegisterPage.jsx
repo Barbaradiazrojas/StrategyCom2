@@ -10,11 +10,13 @@ export default function RegisterPage() {
 
   const handleRegister = async (userData) => {
     setLoading(true);
-    const result = await register(userData);
-    if (result.success) {
-      navigate('/dashboard');
+    try {
+      const result = await register(userData);
+      if (result.success) navigate('/dashboard');
+      return result;
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

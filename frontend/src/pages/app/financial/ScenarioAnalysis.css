@@ -1,14 +1,14 @@
 /* Scenario Analysis CSS */
 :root {
-  --scen-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-red: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
-  --scen-text-primary: #1e293b;
-  --scen-text-secondary: #64748b;
-  --scen-bg-secondary: #f8fafc;
+  --scen-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-red: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
+  --scen-text-primary: var(--c-ink);
+  --scen-text-secondary: var(--c-ink-2);
+  --scen-bg-secondary: var(--c-bg);
   --scen-bg-tertiary: #f1f5f9;
-  --scen-border: #e2e8f0;
+  --scen-border: var(--c-border);
   --scen-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --scen-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
   --scen-spacing-xs: 0.5rem;
@@ -96,14 +96,14 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
-  color: #059669;
+  border: 2px solid var(--c-emerald);
+  color: var(--c-emerald);
 }
 
 .alert-warning {
   background: rgba(245, 158, 11, 0.1);
-  border: 2px solid #F59E0B;
-  color: #D97706;
+  border: 2px solid var(--c-amber);
+  color: var(--c-amber-lt);
 }
 
 .card {
@@ -151,7 +151,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .scenarios-grid {
@@ -313,11 +313,11 @@
 }
 
 .ev-value.positive {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .ev-value.negative {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .total-probability {
@@ -342,19 +342,19 @@
 }
 
 .total-probability strong.valid {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .total-probability strong.invalid {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .check-icon {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .alert-icon {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .info-card {

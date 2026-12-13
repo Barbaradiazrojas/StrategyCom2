@@ -2,34 +2,34 @@
 /* OPERATIONS BUDGET - CSS VARIABLES */
 /* ============================================================ */
 :root {
-  --budget-primary: #3B82F6;
-  --budget-primary-hover: #2563EB;
+  --budget-primary: var(--c-blue);
+  --budget-primary-hover: var(--c-blue);
   --budget-primary-light: rgba(59, 130, 246, 0.1);
 
   /* Category Colors */
-  --budget-personnel: #3B82F6;
-  --budget-materials: #10B981;
-  --budget-equipment: #F59E0B;
+  --budget-personnel: var(--c-blue);
+  --budget-materials: var(--c-emerald);
+  --budget-equipment: var(--c-amber);
   --budget-overhead: #8B5CF6;
 
   /* Gradients */
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
   --gradient-purple: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
 
   /* Text Colors */
-  --budget-text-primary: #1e293b;
-  --budget-text-secondary: #64748b;
+  --budget-text-primary: var(--c-ink);
+  --budget-text-secondary: var(--c-ink-2);
   --budget-text-tertiary: #94a3b8;
 
   /* Background Colors */
-  --budget-bg-primary: #ffffff;
-  --budget-bg-secondary: #f8fafc;
+  --budget-bg-primary: var(--c-surface);
+  --budget-bg-secondary: var(--c-bg);
   --budget-bg-tertiary: #f1f5f9;
 
   /* Borders and Shadows */
-  --budget-border: #e2e8f0;
+  --budget-border: var(--c-border);
   --budget-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
   --budget-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --budget-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -174,7 +174,7 @@
   background: rgba(239, 68, 68, 0.1);
   border: none;
   border-radius: var(--budget-radius-sm);
-  color: #EF4444;
+  color: var(--c-rose);
   cursor: pointer;
   transition: all var(--budget-transition-fast);
   display: inline-flex;
@@ -218,8 +218,8 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  color: #059669;
-  border: 2px solid #10B981;
+  color: var(--c-emerald);
+  border: 2px solid var(--c-emerald);
 }
 
 .alert span {
@@ -287,15 +287,15 @@
 }
 
 .summary-card.blue svg {
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .summary-card.green svg {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .summary-card.orange svg {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .summary-card.purple svg {
@@ -407,7 +407,7 @@
 }
 
 .form-group input.error {
-  border-color: #EF4444;
+  border-color: var(--c-rose);
 }
 
 .error-message {
@@ -415,7 +415,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
   font-weight: 500;
 }
 

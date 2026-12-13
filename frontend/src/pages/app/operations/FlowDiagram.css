@@ -2,34 +2,34 @@
 /* FLOW DIAGRAM - CSS VARIABLES */
 /* ============================================================ */
 :root {
-  --flow-primary: #3B82F6;
-  --flow-primary-hover: #2563EB;
+  --flow-primary: var(--c-blue);
+  --flow-primary-hover: var(--c-blue);
   --flow-primary-light: rgba(59, 130, 246, 0.1);
 
   /* Step Type Colors */
-  --flow-start: #10B981;
-  --flow-process: #3B82F6;
-  --flow-decision: #F59E0B;
-  --flow-end: #EF4444;
+  --flow-start: var(--c-emerald);
+  --flow-process: var(--c-blue);
+  --flow-decision: var(--c-amber);
+  --flow-end: var(--c-rose);
 
   /* Gradients */
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  --gradient-red: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
+  --gradient-red: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
 
   /* Text Colors */
-  --flow-text-primary: #1e293b;
-  --flow-text-secondary: #64748b;
+  --flow-text-primary: var(--c-ink);
+  --flow-text-secondary: var(--c-ink-2);
   --flow-text-tertiary: #94a3b8;
 
   /* Background Colors */
-  --flow-bg-primary: #ffffff;
-  --flow-bg-secondary: #f8fafc;
+  --flow-bg-primary: var(--c-surface);
+  --flow-bg-secondary: var(--c-bg);
   --flow-bg-tertiary: #f1f5f9;
 
   /* Borders and Shadows */
-  --flow-border: #e2e8f0;
+  --flow-border: var(--c-border);
   --flow-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
   --flow-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --flow-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -174,7 +174,7 @@
   background: rgba(239, 68, 68, 0.1);
   border: none;
   border-radius: var(--flow-radius-sm);
-  color: #EF4444;
+  color: var(--c-rose);
   cursor: pointer;
   transition: all var(--flow-transition-fast);
   display: inline-flex;
@@ -213,14 +213,14 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  color: #059669;
-  border: 2px solid #10B981;
+  color: var(--c-emerald);
+  border: 2px solid var(--c-emerald);
 }
 
 .alert-warning {
   background: rgba(245, 158, 11, 0.1);
-  color: #D97706;
-  border: 2px solid #F59E0B;
+  color: var(--c-amber-lt);
+  border: 2px solid var(--c-amber);
 }
 
 .alert span {
@@ -300,7 +300,7 @@
 }
 
 .form-group input.error {
-  border-color: #EF4444;
+  border-color: var(--c-rose);
 }
 
 .error-message {
@@ -308,7 +308,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
   font-weight: 500;
 }
 
@@ -369,22 +369,22 @@
 
 .step-type-badge.type-start {
   background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .step-type-badge.type-process {
   background: rgba(59, 130, 246, 0.1);
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .step-type-badge.type-decision {
   background: rgba(245, 158, 11, 0.1);
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .step-type-badge.type-end {
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .step-content {
@@ -459,7 +459,7 @@
 }
 
 .flow-step-visual::after {
-  content: '“';
+  content: 'ï¿½';
   position: absolute;
   bottom: -40px;
   left: 50%;

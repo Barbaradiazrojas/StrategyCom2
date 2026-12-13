@@ -1,104 +1,121 @@
-// frontend/src/context/AuthContext.jsx
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { authService } from '../services/authService';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
+
+function clearStoredSession() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('userData');
+}
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('userData')) || null;
+    } catch {
+      return null;
+    }
+  });
+  const [token, setToken] = useState(() => (
+    localStorage.getItem('authToken') || localStorage.getItem('token')
+  ));
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(localStorage.getItem('token'));
 
   useEffect(() => {
-    // Verificar si hay un token guardado
-    const storedToken = localStorage.getItem('token');
-    if (storedToken) {
-      // Aquí podrías validar el token con tu backend
-      setToken(storedToken);
-      // Cargar datos del usuario
-      loadUser();
+    let active = true;
+    const storedToken = localStorage.getItem('authToken') || localStorage.getItem('token');
+    if (!storedToken) {
+      setLoading(false);
+      return () => { active = false; };
     }
-    setLoading(false);
+
+    authService.verifyToken(storedToken)
+      .then(({ data }) => {
+        if (!active) return;
+        const verifiedUser = data.user;
+        setToken(storedToken);
+        setUser(verifiedUser);
+        localStorage.setItem('authToken', storedToken);
+        localStorage.setItem('token', storedToken);
+        localStorage.setItem('userData', JSON.stringify(verifiedUser));
+      })
+      .catch(() => {
+        if (!active) return;
+        clearStoredSession();
+        setToken(null);
+        setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
   }, []);
 
-  const loadUser = async () => {
+  const saveSession = useCallback((data) => {
+    const { token: nextToken, user: nextUser } = data;
+    setToken(nextToken);
+    setUser(nextUser);
+    localStorage.setItem('authToken', nextToken);
+    localStorage.setItem('token', nextToken);
+    localStorage.setItem('userData', JSON.stringify(nextUser));
+  }, []);
+
+  const login = useCallback(async (credentials) => {
     try {
-      // Implementa la lógica para cargar el usuario desde tu API
-      // const response = await fetch('/api/auth/me', {
-      //   headers: { Authorization: `Bearer ${token}` }
-      // });
-      // const userData = await response.json();
-      // setUser(userData);
+      const { data } = await authService.login(credentials.email, credentials.password);
+      saveSession(data);
+      return { success: true, user: data.user };
     } catch (error) {
-      console.error('Error loading user:', error);
+      return {
+        success: false,
+        message: error.userMessage || error.response?.data?.error || 'No se pudo iniciar sesión'
+      };
     }
-  };
+  }, [saveSession]);
 
-  const login = async (email, password) => {
+  const register = useCallback(async (userData) => {
     try {
-      // Implementa la lógica de login
-      // const response = await fetch('/api/auth/login', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ email, password })
-      // });
-      // const data = await response.json();
-      // setToken(data.token);
-      // localStorage.setItem('token', data.token);
-      // setUser(data.user);
-      return true;
+      const { data } = await authService.register(userData);
+      saveSession(data);
+      return { success: true, user: data.user };
     } catch (error) {
-      console.error('Login error:', error);
-      return false;
+      return {
+        success: false,
+        message: error.userMessage || error.response?.data?.error || 'No se pudo crear la cuenta'
+      };
     }
-  };
+  }, [saveSession]);
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('token');
-  };
-
-  const register = async (userData) => {
+  const logout = useCallback(async () => {
     try {
-      // Implementa la lógica de registro
-      // const response = await fetch('/api/auth/register', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(userData)
-      // });
-      // const data = await response.json();
-      // setToken(data.token);
-      // localStorage.setItem('token', data.token);
-      // setUser(data.user);
-      return true;
+      if (token) await authService.logout();
     } catch (error) {
-      console.error('Register error:', error);
-      return false;
+      console.error('No se pudo revocar la sesión en el servidor:', error);
+    } finally {
+      clearStoredSession();
+      setToken(null);
+      setUser(null);
     }
-  };
+  }, [token]);
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     token,
     loading,
     login,
     logout,
     register,
-    isAuthenticated: !!token
-  };
+    isAuthenticated: Boolean(token && user)
+  }), [user, token, loading, login, logout, register]);
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 };
 

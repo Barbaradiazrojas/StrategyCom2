@@ -1,14 +1,14 @@
 /* Working Capital CSS */
 :root {
-  --wc-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  --wc-text-primary: #1e293b;
-  --wc-text-secondary: #64748b;
-  --wc-bg-secondary: #f8fafc;
+  --wc-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
+  --wc-text-primary: var(--c-ink);
+  --wc-text-secondary: var(--c-ink-2);
+  --wc-bg-secondary: var(--c-bg);
   --wc-bg-tertiary: #f1f5f9;
-  --wc-border: #e2e8f0;
+  --wc-border: var(--c-border);
   --wc-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --wc-spacing-sm: 1rem;
   --wc-spacing-md: 1.5rem;
@@ -97,7 +97,7 @@
 .btn-icon-danger {
   padding: 0.5rem;
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
   border: none;
   border-radius: var(--wc-radius-sm);
   cursor: pointer;
@@ -114,14 +114,14 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
-  color: #059669;
+  border: 2px solid var(--c-emerald);
+  color: var(--c-emerald);
 }
 
 .alert-warning {
   background: rgba(245, 158, 11, 0.1);
-  border: 2px solid #F59E0B;
-  color: #D97706;
+  border: 2px solid var(--c-amber);
+  color: var(--c-amber-lt);
 }
 
 .summary-grid {
@@ -147,15 +147,15 @@
 }
 
 .summary-card.blue svg {
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .summary-card.green svg {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .summary-card.orange svg {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .summary-content {
@@ -277,15 +277,15 @@
 }
 
 .ratio-value.good {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .ratio-value.warning {
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .ratio-value.bad {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .ratio-interpretation {

@@ -1,15 +1,15 @@
 /* Revenue Estimation CSS */
 :root {
-  --rev-primary: #3B82F6;
-  --rev-primary-hover: #2563EB;
+  --rev-primary: var(--c-blue);
+  --rev-primary-hover: var(--c-blue);
   --rev-primary-light: rgba(59, 130, 246, 0.1);
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --rev-text-primary: #1e293b;
-  --rev-text-secondary: #64748b;
-  --rev-bg-secondary: #f8fafc;
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --rev-text-primary: var(--c-ink);
+  --rev-text-secondary: var(--c-ink-2);
+  --rev-bg-secondary: var(--c-bg);
   --rev-bg-tertiary: #f1f5f9;
-  --rev-border: #e2e8f0;
+  --rev-border: var(--c-border);
   --rev-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --rev-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
   --rev-spacing-sm: 1rem;
@@ -126,7 +126,7 @@
   background: rgba(239, 68, 68, 0.1);
   border: none;
   border-radius: var(--rev-radius-sm);
-  color: #EF4444;
+  color: var(--c-rose);
   cursor: pointer;
 }
 
@@ -141,8 +141,8 @@
 
 .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  color: #059669;
-  border: 2px solid #10B981;
+  color: var(--c-emerald);
+  border: 2px solid var(--c-emerald);
 }
 
 .card {
@@ -215,7 +215,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .table-container {
@@ -263,11 +263,11 @@
 }
 
 .positive {
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .negative {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .info-card {

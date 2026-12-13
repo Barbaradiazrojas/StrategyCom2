@@ -1,14 +1,14 @@
 /* Credit Analysis CSS */
 :root {
-  --credit-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  --credit-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
   --gradient-purple: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
-  --credit-text-primary: #1e293b;
-  --credit-text-secondary: #64748b;
-  --credit-bg-secondary: #f8fafc;
+  --credit-text-primary: var(--c-ink);
+  --credit-text-secondary: var(--c-ink-2);
+  --credit-bg-secondary: var(--c-bg);
   --credit-bg-tertiary: #f1f5f9;
-  --credit-border: #e2e8f0;
+  --credit-border: var(--c-border);
   --credit-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --credit-spacing-xs: 0.5rem;
   --credit-spacing-sm: 1rem;
@@ -98,7 +98,7 @@
 .btn-icon-danger {
   padding: 0.5rem;
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
   border: none;
   border-radius: var(--credit-radius-sm);
   cursor: pointer;
@@ -115,7 +115,7 @@
   gap: var(--credit-spacing-sm);
   padding: var(--credit-spacing-md);
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
   border-radius: var(--credit-radius-md);
   margin-bottom: var(--credit-spacing-lg);
 }
@@ -171,7 +171,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .summary-grid-2 {
@@ -197,7 +197,7 @@
 }
 
 .summary-card.blue svg {
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .summary-card.purple svg {
@@ -289,7 +289,7 @@
 }
 
 .analysis-value.negative {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .option-description {

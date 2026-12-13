@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #10b981;
+  color: var(--c-emerald);
   font-weight: 500;
   animation: fadeIn 0.3s ease-in;
 }
@@ -53,23 +53,23 @@
 }
 
 .btn-save {
-  background-color: #3b82f6;
+  background-color: var(--c-blue);
   color: white;
 }
 
 .btn-save:hover {
-  background-color: #2563eb;
+  background-color: var(--c-blue);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 .btn-edit {
-  background-color: #f59e0b;
+  background-color: var(--c-amber);
   color: white;
 }
 
 .btn-edit:hover {
-  background-color: #d97706;
+  background-color: var(--c-amber-lt);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
 }
@@ -102,7 +102,7 @@
   color: #1f2937;
   margin: 0 0 1.5rem 0;
   padding-bottom: 0.75rem;
-  border-bottom: 3px solid #3b82f6;
+  border-bottom: 3px solid var(--c-blue);
 }
 
 /* Mission Section */
@@ -174,13 +174,13 @@
   font-size: 0.95rem;
   font-family: inherit;
   transition: all 0.3s ease;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
 }
 
 .input-field:focus,
 .textarea-field:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--c-blue);
   background-color: white;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
@@ -192,7 +192,7 @@
 
 .display-text {
   padding: 0.75rem;
-  background-color: #f9fafb;
+  background-color: var(--c-surface-2);
   border-radius: 0.5rem;
   color: #374151;
   line-height: 1.6;
@@ -202,7 +202,7 @@
 
 /* Info Box */
 .info-box {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   color: white;
   padding: 1.5rem;
   border-radius: 0.75rem;

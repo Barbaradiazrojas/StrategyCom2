@@ -1,15 +1,15 @@
 /* Risk Analysis CSS */
 :root {
-  --risk-primary: #3B82F6;
-  --gradient-blue: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  --gradient-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  --gradient-orange: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  --gradient-red: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
-  --risk-text-primary: #1e293b;
-  --risk-text-secondary: #64748b;
-  --risk-bg-secondary: #f8fafc;
+  --risk-primary: var(--c-blue);
+  --gradient-blue: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
+  --gradient-green: linear-gradient(135deg, var(--c-emerald) 0%, var(--c-emerald) 100%);
+  --gradient-orange: linear-gradient(135deg, var(--c-amber) 0%, var(--c-amber-lt) 100%);
+  --gradient-red: linear-gradient(135deg, var(--c-rose) 0%, var(--c-rose) 100%);
+  --risk-text-primary: var(--c-ink);
+  --risk-text-secondary: var(--c-ink-2);
+  --risk-bg-secondary: var(--c-bg);
   --risk-bg-tertiary: #f1f5f9;
-  --risk-border: #e2e8f0;
+  --risk-border: var(--c-border);
   --risk-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
   --risk-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
   --risk-spacing-xs: 0.5rem;
@@ -100,7 +100,7 @@
 .btn-icon-danger {
   padding: 0.5rem;
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
   border: none;
   border-radius: var(--risk-radius-sm);
   cursor: pointer;
@@ -112,7 +112,7 @@
   gap: var(--risk-spacing-sm);
   padding: var(--risk-spacing-md);
   background: rgba(16, 185, 129, 0.1);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
   border-radius: var(--risk-radius-md);
   margin-bottom: var(--risk-spacing-lg);
 }
@@ -168,7 +168,7 @@
 
 .error-message {
   font-size: 0.813rem;
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .summary-grid {
@@ -187,11 +187,11 @@
 }
 
 .summary-card.red {
-  border-top: 4px solid #EF4444;
+  border-top: 4px solid var(--c-rose);
 }
 
 .summary-card.orange {
-  border-top: 4px solid #F59E0B;
+  border-top: 4px solid var(--c-amber);
 }
 
 .summary-card.yellow {
@@ -199,7 +199,7 @@
 }
 
 .summary-card.green {
-  border-top: 4px solid #10B981;
+  border-top: 4px solid var(--c-emerald);
 }
 
 .summary-label {
@@ -271,7 +271,7 @@
 
 .risk-level-badge.low {
   background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  color: var(--c-emerald);
 }
 
 .risk-level-badge.medium {
@@ -281,12 +281,12 @@
 
 .risk-level-badge.high {
   background: rgba(245, 158, 11, 0.1);
-  color: #F59E0B;
+  color: var(--c-amber);
 }
 
 .risk-level-badge.critical {
   background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .category-badge {
@@ -297,7 +297,7 @@
   font-size: 0.813rem;
   font-weight: 600;
   background: rgba(59, 130, 246, 0.1);
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 .risk-fields {
@@ -370,7 +370,7 @@
 
 .matrix-cell.low {
   background: rgba(16, 185, 129, 0.2);
-  color: #059669;
+  color: var(--c-emerald);
 }
 
 .matrix-cell.medium {
@@ -380,12 +380,12 @@
 
 .matrix-cell.high {
   background: rgba(245, 158, 11, 0.2);
-  color: #D97706;
+  color: var(--c-amber-lt);
 }
 
 .matrix-cell.critical {
   background: rgba(239, 68, 68, 0.2);
-  color: #DC2626;
+  color: var(--c-rose);
 }
 
 .info-card {

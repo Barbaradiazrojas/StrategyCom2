@@ -88,6 +88,14 @@ body {
   max-width: 500px;
 }
 
+.page-loading {
+  min-height: 40vh;
+  display: grid;
+  place-items: center;
+  color: var(--c-ink-2);
+  font-weight: 600;
+}
+
 .back-home {
   display: inline-flex;
   align-items: center;

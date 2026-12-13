@@ -1,66 +1,79 @@
 // frontend/src/App.js
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import './App.css';
 
 // Componentes comunes
 import Navbar from './components/common/Navbar';
 import Sidebar from './components/common/Sidebar';
+import { useAuth } from './context/AuthContext';
 
 // Páginas públicas
-import HomePage  from './pages/public/HomePage';
-import AboutPage from './pages/public/AboutPage';
+const HomePage = lazy(() => import('./pages/public/HomePage'));
+const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const BlogPage = lazy(() => import('./pages/public/BlogPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
 
 // Páginas de la aplicación
-import Dashboard from './pages/app/Dashboard';
+const Dashboard = lazy(() => import('./pages/app/Dashboard'));
 
 // ==================== ANÁLISIS ESTRATÉGICO ====================
-import ProblemAnalysis      from './pages/app/strategic/ProblemAnalysis';
-import CanvasMethod         from './pages/app/strategic/CanvasMethod';
-import PestelAnalysis       from './pages/app/strategic/PestelAnalysis';
-import PorterForces         from './pages/app/strategic/PorterForces';
-import ValueChain           from './pages/app/strategic/ValueChain';
-import SwotAnalysis         from './pages/app/strategic/SwotAnalysis';
-import Benchmarking         from './pages/app/strategic/Benchmarking';
-import CriticalFactors      from './pages/app/strategic/CriticalFactors';
-import CompetitiveAdvantage from './pages/app/strategic/CompetitiveAdvantage';
+const ProblemAnalysis = lazy(() => import('./pages/app/strategic/ProblemAnalysis'));
+const CanvasMethod = lazy(() => import('./pages/app/strategic/CanvasMethod'));
+const PestelAnalysis = lazy(() => import('./pages/app/strategic/PestelAnalysis'));
+const PorterForces = lazy(() => import('./pages/app/strategic/PorterForces'));
+const ValueChain = lazy(() => import('./pages/app/strategic/ValueChain'));
+const SwotAnalysis = lazy(() => import('./pages/app/strategic/SwotAnalysis'));
+const Benchmarking = lazy(() => import('./pages/app/strategic/Benchmarking'));
+const CriticalFactors = lazy(() => import('./pages/app/strategic/CriticalFactors'));
+const CompetitiveAdvantage = lazy(() => import('./pages/app/strategic/CompetitiveAdvantage'));
 
 // ==================== DIRECCIÓN ESTRATÉGICA ====================
-import MissionVision       from './pages/app/direction/MissionVission';
-import StrategicObjectives from './pages/app/direction/StrategicObjectives';
-import GenericStrategy     from './pages/app/direction/GenericStrategy';
-import BalancedScorecard   from './pages/app/direction/BalancedScorecard';
+const MissionVision = lazy(() => import('./pages/app/direction/MissionVission'));
+const StrategicObjectives = lazy(() => import('./pages/app/direction/StrategicObjectives'));
+const GenericStrategy = lazy(() => import('./pages/app/direction/GenericStrategy'));
+const BalancedScorecard = lazy(() => import('./pages/app/direction/BalancedScorecard'));
 
 // ==================== PLAN FINANCIERO ====================
-import FinancialObjectives from './pages/app/financial/FinancialObjectives';
-import RevenueEstimation   from './pages/app/financial/RevenueEstimation';
-import CashFlow            from './pages/app/financial/CashFlow';
-import RiskAnalysis        from './pages/app/financial/RiskAnalysis';
+const FinancialObjectives = lazy(() => import('./pages/app/financial/FinancialObjectives'));
+const RevenueEstimation = lazy(() => import('./pages/app/financial/RevenueEstimation'));
+const CashFlow = lazy(() => import('./pages/app/financial/CashFlow'));
+const RiskAnalysis = lazy(() => import('./pages/app/financial/RiskAnalysis'));
+const InitialInvestment = lazy(() => import('./pages/app/financial/InitialInvestment'));
+const WorkingCapital = lazy(() => import('./pages/app/financial/WorkingCapital'));
+const CreditAnalysis = lazy(() => import('./pages/app/financial/CreditAnalysis'));
+const FinancedFlow = lazy(() => import('./pages/app/financial/FinancedFlow'));
+const Depreciation = lazy(() => import('./pages/app/financial/Depeciation'));
+const ScenarioAnalysis = lazy(() => import('./pages/app/financial/ScenarioAnalysis'));
+const SensitivityAnalysis = lazy(() => import('./pages/app/financial/SensitivityAnalysis'));
 
 // ==================== PLAN DE MARKETING ====================
-import MarketingObjectives from './pages/app/marketing/MarketingObjectives';
-import Segmentation        from './pages/app/marketing/Segmentation';
-import MarketResearch      from './pages/app/marketing/MarketResearch';
-import AnsoffMatrix        from './pages/app/marketing/AnsoffMatrix';
-import Positioning         from './pages/app/marketing/Positioning';
-import MarketingMix        from './pages/app/marketing/MarketingMix';
-import DemandForecast      from './pages/app/marketing/DemandForecast';
-import MarketingBudget     from './pages/app/marketing/MarketingBudget';
+const MarketingObjectives = lazy(() => import('./pages/app/marketing/MarketingObjectives'));
+const Segmentation = lazy(() => import('./pages/app/marketing/Segmentation'));
+const MarketResearch = lazy(() => import('./pages/app/marketing/MarketResearch'));
+const AnsoffMatrix = lazy(() => import('./pages/app/marketing/AnsoffMatrix'));
+const Positioning = lazy(() => import('./pages/app/marketing/Positioning'));
+const MarketingMix = lazy(() => import('./pages/app/marketing/MarketingMix'));
+const DemandForecast = lazy(() => import('./pages/app/marketing/DemandForecast'));
+const MarketingBudget = lazy(() => import('./pages/app/marketing/MarketingBudget'));
 
 // ==================== OPERACIONES ====================
-import OperationsObjectives from './pages/app/operations/OperationsObjectives';
-import FlowDiagram          from './pages/app/operations/FlowDiagram';
-import GanttChart           from './pages/app/operations/GanttChart';
-import OperationsBudget     from './pages/app/operations/OperationsBudget';
+const OperationsObjectives = lazy(() => import('./pages/app/operations/OperationsObjectives'));
+const FlowDiagram = lazy(() => import('./pages/app/operations/FlowDiagram'));
+const GanttChart = lazy(() => import('./pages/app/operations/GanttChart'));
+const OperationsBudget = lazy(() => import('./pages/app/operations/OperationsBudget'));
+const OperationalPlanPage = lazy(() => import('./pages/app/operations/OperationalPlanPage'));
 
 // ==================== RECURSOS HUMANOS ====================
-import HRObjectives            from './pages/app/hr/HRObjectives';
-import OrganizationalStructure from './pages/app/hr/OrganizationalStructure';
-import HRPolicies              from './pages/app/hr/HRPolicies';
-import JobDescriptions         from './pages/app/hr/JobDescriptions';
-import TrainingPlan            from './pages/app/hr/TrainingPlan';
-import PerformanceEvaluation   from './pages/app/hr/PerformanceEvaluation';
-import HRBudget                from './pages/app/hr/HRBudget';
+const HRObjectives = lazy(() => import('./pages/app/hr/HRObjectives'));
+const OrganizationalStructure = lazy(() => import('./pages/app/hr/OrganizationalStructure'));
+const HRPolicies = lazy(() => import('./pages/app/hr/HRPolicies'));
+const JobDescriptions = lazy(() => import('./pages/app/hr/JobDescriptions'));
+const TrainingPlan = lazy(() => import('./pages/app/hr/TrainingPlan'));
+const PerformanceEvaluation = lazy(() => import('./pages/app/hr/PerformanceEvaluation'));
+const HRBudget = lazy(() => import('./pages/app/hr/HRBudget'));
 
 /* ──────────────────────────────────────
    LAYOUTS
@@ -74,12 +87,28 @@ const PublicLayout = ({ children }) => (
 );
 
 // Layout para páginas de la app (Navbar + Sidebar)
-const AppLayout = ({ children }) => (
-  <div className="app-layout">
-    <Sidebar />
-    <div className="app-content">
-      {children}
+const AppLayout = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) return <PageLoader />;
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return (
+    <div className="app-layout">
+      <Sidebar />
+      <div className="app-content">
+        {children}
+      </div>
     </div>
+  );
+};
+
+const PageLoader = () => (
+  <div className="page-loading" role="status" aria-live="polite">
+    Cargando...
   </div>
 );
 
@@ -95,7 +124,8 @@ function App() {
         <Navbar />
 
         <main className="main-content">
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
 
             {/* ============================================ */}
             {/*         PÁGINAS PÚBLICAS — SIN SIDEBAR       */}
@@ -115,15 +145,12 @@ function App() {
 
             <Route path="/blog" element={
               <PublicLayout>
-                {/* TODO: reemplazar por <BlogPage /> cuando esté lista */}
-                <div className="page-container">
-                  <div className="coming-soon">
-                    <h1>Blog</h1>
-                    <p>Nuestro blog estará disponible próximamente.</p>
-                  </div>
-                </div>
+                <BlogPage />
               </PublicLayout>
             } />
+            <Route path="/login" element={<PublicLayout><LoginPage /></PublicLayout>} />
+            <Route path="/register" element={<PublicLayout><RegisterPage /></PublicLayout>} />
+            <Route path="/forgot-password" element={<PublicLayout><ForgotPasswordPage /></PublicLayout>} />
 
             {/* ============================================ */}
             {/*                  DASHBOARD                   */}
@@ -136,14 +163,7 @@ function App() {
             } />
 
             <Route path="/reports" element={
-              <AppLayout>
-                <div className="page-container">
-                  <div className="coming-soon">
-                    <h1>Reportes</h1>
-                    <p>La sección de reportes estará disponible pronto.</p>
-                  </div>
-                </div>
-              </AppLayout>
+              <AppLayout><Dashboard /></AppLayout>
             } />
 
             {/* ============================================ */}
@@ -190,6 +210,13 @@ function App() {
             <Route path="/revenue-estimation"  element={<AppLayout><RevenueEstimation /></AppLayout>} />
             <Route path="/cash-flow"           element={<AppLayout><CashFlow /></AppLayout>} />
             <Route path="/risk-analysis"       element={<AppLayout><RiskAnalysis /></AppLayout>} />
+            <Route path="/initial-investment" element={<AppLayout><InitialInvestment /></AppLayout>} />
+            <Route path="/working-capital" element={<AppLayout><WorkingCapital /></AppLayout>} />
+            <Route path="/credit-analysis" element={<AppLayout><CreditAnalysis /></AppLayout>} />
+            <Route path="/financed-flow" element={<AppLayout><FinancedFlow /></AppLayout>} />
+            <Route path="/depreciation" element={<AppLayout><Depreciation /></AppLayout>} />
+            <Route path="/scenario-analysis" element={<AppLayout><ScenarioAnalysis /></AppLayout>} />
+            <Route path="/sensitivity-analysis" element={<AppLayout><SensitivityAnalysis /></AppLayout>} />
 
             {/* ============================================ */}
             {/*               OPERACIONES                    */}
@@ -199,6 +226,11 @@ function App() {
             <Route path="/flow-diagram"          element={<AppLayout><FlowDiagram /></AppLayout>} />
             <Route path="/gantt-chart"           element={<AppLayout><GanttChart /></AppLayout>} />
             <Route path="/operations-budget"     element={<AppLayout><OperationsBudget /></AppLayout>} />
+            <Route path="/Operations-objectives" element={<AppLayout><OperationsObjectives /></AppLayout>} />
+            <Route path="/operational-processes" element={<AppLayout><FlowDiagram /></AppLayout>} />
+            <Route path="/capacity-resources" element={<AppLayout><GanttChart /></AppLayout>} />
+            <Route path="/quality-control" element={<AppLayout><OperationalPlanPage mode="quality" /></AppLayout>} />
+            <Route path="/logistics-distribution" element={<AppLayout><OperationalPlanPage mode="logistics" /></AppLayout>} />
 
             {/* ============================================ */}
             {/*            RECURSOS HUMANOS                  */}
@@ -227,7 +259,8 @@ function App() {
               </PublicLayout>
             } />
 
-          </Routes>
+            </Routes>
+          </Suspense>
         </main>
 
       </div>

@@ -1,267 +1,103 @@
-// frontend/src/pages/app/Dashboard.jsx
 import React from 'react';
-import { Target, MessageSquare, Users, BarChart3, TrendingUp, Activity } from 'lucide-react';
+import { Activity, BarChart3, Target } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useBusinessPlan } from '../../hooks/useBusinessPlan';
 
-const Dashboard = () => {
-  // Datos temporales - más adelante se conectarán a hooks reales
-  const dashboardMetrics = [
-    {
-      title: 'Campañas Activas',
-      value: 12,
-      color: 'blue',
-      icon: Target,
-      trend: '+15%'
-    },
-    {
-      title: 'Mensajes Enviados',
-      value: 847,
-      color: 'green',
-      icon: MessageSquare,
-      trend: '+23%'
-    },
-    {
-      title: 'Audiencia Total',
-      value: '45.2K',
-      color: 'purple',
-      icon: Users,
-      trend: '+8%'
-    },
-    {
-      title: 'Engagement Rate',
-      value: '87%',
-      color: 'orange',
-      icon: BarChart3,
-      trend: '+12%'
-    }
-  ];
+const PLAN_AREAS = [
+  { key: 'strategic', name: 'Dirección estratégica', path: '/mission-vision' },
+  { key: 'marketing', name: 'Plan de marketing', path: '/marketing-objectives' },
+  { key: 'operations', name: 'Plan de operaciones', path: '/operations-objectives' },
+  { key: 'financial', name: 'Plan financiero', path: '/financial-objectives' },
+  { key: 'hr', name: 'Recursos humanos', path: '/hr-objectives' }
+];
 
-  // Datos temporales para campañas
-  const campaigns = [
-    {
-      id: 1,
-      name: 'Campaña de Lanzamiento Q4',
-      audience: '12.5K usuarios',
-      status: 'Activa',
-      progress: 85
-    },
-    {
-      id: 2,
-      name: 'Estrategia de Retención',
-      audience: '8.3K usuarios',
-      status: 'Planificación',
-      progress: 45
-    },
-    {
-      id: 3,
-      name: 'Marketing Digital 2024',
-      audience: '15.7K usuarios',
-      status: 'Activa',
-      progress: 92
-    },
-    {
-      id: 4,
-      name: 'Expansión de Mercado',
-      audience: '9.1K usuarios',
-      status: 'Pausada',
-      progress: 60
-    },
-    {
-      id: 5,
-      name: 'Análisis Competitivo',
-      audience: '6.8K usuarios',
-      status: 'Activa',
-      progress: 38
-    }
-  ];
-
-  // Componente temporal para métricas (reemplaza DashboardCard)
-  const MetricCard = ({ title, value, color, icon: Icon, trend }) => {
-    const colorClasses = {
-      blue: 'border-blue-200 bg-blue-50',
-      green: 'border-green-200 bg-green-50',
-      purple: 'border-purple-200 bg-purple-50',
-      orange: 'border-orange-200 bg-orange-50'
-    };
-
-    const iconColors = {
-      blue: 'text-blue-600',
-      green: 'text-green-600',
-      purple: 'text-purple-600',
-      orange: 'text-orange-600'
-    };
-
-    const trendColors = {
-      blue: 'text-blue-600',
-      green: 'text-green-600',
-      purple: 'text-purple-600',
-      orange: 'text-orange-600'
-    };
-
-    return (
-      <div className={`bg-white rounded-xl shadow-lg p-6 border-2 ${colorClasses[color]} transition-all duration-300 hover:shadow-xl`}>
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
-            <p className="text-2xl font-bold text-gray-900 mb-2">{value}</p>
-            <div className="flex items-center">
-              <TrendingUp size={16} className={`mr-1 ${trendColors[color]}`} />
-              <span className={`text-sm font-semibold ${trendColors[color]}`}>
-                {trend}
-              </span>
-            </div>
-          </div>
-          <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
-            <Icon size={24} className={iconColors[color]} />
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // Componente temporal para gráficos (reemplaza AnalyticsChart)
-  const SimpleChart = ({ title, type }) => {
-    return (
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
-        <div className="h-64 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-200">
-          <div className="text-center">
-            <Activity size={48} className="text-gray-400 mx-auto mb-2" />
-            <p className="text-gray-500 font-medium">Gráfico {type}</p>
-            <p className="text-sm text-gray-400">Próximamente disponible</p>
-          </div>
-        </div>
-      </div>
-    );
+const MetricCard = ({ title, value, color, icon: Icon }) => {
+  const colorClasses = {
+    blue: 'border-blue-200 bg-blue-50 text-blue-600',
+    green: 'border-green-200 bg-green-50 text-green-600',
+    purple: 'border-purple-200 bg-purple-50 text-purple-600',
+    orange: 'border-orange-200 bg-orange-50 text-orange-600'
   };
 
   return (
+    <div className={`rounded-xl border-2 p-6 shadow-lg transition-shadow hover:shadow-xl ${colorClasses[color]}`}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="mb-1 text-sm font-medium text-gray-600">{title}</p>
+          <p className="break-words text-2xl font-bold text-gray-900">{value}</p>
+        </div>
+        <Icon size={24} className="shrink-0" />
+      </div>
+    </div>
+  );
+};
+
+const Dashboard = () => {
+  const { businessPlan, completionPercentage } = useBusinessPlan();
+  const areasWithData = PLAN_AREAS.filter((area) => {
+    const section = businessPlan[area.key];
+    return section && Object.keys(section).length > 0;
+  });
+  const areasToStart = PLAN_AREAS.filter((area) => !areasWithData.includes(area));
+
+  const metrics = [
+    { title: 'Áreas con información', value: `${areasWithData.length} de ${PLAN_AREAS.length}`, color: 'blue', icon: Target },
+    { title: 'Avance estimado del plan', value: `${completionPercentage}%`, color: 'green', icon: Activity },
+    { title: 'Áreas por iniciar', value: areasToStart.length, color: 'orange', icon: BarChart3 }
+  ];
+
+  return (
     <div className="space-y-6">
-      {/* Encabezado del Dashboard */}
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Dashboard Principal</h1>
-            <p className="text-gray-600">Resumen ejecutivo de tus análisis estratégicos</p>
-          </div>
-          <div className="hidden md:flex items-center space-x-4">
-            <div className="text-right">
-              <p className="text-sm text-gray-500">Última actualización</p>
-              <p className="text-lg font-semibold text-gray-900">{new Date().toLocaleDateString()}</p>
-            </div>
-          </div>
+      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-lg">
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">Dashboard Principal</h1>
+        <p className="text-gray-600">
+          Resumen de las áreas de tu plan estratégico: <strong>{businessPlan.name || 'Mi plan estratégico'}</strong>
+        </p>
+      </section>
+
+      <section aria-label="Resumen del plan" className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {metrics.map((metric) => <MetricCard key={metric.title} {...metric} />)}
+      </section>
+
+      <section className="rounded-xl bg-white p-6 shadow-lg">
+        <h2 className="mb-4 text-xl font-semibold text-gray-900">Áreas de tu plan</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {PLAN_AREAS.map((area) => {
+            const hasData = areasWithData.includes(area);
+            return (
+              <article key={area.key} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                <h3 className="font-semibold text-gray-900">{area.name}</h3>
+                <p className={`my-2 text-sm ${hasData ? 'text-green-700' : 'text-gray-600'}`}>
+                  {hasData ? 'Tiene información guardada en el plan' : 'Aún no tiene información guardada en el plan'}
+                </p>
+                <Link className="font-medium text-blue-700 hover:text-blue-900" to={area.path}>
+                  {hasData ? 'Revisar área' : 'Empezar área'} →
+                </Link>
+              </article>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {/* Métricas principales */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {dashboardMetrics.map((metric, index) => (
-          <MetricCard key={index} {...metric} />
-        ))}
-      </div>
-
-      {/* Gráficos de análisis */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <SimpleChart 
-          title="Progreso de Metodologías"
-          type="progreso"
-        />
-        <SimpleChart 
-          title="Análisis Temporal"
-          type="líneas"
-        />
-      </div>
-
-      {/* Metodologías disponibles */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-xl font-semibold mb-4">Metodologías de Análisis</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            { name: 'Análisis del Problema', status: 'Completado', progress: 100, color: 'green' },
-            { name: 'Business Model Canvas', status: 'En progreso', progress: 75, color: 'blue' },
-            { name: 'Análisis PESTEL', status: 'En progreso', progress: 60, color: 'yellow' },
-            { name: '5 Fuerzas de Porter', status: 'Pendiente', progress: 25, color: 'gray' },
-            { name: 'Factores Críticos', status: 'Pendiente', progress: 0, color: 'gray' },
-            { name: 'Cadena de Valor', status: 'Pendiente', progress: 0, color: 'gray' },
-          ].map((methodology, index) => (
-            <div key={index} className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow">
-              <h4 className="font-semibold text-gray-900 mb-2">{methodology.name}</h4>
-              <div className="flex items-center justify-between mb-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  methodology.status === 'Completado' 
-                    ? 'bg-green-100 text-green-800' 
-                    : methodology.status === 'En progreso'
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'bg-gray-100 text-gray-800'
-                }`}>
-                  {methodology.status}
-                </span>
-                <span className="text-sm text-gray-600">{methodology.progress}%</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div 
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    methodology.color === 'green' ? 'bg-green-500' :
-                    methodology.color === 'blue' ? 'bg-blue-500' :
-                    methodology.color === 'yellow' ? 'bg-yellow-500' : 'bg-gray-400'
-                  }`}
-                  style={{ width: `${methodology.progress}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Campañas recientes */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-xl font-semibold mb-4">Proyectos Estratégicos</h3>
-        <div className="space-y-3">
-          {campaigns.slice(0, 5).map(campaign => (
-            <div key={campaign.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="flex-1">
-                <h4 className="font-medium text-gray-900">{campaign.name}</h4>
-                <p className="text-sm text-gray-600">Audiencia: {campaign.audience}</p>
-              </div>
-              <div className="flex items-center space-x-4">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  campaign.status === 'Activa' 
-                    ? 'bg-green-100 text-green-800' 
-                    : campaign.status === 'Planificación'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-gray-100 text-gray-800'
-                }`}>
-                  {campaign.status}
-                </span>
-                <div className="w-24 bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                    style={{ width: `${campaign.progress}%` }}
-                  />
-                </div>
-                <span className="text-sm text-gray-600 min-w-[3rem] text-right">{campaign.progress}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Mensaje informativo */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-        <div className="flex items-start">
-          <div className="flex-shrink-0">
-            <Target className="h-5 w-5 text-blue-400 mt-0.5" />
-          </div>
-          <div className="ml-3">
-            <h3 className="text-sm font-medium text-blue-800">Dashboard en Desarrollo</h3>
-            <div className="mt-2 text-sm text-blue-700">
-              <p>
-                Este dashboard muestra datos de ejemplo. Los componentes DashboardCard, AnalyticsChart 
-                y los hooks useBusinessPlan/useCampaigns se implementarán próximamente.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section className="rounded-xl border border-blue-200 bg-blue-50 p-6">
+        <h2 className="mb-2 text-lg font-semibold text-blue-900">
+          {areasToStart.length ? 'Próximo paso' : 'Plan en marcha'}
+        </h2>
+        {areasToStart.length ? (
+          <>
+            <p className="mb-4 text-blue-800">
+              Continúa estructurando tu emprendimiento. Empieza por completar {areasToStart[0].name}.
+            </p>
+            <Link className="font-medium text-blue-900 underline" to={areasToStart[0].path}>
+              Abrir {areasToStart[0].name} →
+            </Link>
+          </>
+        ) : (
+          <p className="text-blue-800">
+            Ya guardaste información en todas las áreas del plan. Revísalas y mantén tus decisiones actualizadas.
+          </p>
+        )}
+      </section>
     </div>
   );
 };

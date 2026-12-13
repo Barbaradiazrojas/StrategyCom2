@@ -9,7 +9,20 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware básico
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    const allowedOrigins = [
+      process.env.FRONTEND_URL,
+      'http://localhost:3000',
+      'http://127.0.0.1:3000'
+    ].filter(Boolean);
+
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error('Origen no permitido por CORS'));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -50,9 +63,10 @@ try {
   console.log('⚠️  Strategic routes not found, skipping...');
 }
 
+app.use('/api/auth', require('./routes/auth'));
+
 // Importar otras rutas si existen
 const routesToTry = [
-  { path: '/api/auth', file: './routes/auth' },
   { path: '/api/users', file: './routes/users' },
   { path: '/api/business-plans', file: './routes/businessPlans' }
 ];

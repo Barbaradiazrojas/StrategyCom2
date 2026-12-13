@@ -2,10 +2,10 @@
 
 /* Variables CSS para consistencia */
 :root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   --warning-gradient: linear-gradient(135deg, #fcb045 0%, #fd1d1d 100%);
-  --info-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --info-gradient: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   --glass-bg: rgba(255, 255, 255, 0.15);
   --glass-border: rgba(255, 255, 255, 0.2);
   --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -17,7 +17,7 @@
 /* Contenedor principal */
 .pestel-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--c-violet) 0%, var(--c-violet-lt) 100%);
   padding: 2rem;
   position: relative;
   overflow-x: hidden;
@@ -53,7 +53,7 @@
 .pestel-header h1 {
   font-size: 3rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  background: linear-gradient(135deg, var(--c-surface) 0%, #f0f0f0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -283,7 +283,7 @@
 .form-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 1rem;
   transition: var(--transition);
@@ -295,7 +295,7 @@
 .form-textarea:focus,
 .form-select:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--c-violet);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
   background: rgba(255, 255, 255, 1);
   transform: scale(1.02);
@@ -307,12 +307,12 @@
 }
 
 .form-textarea.opportunity:focus {
-  border-color: #10b981;
+  border-color: var(--c-emerald);
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
 .form-textarea.threat:focus {
-  border-color: #ef4444;
+  border-color: var(--c-rose);
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
 }
 
@@ -421,8 +421,8 @@
   color: white;
 }
 
-.impact-alto { background: #dc2626; }
-.impact-medio { background: #f59e0b; }
+.impact-alto { background: var(--c-rose); }
+.impact-medio { background: var(--c-amber); }
 .impact-bajo { background: #16a34a; }
 
 .delete-btn {
@@ -430,7 +430,7 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  background: #ef4444;
+  background: var(--c-rose);
   color: white;
   transition: var(--transition);
 }
@@ -457,8 +457,8 @@
   text-transform: uppercase;
 }
 
-.content-label.opportunity { color: #10b981; }
-.content-label.threat { color: #ef4444; }
+.content-label.opportunity { color: var(--c-emerald); }
+.content-label.threat { color: var(--c-rose); }
 
 .content-text {
   font-size: 0.875rem;
@@ -511,18 +511,18 @@
   font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-bg);
 }
 
 .matrix-table th.center { text-align: center; }
-.matrix-table th.oportunidad { color: #10b981; }
-.matrix-table th.amenaza { color: #ef4444; }
+.matrix-table th.oportunidad { color: var(--c-emerald); }
+.matrix-table th.amenaza { color: var(--c-rose); }
 
 .matrix-table td {
   padding: 0.5rem;
   font-size: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--c-border);
 }
 
 .matrix-table td.center { text-align: center; }
@@ -553,8 +553,8 @@
   margin: 0 auto;
 }
 
-.dot-opportunity { background: #10b981; }
-.dot-threat { background: #ef4444; }
+.dot-opportunity { background: var(--c-emerald); }
+.dot-threat { background: var(--c-rose); }
 
 .impact-code {
   padding: 0.125rem 0.5rem;
@@ -590,7 +590,7 @@
   align-items: center;
   padding: 0.5rem;
   border-radius: 6px;
-  background: #f9fafb;
+  background: var(--c-surface-2);
 }
 
 .stat-row.has-data {
@@ -614,8 +614,8 @@
   font-weight: 600;
 }
 
-.count-opportunities { color: #10b981; }
-.count-threats { color: #ef4444; }
+.count-opportunities { color: var(--c-emerald); }
+.count-threats { color: var(--c-rose); }
 .count-total { color: #6b7280; }
 
 /* Leyenda */

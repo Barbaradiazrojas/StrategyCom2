@@ -23,7 +23,7 @@
 .positioning-title {
   font-size: 2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
   display: flex;
   align-items: center;
@@ -32,7 +32,7 @@
 
 .positioning-subtitle {
   font-size: 1rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0.5rem 0 0 0;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.875rem 1.5rem;
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, var(--c-blue) 0%, var(--c-blue) 100%);
   color: white;
   border: none;
   border-radius: 10px;
@@ -64,7 +64,7 @@
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-  border: 2px solid #3B82F6;
+  border: 2px solid var(--c-blue);
   border-radius: 12px;
   margin-bottom: 2rem;
   color: #1e40af;
@@ -81,11 +81,11 @@
 .linked-badge {
   padding: 0.25rem 0.75rem;
   background: white;
-  border: 1px solid #3B82F6;
+  border: 1px solid var(--c-blue);
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 /* Section Cards */
@@ -103,13 +103,13 @@
   gap: 0.75rem;
   font-size: 1.75rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.75rem 0;
 }
 
 .section-description {
   font-size: 1rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   margin: 0 0 2rem 0;
   line-height: 1.6;
 }
@@ -122,8 +122,8 @@
 }
 
 .strategy-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 2px solid #e2e8f0;
+  background: linear-gradient(135deg, var(--c-surface) 0%, var(--c-bg) 100%);
+  border: 2px solid var(--c-border);
   border-radius: 12px;
   padding: 1.5rem;
   cursor: pointer;
@@ -171,7 +171,7 @@
 .strategy-name {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 0.5rem 0;
 }
 
@@ -184,7 +184,7 @@
 
 .strategy-example {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-style: italic;
   margin: 0;
 }
@@ -197,7 +197,7 @@
 .strategy-detail-input textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 0.9rem;
   resize: vertical;
@@ -226,14 +226,14 @@
 
 .form-group label {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--c-ink);
   font-size: 1rem;
 }
 
 .form-group input,
 .form-group textarea {
   padding: 0.875rem 1rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 10px;
   font-size: 1rem;
   transition: all 0.2s;
@@ -243,13 +243,13 @@
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #3B82F6;
+  border-color: var(--c-blue);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .form-hint {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-style: italic;
   margin: 0.5rem 0 0 0;
   line-height: 1.6;
@@ -269,7 +269,7 @@
   gap: 0.75rem;
   padding: 0.875rem 1rem;
   background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
   border-radius: 10px;
   transition: all 0.2s;
   animation: fadeIn 0.3s ease;
@@ -289,7 +289,7 @@
 .remove-btn {
   background: none;
   border: none;
-  color: #EF4444;
+  color: var(--c-rose);
   font-size: 1.5rem;
   cursor: pointer;
   padding: 0 0.5rem;
@@ -313,7 +313,7 @@
 
 .differentiator-input button {
   padding: 0.875rem 1.25rem;
-  background: #10B981;
+  background: var(--c-emerald);
   color: white;
   border: none;
   border-radius: 10px;
@@ -325,7 +325,7 @@
 }
 
 .differentiator-input button:hover {
-  background: #059669;
+  background: var(--c-emerald);
   transform: scale(1.05);
 }
 
@@ -350,7 +350,7 @@
 
 .axis-control label {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--c-ink);
 }
 
 .axis-labels {
@@ -361,7 +361,7 @@
 .axis-labels input {
   flex: 1;
   padding: 0.75rem;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
   font-size: 0.9rem;
   transition: all 0.2s;
@@ -369,23 +369,23 @@
 
 .axis-labels input:focus {
   outline: none;
-  border-color: #3B82F6;
+  border-color: var(--c-blue);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .positioning-map {
   position: relative;
   padding: 3rem;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
   border-radius: 12px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--c-border);
 }
 
 .map-y-label,
 .map-x-label {
   position: absolute;
   font-weight: 700;
-  color: #64748b;
+  color: var(--c-ink-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 0.875rem;
@@ -409,7 +409,7 @@
 .map-x-max {
   position: absolute;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-weight: 600;
 }
 
@@ -449,8 +449,8 @@
   right: 0;
   bottom: 0;
   background-image: 
-    linear-gradient(to right, #e2e8f0 1px, transparent 1px),
-    linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+    linear-gradient(to right, var(--c-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--c-border) 1px, transparent 1px);
   background-size: 20% 20%;
 }
 
@@ -469,7 +469,7 @@
 }
 
 .map-marker.my-position svg {
-  color: #3B82F6;
+  color: var(--c-blue);
   filter: drop-shadow(0 4px 8px rgba(59, 130, 246, 0.4));
 }
 
@@ -479,7 +479,7 @@
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.875rem;
-  color: #1e293b;
+  color: var(--c-ink);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   white-space: nowrap;
 }
@@ -491,7 +491,7 @@
 /* AI Analysis Section */
 .ai-analysis-section {
   background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-  border: 3px solid #3B82F6;
+  border: 3px solid var(--c-blue);
 }
 
 .ai-prompt {
@@ -504,7 +504,7 @@
 }
 
 .ai-prompt svg {
-  color: #F59E0B;
+  color: var(--c-amber);
   animation: float 3s ease-in-out infinite;
 }
 
@@ -515,7 +515,7 @@
 
 .ai-prompt h3 {
   font-size: 1.5rem;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
@@ -557,7 +557,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #F59E0B;
+  color: var(--c-amber);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -574,7 +574,7 @@
 
 .analyzing-state svg.spin {
   animation: spin 1s linear infinite;
-  color: #3B82F6;
+  color: var(--c-blue);
 }
 
 @keyframes spin {
@@ -582,7 +582,7 @@
 }
 
 .error-state svg {
-  color: #EF4444;
+  color: var(--c-rose);
 }
 
 .retry-button {
@@ -590,7 +590,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: #EF4444;
+  background: var(--c-rose);
   color: white;
   border: none;
   border-radius: 10px;
@@ -600,7 +600,7 @@
 }
 
 .retry-button:hover {
-  background: #DC2626;
+  background: var(--c-rose);
   transform: translateY(-2px);
 }
 
@@ -633,13 +633,13 @@
   align-items: center;
   gap: 1rem;
   padding-bottom: 1.5rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--c-border);
 }
 
 .results-header h3 {
   flex: 1;
   font-size: 1.5rem;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0;
 }
 
@@ -649,8 +649,8 @@
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   background: white;
-  color: #3B82F6;
-  border: 2px solid #3B82F6;
+  color: var(--c-blue);
+  border: 2px solid var(--c-blue);
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
@@ -658,7 +658,7 @@
 }
 
 .reanalyze-button:hover {
-  background: #3B82F6;
+  background: var(--c-blue);
   color: white;
 }
 
@@ -692,7 +692,7 @@
 
 .score-label {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--c-ink-2);
   font-weight: 600;
   text-align: center;
   margin: 0;
@@ -713,12 +713,12 @@
 
 .analysis-box.strengths {
   background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
-  border: 2px solid #10B981;
+  border: 2px solid var(--c-emerald);
 }
 
 .analysis-box.weaknesses {
   background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-  border: 2px solid #F59E0B;
+  border: 2px solid var(--c-amber);
 }
 
 .analysis-box h4 {
@@ -726,7 +726,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 1.125rem;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 1rem 0;
 }
 
@@ -773,7 +773,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 1.25rem;
-  color: #1e293b;
+  color: var(--c-ink);
   margin: 0 0 1.5rem 0;
 }
 
@@ -787,7 +787,7 @@
   padding: 1.5rem;
   border-radius: 12px;
   border-left: 4px solid;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
   transition: all 0.2s;
 }
 
@@ -797,17 +797,17 @@
 }
 
 .recommendation-card.priority-high {
-  border-left-color: #EF4444;
+  border-left-color: var(--c-rose);
   background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
 }
 
 .recommendation-card.priority-medium {
-  border-left-color: #F59E0B;
+  border-left-color: var(--c-amber);
   background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
 }
 
 .recommendation-card.priority-low {
-  border-left-color: #3B82F6;
+  border-left-color: var(--c-blue);
   background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
 }
 
@@ -821,7 +821,7 @@
 .rec-title {
   font-weight: 700;
   font-size: 1.125rem;
-  color: #1e293b;
+  color: var(--c-ink);
   flex: 1;
 }
 
@@ -835,17 +835,17 @@
 }
 
 .priority-badge.high {
-  background: #EF4444;
+  background: var(--c-rose);
   color: white;
 }
 
 .priority-badge.medium {
-  background: #F59E0B;
+  background: var(--c-amber);
   color: white;
 }
 
 .priority-badge.low {
-  background: #3B82F6;
+  background: var(--c-blue);
   color: white;
 }
 
@@ -921,7 +921,7 @@
   padding: 1.25rem 1.5rem 1.25rem 4rem;
   margin-bottom: 1rem;
   background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
-  border-left: 4px solid #10B981;
+  border-left: 4px solid var(--c-emerald);
   border-radius: 10px;
   position: relative;
   line-height: 1.6;
@@ -943,7 +943,7 @@
   transform: translateY(-50%);
   width: 32px;
   height: 32px;
-  background: #10B981;
+  background: var(--c-emerald);
   color: white;
   border-radius: 50%;
   display: flex;
