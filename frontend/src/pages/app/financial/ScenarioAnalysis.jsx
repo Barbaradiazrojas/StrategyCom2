@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/ScenarioAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -80,7 +81,7 @@ const ScenarioAnalysis = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('scenarioAnalysisData');
+    const savedData = accountDataStorage.getItem('scenarioAnalysisData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -187,7 +188,7 @@ const ScenarioAnalysis = () => {
         probabilities,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('scenarioAnalysisData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('scenarioAnalysisData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

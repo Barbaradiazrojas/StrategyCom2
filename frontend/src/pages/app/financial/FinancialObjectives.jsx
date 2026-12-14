@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/FinancialObjectives.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -39,7 +40,7 @@ const FinancialObjectives = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('financialObjectivesData');
+    const savedData = accountDataStorage.getItem('financialObjectivesData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setGeneralObjective(data.generalObjective || generalObjective);
@@ -114,7 +115,7 @@ const FinancialObjectives = () => {
         specificObjectives,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('financialObjectivesData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('financialObjectivesData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import React, { useState, useEffect } from 'react';
 import { Save, Download, Plus, X, Edit3, AlertCircle, TrendingUp, Users, Zap, Leaf, Scale, Building } from 'lucide-react';
 import './PestelAnalysis.css';
@@ -25,7 +26,7 @@ const PestelAnalysis = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('strategyCom_pestel');
+    const savedData = accountDataStorage.getItem('strategyCom_pestel');
     if (savedData) {
       setPestelData(JSON.parse(savedData));
     }
@@ -33,7 +34,7 @@ const PestelAnalysis = () => {
 
   // Guardar datos
   const saveData = () => {
-    localStorage.setItem('strategyCom_pestel', JSON.stringify(pestelData));
+    accountDataStorage.setItem('strategyCom_pestel', JSON.stringify(pestelData));
     setSavedAt(new Date().toLocaleTimeString());
     setTimeout(() => setSavedAt(null), 3000);
   };

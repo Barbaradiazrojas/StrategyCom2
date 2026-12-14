@@ -64,6 +64,7 @@ try {
 }
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/account-data', require('./routes/accountData'));
 
 // Importar otras rutas si existen
 const routesToTry = [

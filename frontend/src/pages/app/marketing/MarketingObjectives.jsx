@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/MarketingObjectives.jsx
 import React, { useState, useEffect } from 'react';
 import { Target, Plus, Trash2, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -25,9 +26,9 @@ const MarketingObjectives = () => {
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Cargar datos guardados del localStorage
+  // Cargar datos guardados en la cuenta
   useEffect(() => {
-    const savedData = localStorage.getItem('marketingObjectives');
+    const savedData = accountDataStorage.getItem('marketingObjectives');
     if (savedData) {
       const data = JSON.parse(savedData);
       setGeneralObjective(data.generalObjective || generalObjective);
@@ -101,7 +102,7 @@ const MarketingObjectives = () => {
         generalObjective,
         specificObjectives
       };
-      localStorage.setItem('marketingObjectives', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('marketingObjectives', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

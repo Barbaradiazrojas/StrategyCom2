@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/MarketingBudget.jsx
 import React, { useState, useEffect } from 'react';
 import { 
@@ -61,7 +62,7 @@ const MarketingBudget = () => {
 
   const loadPreviousData = () => {
     // Intentar cargar datos de segmentación
-    const savedSegments = localStorage.getItem('marketSegments');
+    const savedSegments = accountDataStorage.getItem('marketSegments');
     if (savedSegments) {
       const segments = JSON.parse(savedSegments);
       if (segments.length > 0) {
@@ -73,7 +74,7 @@ const MarketingBudget = () => {
     }
 
     // Intentar cargar datos de demanda
-    const savedForecast = localStorage.getItem('demandForecast');
+    const savedForecast = accountDataStorage.getItem('demandForecast');
     if (savedForecast) {
       const forecast = JSON.parse(savedForecast);
       if (forecast.som) {
@@ -292,7 +293,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
 
   // Guardar presupuesto
   const saveBudget = () => {
-    localStorage.setItem('marketingBudget', JSON.stringify({
+    accountDataStorage.setItem('marketingBudget', JSON.stringify({
       businessInfo,
       budgetItems,
       totals: calculateTotals(),

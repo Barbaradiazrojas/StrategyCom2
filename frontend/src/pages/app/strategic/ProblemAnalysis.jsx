@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/strategic/ProblemAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -61,7 +62,7 @@ const ProblemAnalysis = () => {
 
   // Cargar datos existentes al montar el componente
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
+    const saved = accountDataStorage.getItem(storageKey);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -73,7 +74,7 @@ const ProblemAnalysis = () => {
         }));
         markCompletedSteps(parsed);
       } catch {
-        localStorage.removeItem('strategyCom_problemAnalysis');
+        accountDataStorage.removeItem(storageKey);
       }
     }
     loadExistingData();
@@ -224,7 +225,7 @@ const ProblemAnalysis = () => {
         completedAt: complete ? new Date().toISOString() : null
       };
 
-      localStorage.setItem(storageKey, JSON.stringify(dataToSave));
+      accountDataStorage.setItem(storageKey, JSON.stringify(dataToSave));
       let savedToServer = false;
       if (isAuthenticated) {
         try {
@@ -237,9 +238,7 @@ const ProblemAnalysis = () => {
       await updateBusinessPlan({ problemAnalysis: dataToSave });
       setSavedMessage(savedToServer
         ? 'Análisis guardado y sincronizado'
-        : isAuthenticated
-          ? 'Análisis guardado en este dispositivo; no se pudo sincronizar con el servidor'
-          : 'Análisis guardado en este dispositivo. Inicia sesión para sincronizarlo.');
+        : 'No se pudo confirmar la sincronización. Revisa el aviso y vuelve a intentarlo.');
       window.setTimeout(() => setSavedMessage(''), 3000);
       if (complete) setCompletedSteps(new Set([0, 1, 2, 3]));
       return true;

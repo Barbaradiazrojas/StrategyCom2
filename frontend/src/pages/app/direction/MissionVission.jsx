@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/direction/MissionVision.jsx
 import React, { useState, useEffect } from 'react';
 import { Save, Edit2, CheckCircle } from 'lucide-react';
@@ -7,7 +8,7 @@ import './MissionVission.css';
 const MissionVision = () => {
   const [isEditing, setIsEditing] = useState(true);
   const [formData, setFormData] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem('strategyCom_missionVision') || 'null');
+    const saved = JSON.parse(accountDataStorage.getItem('strategyCom_missionVision') || 'null');
     return saved || {
     companyName: '',
     whatWeDo: '',
@@ -40,7 +41,7 @@ const MissionVision = () => {
     if (!formData.companyName.trim() || !formData.whatWeDo.trim() || !formData.vision.trim()) {
       return;
     }
-    localStorage.setItem('strategyCom_missionVision', JSON.stringify(formData));
+    accountDataStorage.setItem('strategyCom_missionVision', JSON.stringify(formData));
     setIsEditing(false);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/operations/OperationsBudget.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -45,7 +46,7 @@ const OperationsBudget = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('operationsBudgetData');
+    const savedData = accountDataStorage.getItem('operationsBudgetData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setBudgetName(data.budgetName || '');
@@ -229,7 +230,7 @@ const OperationsBudget = () => {
         overhead,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('operationsBudgetData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('operationsBudgetData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

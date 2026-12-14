@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/Depeciation.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -46,7 +47,7 @@ const Depeciation = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('depreciationData');
+    const savedData = accountDataStorage.getItem('depreciationData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -150,7 +151,7 @@ const Depeciation = () => {
         assets,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('depreciationData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('depreciationData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

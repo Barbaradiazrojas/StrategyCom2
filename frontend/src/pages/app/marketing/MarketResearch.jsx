@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/MarketResearch.jsx
 import React, { useState, useEffect } from 'react';
 import { 
@@ -58,7 +59,7 @@ const MarketResearch = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('marketResearch');
+    const savedData = accountDataStorage.getItem('marketResearch');
     if (savedData) {
       const data = JSON.parse(savedData);
       setResearchType(data.researchType || '');
@@ -170,7 +171,7 @@ const MarketResearch = () => {
       sample,
       savedAt: new Date().toISOString()
     };
-    localStorage.setItem('marketResearch', JSON.stringify(dataToSave));
+    accountDataStorage.setItem('marketResearch', JSON.stringify(dataToSave));
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };

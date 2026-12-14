@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import { useEffect, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
@@ -39,7 +40,7 @@ const templates = {
 
 function readItems(key, defaults) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || defaults;
+    return JSON.parse(accountDataStorage.getItem(key)) || defaults;
   } catch {
     return defaults;
   }
@@ -73,11 +74,11 @@ export default function OperationalPlanPage({ mode }) {
 
   const save = () => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-      setMessage('Cambios guardados en este dispositivo.');
+      accountDataStorage.setItem(storageKey, JSON.stringify(items));
+      setMessage('Cambios enviados para guardar en tu cuenta.');
     } catch (error) {
       console.error('No se pudo guardar el plan operativo:', error);
-      setMessage('No se pudo guardar. Comprueba el espacio disponible del navegador.');
+      setMessage('No se pudo iniciar el guardado. Vuelve a cargar los datos y reintenta.');
     }
   };
 

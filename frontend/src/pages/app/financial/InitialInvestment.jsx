@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/InitialInvestment.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -65,7 +66,7 @@ const InitialInvestment = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('initialInvestmentData');
+    const savedData = accountDataStorage.getItem('initialInvestmentData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -203,7 +204,7 @@ const InitialInvestment = () => {
         preOperativeExpenses,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('initialInvestmentData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('initialInvestmentData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

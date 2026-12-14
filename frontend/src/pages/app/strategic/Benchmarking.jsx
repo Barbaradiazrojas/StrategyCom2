@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import React, { useState, useEffect } from 'react';
 import { Save, Download, Plus, X, Lightbulb, Target, TrendingUp, Users, AlertCircle } from 'lucide-react';
 import './Benchmarking.css';
@@ -35,7 +36,7 @@ const Benchmarking = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('strategyCom_benchmarking');
+    const savedData = accountDataStorage.getItem('strategyCom_benchmarking');
     if (savedData) {
       const data = JSON.parse(savedData);
       setBenchmarkingData(data);
@@ -46,7 +47,7 @@ const Benchmarking = () => {
   // Guardar datos
   const saveData = () => {
     const dataToSave = { ...benchmarkingData, project: projectDescription };
-    localStorage.setItem('strategyCom_benchmarking', JSON.stringify(dataToSave));
+    accountDataStorage.setItem('strategyCom_benchmarking', JSON.stringify(dataToSave));
     setSavedAt(new Date().toLocaleTimeString());
     setTimeout(() => setSavedAt(null), 3000);
   };

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/direction/StrategicObjectives.jsx
 import React, { useEffect, useState } from 'react';
 import { Save, Edit2, CheckCircle, Target, TrendingUp } from 'lucide-react';
@@ -61,11 +62,11 @@ const StrategicObjectives = () => {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('strategyCom_strategicObjectives') || 'null');
+      const saved = JSON.parse(accountDataStorage.getItem('strategyCom_strategicObjectives') || 'null');
       if (saved?.generalObjective) setGeneralObjective(saved.generalObjective);
       if (saved?.specificObjectives) setSpecificObjectives(saved.specificObjectives);
     } catch {
-      localStorage.removeItem('strategyCom_strategicObjectives');
+      accountDataStorage.removeItem('strategyCom_strategicObjectives');
     }
   }, []);
 
@@ -83,7 +84,7 @@ const StrategicObjectives = () => {
   };
 
   const handleSave = () => {
-    localStorage.setItem('strategyCom_strategicObjectives', JSON.stringify({
+    accountDataStorage.setItem('strategyCom_strategicObjectives', JSON.stringify({
       generalObjective,
       specificObjectives
     }));

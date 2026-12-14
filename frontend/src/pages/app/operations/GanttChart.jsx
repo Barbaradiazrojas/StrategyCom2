@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/operations/GanttChart.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -52,7 +53,7 @@ const GanttChart = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('ganttChart');
+    const savedData = accountDataStorage.getItem('ganttChart');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -157,7 +158,7 @@ const GanttChart = () => {
         tasks,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('ganttChart', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('ganttChart', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

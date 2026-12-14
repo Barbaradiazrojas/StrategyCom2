@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/RiskAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -52,7 +53,7 @@ const RiskAnalysis = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('riskAnalysisData');
+    const savedData = accountDataStorage.getItem('riskAnalysisData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -155,7 +156,7 @@ const RiskAnalysis = () => {
         risks,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('riskAnalysisData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('riskAnalysisData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/operations/FlowDiagram.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -46,7 +47,7 @@ const FlowDiagram = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('flowDiagram');
+    const savedData = accountDataStorage.getItem('flowDiagram');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProcessName(data.processName || '');
@@ -120,7 +121,7 @@ const FlowDiagram = () => {
         flowSteps,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('flowDiagram', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('flowDiagram', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

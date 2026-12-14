@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../services/accountDataStorage.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
 
@@ -14,7 +15,7 @@ const createDefaultPlan = (ownerId) => ({
 
 const readPlan = (key, ownerId) => {
   try {
-    return JSON.parse(localStorage.getItem(key)) || createDefaultPlan(ownerId);
+    return JSON.parse(accountDataStorage.getItem(key)) || createDefaultPlan(ownerId);
   } catch {
     return createDefaultPlan(ownerId);
   }
@@ -37,7 +38,7 @@ export const useBusinessPlan = () => {
 
   const persistPlan = useCallback((updates) => {
     const nextPlan = { ...planRef.current, ...updates };
-    localStorage.setItem(storageKey, JSON.stringify(nextPlan));
+    accountDataStorage.setItem(storageKey, JSON.stringify(nextPlan));
     planRef.current = nextPlan;
     setBusinessPlan(nextPlan);
     setError(null);

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/RevenueEstimation.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -44,7 +45,7 @@ const RevenueEstimation = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('revenueEstimationData');
+    const savedData = accountDataStorage.getItem('revenueEstimationData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -200,7 +201,7 @@ const RevenueEstimation = () => {
         fixedCosts,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('revenueEstimationData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('revenueEstimationData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

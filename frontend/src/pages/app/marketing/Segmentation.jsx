@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/Segmentation.jsx
 import React, { useState, useEffect } from 'react';
 import { 
@@ -51,9 +52,9 @@ const Segmentation = () => {
     tasaUso: ''
   });
 
-  // Cargar datos guardados del localStorage
+  // Cargar datos guardados en la cuenta
   useEffect(() => {
-    const savedData = localStorage.getItem('marketSegmentation');
+    const savedData = accountDataStorage.getItem('marketSegmentation');
     if (savedData) {
       const data = JSON.parse(savedData);
       setGeographic(data.geographic || geographic);
@@ -109,7 +110,7 @@ const Segmentation = () => {
         behavioral,
         savedAt: new Date().toISOString()
       };
-      localStorage.setItem('marketSegmentation', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('marketSegmentation', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

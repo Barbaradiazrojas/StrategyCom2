@@ -19,7 +19,8 @@ api.interceptors.request.use(
     // Obtener token del localStorage o del contexto de autenticación
     const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
     
-    if (token) {
+    const hasAuthorizationHeader = config.headers?.Authorization || config.headers?.authorization;
+    if (token && !hasAuthorizationHeader) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -31,7 +32,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error('❌ Request Error:', error);
+    console.error('API request configuration failed');
     return Promise.reject(error);
   }
 );
@@ -47,7 +48,9 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    console.error('❌ Response Error:', error);
+    console.error(
+      `API response failed: ${error.config?.method?.toUpperCase() || 'REQUEST'} ${error.config?.url || ''}`
+    );
 
     // Manejar diferentes tipos de errores
     if (error.response) {
@@ -70,8 +73,7 @@ api.interceptors.response.use(
           break;
 
         case 422:
-          // Error de validación
-          console.warn('📝 Validation error:', data);
+          console.warn('API validation error');
           break;
 
         case 429:

@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import React, { useState, useEffect } from 'react';
 import { Save, Download, Upload, HelpCircle, Plus, X, Edit3 } from 'lucide-react';
 import './CanvasMethod.css';
@@ -21,7 +22,7 @@ const CanvasMethod = () => {
 
   // Cargar datos guardados al montar el componente
   useEffect(() => {
-    const savedData = localStorage.getItem('strategyCom_canvas');
+    const savedData = accountDataStorage.getItem('strategyCom_canvas');
     if (savedData) {
       setCanvasData(JSON.parse(savedData));
     }
@@ -29,7 +30,7 @@ const CanvasMethod = () => {
 
   // Guardar automáticamente
   const saveData = () => {
-    localStorage.setItem('strategyCom_canvas', JSON.stringify(canvasData));
+    accountDataStorage.setItem('strategyCom_canvas', JSON.stringify(canvasData));
     setSavedAt(new Date().toLocaleTimeString());
     setTimeout(() => setSavedAt(null), 3000);
   };

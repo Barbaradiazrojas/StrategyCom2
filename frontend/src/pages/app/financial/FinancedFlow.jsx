@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/FinancedFlow.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -39,7 +40,7 @@ const FinancedFlow = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('financedFlowData');
+    const savedData = accountDataStorage.getItem('financedFlowData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -167,7 +168,7 @@ const FinancedFlow = () => {
         ownCapital,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('financedFlowData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('financedFlowData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

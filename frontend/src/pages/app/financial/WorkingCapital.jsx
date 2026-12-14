@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/WorkingCapital.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -52,7 +53,7 @@ const WorkingCapital = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('workingCapitalData');
+    const savedData = accountDataStorage.getItem('workingCapitalData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -165,7 +166,7 @@ const WorkingCapital = () => {
         currentLiabilities,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('workingCapitalData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('workingCapitalData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

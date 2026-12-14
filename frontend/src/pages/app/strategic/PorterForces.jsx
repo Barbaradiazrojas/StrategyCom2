@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import React, { useState, useEffect } from 'react';
 import { Save, Download, Target, Users, ArrowUpCircle, ArrowDownCircle, Shield, Lightbulb, AlertCircle } from 'lucide-react';
 import './PorterForces.css';
@@ -38,7 +39,7 @@ const PorterForces = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('strategyCom_porter');
+    const savedData = accountDataStorage.getItem('strategyCom_porter');
     if (savedData) {
       const data = JSON.parse(savedData);
       setPorterData(data);
@@ -49,7 +50,7 @@ const PorterForces = () => {
   // Guardar datos
   const saveData = () => {
     const dataToSave = { ...porterData, industry };
-    localStorage.setItem('strategyCom_porter', JSON.stringify(dataToSave));
+    accountDataStorage.setItem('strategyCom_porter', JSON.stringify(dataToSave));
     setSavedAt(new Date().toLocaleTimeString());
     setTimeout(() => setSavedAt(null), 3000);
   };

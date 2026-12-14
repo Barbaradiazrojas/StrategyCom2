@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/SensitivityAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -36,7 +37,7 @@ const SensitivityAnalysis = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('sensitivityAnalysisData');
+    const savedData = accountDataStorage.getItem('sensitivityAnalysisData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -129,7 +130,7 @@ const SensitivityAnalysis = () => {
         variables,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('sensitivityAnalysisData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('sensitivityAnalysisData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

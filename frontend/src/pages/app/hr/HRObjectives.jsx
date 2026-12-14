@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/hr/HRObjectives.jsx
 import React, { useState, useEffect } from 'react';
 import { 
@@ -73,7 +74,7 @@ const HRObjectives = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('hrObjectives');
+    const savedData = accountDataStorage.getItem('hrObjectives');
     if (savedData) {
       const data = JSON.parse(savedData);
       if (data.generalObjective) setGeneralObjective(data.generalObjective);
@@ -87,7 +88,7 @@ const HRObjectives = () => {
       specificObjectives,
       timestamp: new Date().toISOString()
     };
-    localStorage.setItem('hrObjectives', JSON.stringify(data));
+    accountDataStorage.setItem('hrObjectives', JSON.stringify(data));
     alert('✅ Objetivos guardados exitosamente');
   };
 

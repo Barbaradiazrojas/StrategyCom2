@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/CreditAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -48,7 +49,7 @@ const CreditAnalysis = () => {
 
   // Cargar datos guardados
   useEffect(() => {
-    const savedData = localStorage.getItem('creditAnalysisData');
+    const savedData = accountDataStorage.getItem('creditAnalysisData');
     if (savedData) {
       const data = JSON.parse(savedData);
       setProjectName(data.projectName || '');
@@ -145,7 +146,7 @@ const CreditAnalysis = () => {
         financingOptions,
         lastUpdated: new Date().toISOString()
       };
-      localStorage.setItem('creditAnalysisData', JSON.stringify(dataToSave));
+      accountDataStorage.setItem('creditAnalysisData', JSON.stringify(dataToSave));
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

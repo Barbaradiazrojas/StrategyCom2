@@ -7,6 +7,7 @@ import './App.css';
 import Navbar from './components/common/Navbar';
 import Sidebar from './components/common/Sidebar';
 import { useAuth } from './context/AuthContext';
+import { useAccountData } from './context/AccountDataContext';
 
 // Páginas públicas
 const HomePage = lazy(() => import('./pages/public/HomePage'));
@@ -88,18 +89,54 @@ const PublicLayout = ({ children }) => (
 
 // Layout para páginas de la app (Navbar + Sidebar)
 const AppLayout = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { user, isAuthenticated, loading } = useAuth();
+  const {
+    status,
+    userId,
+    importError: error,
+    notice,
+    pendingWrites,
+    syncError,
+    retryLoad,
+    retrySync,
+    dismissNotice
+  } = useAccountData();
   const location = useLocation();
 
   if (loading) return <PageLoader />;
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
+  if (status === 'error' && userId === user?.id) {
+    return (
+      <div className="account-data-load-error" role="alert">
+        <p>No se pudieron cargar los datos de tu cuenta. Para protegerlos, esta página no se abrirá todavía.</p>
+        <p>{error}</p>
+        <button type="button" onClick={retryLoad}>Reintentar</button>
+      </div>
+    );
+  }
+  if (status !== 'ready' || userId !== user?.id) return <PageLoader />;
 
   return (
     <div className="app-layout">
       <Sidebar />
       <div className="app-content">
+        {notice && (
+          <div className="account-data-notice" role="status">
+            <span>{notice}</span>
+            <button type="button" onClick={dismissNotice} aria-label="Cerrar aviso">×</button>
+          </div>
+        )}
+        {pendingWrites > 0 && (
+          <p className="account-data-sync" role="status">Sincronizando cambios con el servidor…</p>
+        )}
+        {syncError && (
+          <div className="account-data-sync-error" role="alert">
+            <span>No se pudo sincronizar el último cambio: {syncError}</span>
+            <button type="button" onClick={retrySync}>Reintentar</button>
+          </div>
+        )}
         {children}
       </div>
     </div>

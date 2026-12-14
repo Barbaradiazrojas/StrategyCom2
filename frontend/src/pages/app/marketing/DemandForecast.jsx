@@ -1,3 +1,4 @@
+import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/DemandForecast.jsx
 import React, { useState, useEffect } from 'react';
 import { 
@@ -63,9 +64,9 @@ const DemandForecast = () => {
   // Estado para visualización
   const [activeView, setActiveView] = useState('overview'); // overview, tam-sam-som, forecast, demographics
 
-  // Cargar segmentos (simular desde localStorage o API)
+  // Cargar segmentos guardados en la cuenta
   useEffect(() => {
-    const savedSegments = localStorage.getItem('marketSegments');
+    const savedSegments = accountDataStorage.getItem('marketSegments');
     if (savedSegments) {
       setSegments(JSON.parse(savedSegments));
     } else {
