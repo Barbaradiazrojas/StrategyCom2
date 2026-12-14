@@ -2,7 +2,13 @@
 import axios from 'axios';
 
 // Configuración base de la API
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+if (import.meta.env.PROD && !configuredApiUrl) {
+  throw new Error('VITE_API_URL debe configurarse antes de compilar para producción');
+}
+const API_BASE_URL = (
+  configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')
+).replace(/\/+$/, '');
 
 // Crear instancia de axios con configuración base
 const api = axios.create({
@@ -198,15 +204,15 @@ export const apiHelpers = {
 // Configuración para diferentes entornos
 export const apiConfig = {
   development: {
-    baseURL: 'http://localhost:5000/api',
+    baseURL: API_BASE_URL,
     timeout: 30000,
   },
   production: {
-    baseURL: 'https://your-production-api.com/api',
+    baseURL: API_BASE_URL,
     timeout: 15000,
   },
   staging: {
-    baseURL: 'https://staging-api.strategycom.com/api',
+    baseURL: API_BASE_URL,
     timeout: 20000,
   }
 };
