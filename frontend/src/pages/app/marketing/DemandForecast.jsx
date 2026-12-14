@@ -1,6 +1,7 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/DemandForecast.jsx
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { aiService } from '../../../services/aiService';
 import { 
   TrendingUp, 
@@ -11,10 +12,7 @@ import {
   BarChart3,
   PieChart,
   ArrowUpRight,
-  ArrowDownRight,
-  Database,
   Sparkles,
-  CheckCircle,
   AlertCircle,
   RefreshCw,
   Download,
@@ -26,11 +24,10 @@ import {
 import './DemandForecast.css';
 
 const DemandForecast = () => {
-  // Estado para segmentación (traído de la página anterior)
   const [selectedSegment, setSelectedSegment] = useState(null);
   const [segments, setSegments] = useState([]);
+  const [segmentLoadError, setSegmentLoadError] = useState('');
 
-  // Estado para datos demográficos
   const [demographicData, setDemographicData] = useState({
     totalPopulation: 0,
     targetPopulation: 0,
@@ -39,14 +36,21 @@ const DemandForecast = () => {
     geographicDistribution: {}
   });
 
-  // Estado para TAM, SAM, SOM
   const [marketData, setMarketData] = useState({
     tam: { value: 0, description: '', growth: 0 },
     sam: { value: 0, description: '', growth: 0 },
     som: { value: 0, description: '', growth: 0 }
   });
 
-  // Estado para pronóstico
+  const [calculationAssumptions, setCalculationAssumptions] = useState({
+    averagePurchaseValue: '50000',
+    purchaseFrequency: '4',
+    serviceableShare: '40',
+    obtainableShare: '10'
+  });
+  const [editedAssumptions, setEditedAssumptions] = useState({});
+  const [actionError, setActionError] = useState('');
+
   const [forecast, setForecast] = useState({
     year1: 0,
     year2: 0,
@@ -54,180 +58,362 @@ const DemandForecast = () => {
     year4: 0,
     year5: 0,
     growthRate: 15,
-    confidence: 'medium'
+    confidence: 'low'
   });
 
-  // Estado para IA
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResponse, setAiResponse] = useState(null);
-  const [ineDataVerified, setIneDataVerified] = useState(false);
 
-  // Estado para visualización
-  const [activeView, setActiveView] = useState('overview'); // overview, tam-sam-som, forecast, demographics
+  const [activeView, setActiveView] = useState('overview');
 
-  // Cargar segmentos guardados en la cuenta
   useEffect(() => {
     const savedSegments = accountDataStorage.getItem('marketSegments');
+    let segmentsFromStorage = [];
+
     if (savedSegments) {
-      setSegments(JSON.parse(savedSegments));
-    } else {
-      // Datos de ejemplo
-      setSegments([
-        {
-          id: 1,
-          name: 'Millennials Urbanos',
-          description: 'Jóvenes profesionales 25-40 años en áreas urbanas',
-          size: 450000,
-          demographic: { age: '25-40', location: 'Urbano', income: 'Medio-Alto' }
-        },
-        {
-          id: 2,
-          name: 'Empresas PyME',
-          description: 'Pequeñas y medianas empresas en crecimiento',
-          size: 85000,
-          demographic: { type: 'B2B', employees: '10-100', sector: 'Servicios' }
+      try {
+        const parsedSegments = JSON.parse(savedSegments);
+        if (!Array.isArray(parsedSegments)) {
+          throw new Error('El formato guardado de segmentos no es válido');
         }
-      ]);
+
+        segmentsFromStorage = parsedSegments
+          .filter(segment => segment && typeof segment.name === 'string' && segment.name.trim())
+          .map((segment, index) => {
+            const size = Number(segment.size);
+            return {
+              ...segment,
+              id: segment.id ?? `saved-segment-${index}`,
+              name: segment.name.trim(),
+              description: typeof segment.description === 'string' ? segment.description : '',
+              size: Number.isFinite(size) && size > 0 ? size : null,
+              demographic: segment.demographic && typeof segment.demographic === 'object'
+                ? segment.demographic
+                : {},
+              origin: 'saved-segment'
+            };
+          });
+      } catch (error) {
+        console.error('No se pudieron cargar los segmentos guardados:', error);
+        setSegmentLoadError('No se pudieron leer los segmentos guardados. Revisa la información de Segmentación de Mercado.');
+      }
+    }
+
+    if (segmentsFromStorage.length > 0) {
+      setSegments(segmentsFromStorage);
+      if (segmentsFromStorage.length === 1) setSelectedSegment(segmentsFromStorage[0]);
+      return;
+    }
+
+    const savedProfile = accountDataStorage.getItem('marketSegmentation');
+    if (!savedProfile) {
+      setSegments([]);
+      return;
+    }
+
+    try {
+      const profile = JSON.parse(savedProfile);
+      const savedProfileData = profile && typeof profile === 'object' ? profile : {};
+      const profileFields = [
+        ['País', savedProfileData.geographic?.pais],
+        ['Ciudad', savedProfileData.geographic?.ciudad],
+        ['Comuna', savedProfileData.geographic?.comuna],
+        ['Edad', savedProfileData.demographic?.edad],
+        ['Profesión', savedProfileData.demographic?.profesion],
+        ['Situación laboral', savedProfileData.demographic?.trabajo],
+        ['Estilo de vida', savedProfileData.psychographic?.estiloVida],
+        ['Intereses', savedProfileData.psychographic?.interesesPasatiempos],
+        ['Conducta de uso', savedProfileData.behavioral?.tasaUso]
+      ].filter(([, value]) => typeof value === 'string' && value.trim());
+
+      if (profileFields.length === 0) {
+        setSegments([]);
+        return;
+      }
+
+      const profileSegment = {
+        id: 'saved-market-segmentation',
+        name: 'Perfil guardado en Segmentación de Mercado',
+        description: profileFields.map(([label, value]) => `${label}: ${value.trim()}`).join(' · '),
+        demographic: {
+          ...savedProfileData.geographic,
+          ...savedProfileData.demographic,
+          ...savedProfileData.psychographic,
+          ...savedProfileData.behavioral
+        },
+        size: null,
+        origin: 'saved-profile'
+      };
+
+      setSegments([profileSegment]);
+      setSelectedSegment(profileSegment);
+    } catch (error) {
+      console.error('No se pudo cargar el perfil de segmentación guardado:', error);
+      setSegmentLoadError('No se pudo leer el perfil guardado de Segmentación de Mercado.');
+      setSegments([]);
     }
   }, []);
 
-  // Función para usar IA y obtener datos del INE
-  const fetchINEDataWithAI = async () => {
+  const getValidatedAssumptions = (values) => {
+    const parsedValues = Object.fromEntries(
+      Object.entries(values).map(([key, value]) => [key, Number(value)])
+    );
+    const hasEmptyValue = Object.values(values).some(value => value === '' || value === null || value === undefined);
+
+    if (
+      hasEmptyValue
+      || !Number.isFinite(parsedValues.averagePurchaseValue)
+      || parsedValues.averagePurchaseValue <= 0
+      || !Number.isFinite(parsedValues.purchaseFrequency)
+      || parsedValues.purchaseFrequency <= 0
+      || !Number.isFinite(parsedValues.serviceableShare)
+      || parsedValues.serviceableShare < 0
+      || parsedValues.serviceableShare > 100
+      || !Number.isFinite(parsedValues.obtainableShare)
+      || parsedValues.obtainableShare < 0
+      || parsedValues.obtainableShare > 100
+    ) {
+      throw new Error('Revisa los supuestos: ticket y frecuencia deben ser mayores que cero; SAM y SOM deben estar entre 0% y 100%.');
+    }
+
+    return parsedValues;
+  };
+
+  const handleSegmentSelect = (segment) => {
+    if (selectedSegment?.id === segment.id) return;
+
+    setSelectedSegment(segment);
+    setAiResponse(null);
+    setDemographicData({
+      totalPopulation: 0,
+      targetPopulation: 0,
+      socioeconomicLevels: {},
+      ageDistribution: {},
+      geographicDistribution: {}
+    });
+    setMarketData({
+      tam: { value: 0, description: '', growth: 0 },
+      sam: { value: 0, description: '', growth: 0 },
+      som: { value: 0, description: '', growth: 0 }
+    });
+    setForecast({
+      year1: 0,
+      year2: 0,
+      year3: 0,
+      year4: 0,
+      year5: 0,
+      growthRate: 15,
+      confidence: 'low'
+    });
+    setActionError('');
+  };
+
+  const generateExploratoryEstimate = async () => {
     if (!selectedSegment) {
-      alert('Por favor selecciona un segmento primero');
+      setActionError('Define o selecciona un segmento antes de generar una estimación.');
+      return;
+    }
+
+    let assumptions;
+    try {
+      assumptions = getValidatedAssumptions(calculationAssumptions);
+    } catch (error) {
+      setActionError(error.message);
       return;
     }
 
     setAiLoading(true);
+    setActionError('');
     setAiResponse(null);
 
     try {
-      const prompt = `Eres un experto en análisis de mercado para Chile. Necesito datos estadísticos reales del INE (Instituto Nacional de Estadísticas de Chile) y otras fuentes confiables para el siguiente segmento de mercado:
+      const prompt = `Eres un asistente de planificación comercial. No tienes acceso a internet, al INE ni a bases de datos externas. No afirmes que consultaste fuentes ni inventes citas, enlaces o datos oficiales. Genera un escenario exploratorio, claramente estimativo, usando la información del segmento como contexto:
 
 Segmento: ${selectedSegment.name}
 Descripción: ${selectedSegment.description}
 Características: ${JSON.stringify(selectedSegment.demographic)}
 
-Por favor proporciona:
-1. Tamaño estimado de la población objetivo en Chile (datos INE)
-2. Distribución por nivel socioeconómico (ABC1, C2, C3, D, E)
-3. Distribución geográfica (regiones principales)
-4. Tasa de crecimiento anual del segmento
-5. Poder adquisitivo promedio del segmento
-6. Tendencias de consumo relevantes
-
-IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente formato, sin texto adicional:
+Proporciona hipótesis aproximadas, no cifras verificadas. Si falta información, dilo en "assumptions" y mantén baja la confianza. No incluyas una lista de fuentes. Los ceros del esquema solo muestran el formato: reemplázalos por estimaciones y haz que cada distribución porcentual sume aproximadamente 100. Responde ÚNICAMENTE con JSON válido:
 {
-  "totalPopulation": número,
-  "targetPopulation": número,
+  "totalPopulation": 0,
+  "targetPopulation": 0,
   "socioeconomicLevels": {
-    "ABC1": porcentaje,
-    "C2": porcentaje,
-    "C3": porcentaje,
-    "D": porcentaje,
-    "E": porcentaje
+    "ABC1": 0,
+    "C2": 0,
+    "C3": 0,
+    "D": 0,
+    "E": 0
   },
   "ageDistribution": {
-    "18-24": porcentaje,
-    "25-34": porcentaje,
-    "35-44": porcentaje,
-    "45-54": porcentaje,
-    "55+": porcentaje
+    "18-24": 0,
+    "25-34": 0,
+    "35-44": 0,
+    "45-54": 0,
+    "55+": 0
   },
   "geographicDistribution": {
-    "Metropolitana": porcentaje,
-    "Valparaíso": porcentaje,
-    "Biobío": porcentaje,
-    "Otras": porcentaje
+    "Metropolitana": 0,
+    "Valparaíso": 0,
+    "Biobío": 0,
+    "Otras": 0
   },
-  "growthRate": porcentaje_anual,
-  "avgIncome": monto_en_clp,
-  "marketTrends": ["tendencia1", "tendencia2", "tendencia3"],
-  "sources": ["fuente1", "fuente2"]
+  "growthRate": 0,
+  "marketTrends": [],
+  "assumptions": []
 }`;
 
       const parsedData = await aiService.generateAnalysis('demand-forecast', prompt);
-      
-      setDemographicData({
-        totalPopulation: parsedData.totalPopulation,
-        targetPopulation: parsedData.targetPopulation,
-        socioeconomicLevels: parsedData.socioeconomicLevels,
-        ageDistribution: parsedData.ageDistribution,
-        geographicDistribution: parsedData.geographicDistribution
+      if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) {
+        throw new Error('La estimación recibida no tiene un formato válido. Intenta nuevamente.');
+      }
+
+      const totalPopulation = Number(parsedData.totalPopulation);
+      const targetPopulation = Number(parsedData.targetPopulation);
+      const growthRate = Number(parsedData.growthRate);
+      const normalizeDistribution = (distribution, label) => {
+        if (!distribution || typeof distribution !== 'object' || Array.isArray(distribution)) {
+          throw new Error(`La estimación de ${label} no tiene un formato válido.`);
+        }
+
+        const entries = Object.entries(distribution).map(([name, percentage]) => [name, Number(percentage)]);
+        const total = entries.reduce((sum, [, percentage]) => sum + percentage, 0);
+        if (
+          entries.length === 0
+          || entries.some(([, percentage]) => !Number.isFinite(percentage) || percentage < 0 || percentage > 100)
+          || Math.abs(total - 100) > 2
+        ) {
+          throw new Error(`La estimación de ${label} contiene porcentajes inválidos.`);
+        }
+
+        return Object.fromEntries(entries);
+      };
+
+      if (
+        !Number.isFinite(totalPopulation)
+        || totalPopulation <= 0
+        || !Number.isFinite(targetPopulation)
+        || targetPopulation <= 0
+        || targetPopulation > totalPopulation
+        || !Number.isFinite(growthRate)
+        || growthRate < 0
+        || growthRate > 100
+      ) {
+        throw new Error('La estimación recibida contiene valores numéricos inválidos. Intenta nuevamente.');
+      }
+
+      const estimate = {
+        totalPopulation,
+        targetPopulation,
+        growthRate,
+        socioeconomicLevels: normalizeDistribution(parsedData.socioeconomicLevels, 'nivel socioeconómico'),
+        ageDistribution: normalizeDistribution(parsedData.ageDistribution, 'edad'),
+        geographicDistribution: normalizeDistribution(parsedData.geographicDistribution, 'distribución geográfica')
+      };
+
+      setDemographicData(estimate);
+      setAiResponse({
+        marketTrends: Array.isArray(parsedData.marketTrends)
+          ? parsedData.marketTrends.filter(item => typeof item === 'string')
+          : [],
+        assumptions: Array.isArray(parsedData.assumptions)
+          ? parsedData.assumptions.filter(item => typeof item === 'string')
+          : []
       });
-
-      setAiResponse(parsedData);
-      setIneDataVerified(true);
-
-      // Calcular TAM, SAM, SOM automáticamente
-      calculateMarketSizes(parsedData);
+      calculateMarketSizes(estimate, assumptions);
+      setDemographicData(estimate);
 
     } catch (error) {
-      console.error('Error al obtener datos:', error.message);
-      alert(error.userMessage || error.message || 'Hubo un error al obtener los datos. Por favor intenta nuevamente.');
+      setAiResponse(null);
+      console.error('Error al generar la estimación exploratoria:', error);
+      setActionError(error.userMessage || error.message || 'No se pudo generar la estimación. Intenta nuevamente.');
     } finally {
       setAiLoading(false);
     }
   };
 
-  // Calcular TAM, SAM, SOM
-  const calculateMarketSizes = (data) => {
-    const avgPurchaseValue = 50000; // CLP - Valor promedio de compra
-    const purchaseFrequency = 4; // veces al año
+  const calculateMarketSizes = (data, assumptions) => {
+    const tamValue = data.targetPopulation
+      * assumptions.averagePurchaseValue
+      * assumptions.purchaseFrequency;
+    const samValue = tamValue * assumptions.serviceableShare / 100;
+    const somValue = samValue * assumptions.obtainableShare / 100;
+    const growthRate = data.growthRate;
 
-    // TAM: Todo el mercado objetivo
-    const tamValue = data.targetPopulation * avgPurchaseValue * purchaseFrequency;
-    
-    // SAM: Mercado alcanzable (asumiendo 40% del TAM)
-    const samValue = tamValue * 0.40;
-    
-    // SOM: Mercado obtenible (asumiendo 10% del SAM al inicio)
-    const somValue = samValue * 0.10;
+    if (![tamValue, samValue, somValue].every(Number.isFinite)) {
+      throw new Error('Los supuestos producen un resultado fuera de rango. Ajusta los valores e intenta nuevamente.');
+    }
 
+    generateForecast(somValue, growthRate);
     setMarketData({
       tam: {
         value: tamValue,
-        description: 'Total Addressable Market - Todo el mercado objetivo en Chile',
-        growth: data.growthRate || 8
+        description: 'Mercado total calculado con población estimada y supuestos editables.',
+        growth: growthRate
       },
       sam: {
         value: samValue,
-        description: 'Serviceable Available Market - Mercado al que podemos llegar',
-        growth: data.growthRate ? data.growthRate * 0.8 : 6
+        description: 'Mercado atendible según el porcentaje supuesto del TAM.',
+        growth: growthRate
       },
       som: {
         value: somValue,
-        description: 'Serviceable Obtainable Market - Mercado que podemos capturar realísticamente',
-        growth: data.growthRate ? data.growthRate * 1.2 : 12
+        description: 'Mercado obtenible según el porcentaje supuesto del SAM.',
+        growth: growthRate
       }
     });
-
-    // Generar pronóstico de 5 años
-    generateForecast(somValue, data.growthRate || 15);
   };
 
-  // Generar pronóstico de ventas
   const generateForecast = (initialValue, growthRate) => {
+    const projectedValues = [0, 1, 2, 3, 4].map(year => (
+      initialValue * Math.pow(1 + growthRate / 100, year)
+    ));
+    if (!projectedValues.every(Number.isFinite)) {
+      throw new Error('El pronóstico excede el rango calculable. Reduce el monto inicial o el crecimiento.');
+    }
+
     setForecast({
-      year1: initialValue,
-      year2: initialValue * (1 + growthRate / 100),
-      year3: initialValue * Math.pow(1 + growthRate / 100, 2),
-      year4: initialValue * Math.pow(1 + growthRate / 100, 3),
-      year5: initialValue * Math.pow(1 + growthRate / 100, 4),
+      year1: projectedValues[0],
+      year2: projectedValues[1],
+      year3: projectedValues[2],
+      year4: projectedValues[3],
+      year5: projectedValues[4],
       growthRate: growthRate,
-      confidence: 'high'
+      confidence: 'low'
     });
   };
 
-  // Actualizar tasa de crecimiento manual
   const handleGrowthRateChange = (newRate) => {
     const rate = parseFloat(newRate);
     if (!isNaN(rate) && rate >= 0 && rate <= 100) {
-      generateForecast(marketData.som.value, rate);
+      try {
+        generateForecast(marketData.som.value, rate);
+        setMarketData(previous => ({
+          tam: { ...previous.tam, growth: rate },
+          sam: { ...previous.sam, growth: rate },
+          som: { ...previous.som, growth: rate }
+        }));
+        setActionError('');
+      } catch (error) {
+        setActionError(error.message);
+      }
     }
   };
 
-  // Formatear números
+  const handleAssumptionChange = (field, value) => {
+    const nextAssumptions = { ...calculationAssumptions, [field]: value };
+    setCalculationAssumptions(nextAssumptions);
+    setEditedAssumptions(previous => ({ ...previous, [field]: true }));
+
+    if (aiResponse) {
+      try {
+        calculateMarketSizes(demographicData, getValidatedAssumptions(nextAssumptions));
+        setActionError('');
+      } catch (error) {
+        setActionError(`${error.message} Los resultados visibles corresponden al último cálculo válido.`);
+      }
+    }
+  };
+
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('es-CL', {
       style: 'currency',
@@ -241,6 +427,13 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
     return new Intl.NumberFormat('es-CL').format(Math.round(value));
   };
 
+  const assumptionFields = [
+    { key: 'averagePurchaseValue', label: 'Ticket promedio por compra', suffix: 'CLP', min: 1, step: 1000 },
+    { key: 'purchaseFrequency', label: 'Compras por cliente al año', suffix: 'veces', min: 0.1, step: 0.5 },
+    { key: 'serviceableShare', label: 'Porción atendible del TAM', suffix: '%', min: 0, max: 100, step: 1 },
+    { key: 'obtainableShare', label: 'Porción obtenible del SAM', suffix: '%', min: 0, max: 100, step: 1 }
+  ];
+
   return (
     <div className="demand-forecast">
       {/* Header */}
@@ -251,7 +444,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
           </div>
           <div>
             <h1>Estimación de Demanda y Pronóstico de Ventas</h1>
-            <p>Análisis TAM, SAM, SOM con datos estadísticos del INE</p>
+            <p>Escenarios orientativos: no hay conexión automática con el INE</p>
           </div>
         </div>
         <div className="header-actions">
@@ -294,8 +487,20 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
           onClick={() => setActiveView('demographics')}
         >
           <Users size={18} />
-          Demografía INE
+          Demografía estimada
         </button>
+      </div>
+
+      <div className={`provenance-banner ${aiResponse ? 'estimated' : 'unverified'}`} role="note">
+        <AlertCircle size={20} />
+        <div>
+          <strong>{aiResponse ? 'Estimación generada por IA; no está validada' : 'No hay datos de mercado validados'}</strong>
+          <p>
+            Esta vista no consulta el INE ni otras fuentes. Contrasta las cifras manualmente antes de usarlas.
+            {' '}
+            <a href="https://www.ine.gob.cl/" target="_blank" rel="noreferrer">Consultar el sitio oficial del INE</a>
+          </p>
+        </div>
       </div>
 
       {/* Vista General */}
@@ -310,68 +515,113 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
               </h2>
             </div>
             <div className="card-content">
-              <div className="segments-grid">
-                {segments.map(segment => (
-                  <div 
-                    key={segment.id}
-                    className={`segment-card ${selectedSegment?.id === segment.id ? 'selected' : ''}`}
-                    onClick={() => setSelectedSegment(segment)}
-                  >
-                    <div className="segment-header">
-                      <Target size={20} />
-                      <h3>{segment.name}</h3>
+              {segmentLoadError && <p className="forecast-error" role="alert">{segmentLoadError}</p>}
+              {segments.length > 0 ? (
+                <div className="segments-grid">
+                  {segments.map(segment => (
+                    <button
+                      type="button"
+                      key={segment.id}
+                      className={`segment-card ${selectedSegment?.id === segment.id ? 'selected' : ''}`}
+                      aria-pressed={selectedSegment?.id === segment.id}
+                      onClick={() => handleSegmentSelect(segment)}
+                    >
+                      <div className="segment-header">
+                        <Target size={20} />
+                        <h3>{segment.name}</h3>
+                      </div>
+                      <p>{segment.description || 'Sin descripción guardada.'}</p>
+                      <div className="segment-meta">
+                        {segment.size ? (
+                          <span className="meta-item">
+                            <Users size={14} />
+                            Tamaño guardado: {formatNumber(segment.size)} personas; fuente no verificada
+                          </span>
+                        ) : (
+                          <span className="provenance-tag">
+                            {segment.origin === 'saved-profile'
+                              ? 'Criterios ingresados por ti; tamaño aún no definido'
+                              : 'Segmento guardado; tamaño y fuente no verificados'}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="segments-empty-state">
+                  <p>No hay segmentos guardados ni ejemplos precargados.</p>
+                  <p>Define primero los criterios de tu público objetivo para generar una estimación útil.</p>
+                  <Link to="/segmentation" className="action-button primary">
+                    Definir mi segmentación
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="card assumptions-section">
+            <div className="card-header">
+              <h2><Percent size={24} />Supuestos para el cálculo</h2>
+            </div>
+            <div className="card-content">
+              <p className="info-text">
+                Los valores iniciales son ejemplos editables, no datos observados del mercado. TAM = población objetivo estimada × ticket × frecuencia; SAM y SOM aplican los porcentajes indicados. Al modificarlos siguen siendo supuestos y no se validan automáticamente.
+              </p>
+              <div className="assumptions-grid">
+                {assumptionFields.map(field => (
+                  <label className="assumption-field" key={field.key}>
+                    <span>{field.label}</span>
+                    <div className="assumption-input">
+                      <input
+                        type="number"
+                        min={field.min}
+                        max={field.max}
+                        step={field.step}
+                        value={calculationAssumptions[field.key]}
+                        onChange={(event) => handleAssumptionChange(field.key, event.target.value)}
+                      />
+                      <span>{field.suffix}</span>
                     </div>
-                    <p>{segment.description}</p>
-                    <div className="segment-meta">
-                      <span className="meta-item">
-                        <Users size={14} />
-                        {formatNumber(segment.size)} personas
-                      </span>
-                    </div>
-                  </div>
+                    <small>{editedAssumptions[field.key] ? 'Ingresado por ti · no verificado' : 'Ejemplo · no verificado'}</small>
+                  </label>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Obtener Datos con IA */}
           <div className="card ai-section">
             <div className="card-header">
               <h2>
                 <Sparkles size={24} />
-                2. Obtener Datos del INE con IA
+                Generar una estimación exploratoria con IA
               </h2>
             </div>
             <div className="card-content">
               <p className="info-text">
-                Utiliza inteligencia artificial para obtener datos estadísticos reales del Instituto Nacional de Estadísticas (INE) de Chile
-                y otras fuentes confiables para tu segmento seleccionado.
+                La IA no consulta el INE ni fuentes externas. El resultado es una hipótesis aproximada basada en la descripción del segmento; no es una cifra oficial ni validada.
               </p>
               
               <button 
                 className={`ai-button ${aiLoading ? 'loading' : ''}`}
-                onClick={fetchINEDataWithAI}
+                onClick={generateExploratoryEstimate}
                 disabled={!selectedSegment || aiLoading}
               >
                 {aiLoading ? (
                   <>
                     <RefreshCw size={20} className="spinning" />
-                    Consultando fuentes de datos...
+                    Generando estimación orientativa...
                   </>
                 ) : (
                   <>
-                    <Database size={20} />
-                    Obtener Datos Estadísticos
+                    <Sparkles size={20} />
+                    Generar estimación
                   </>
                 )}
               </button>
 
-              {ineDataVerified && (
-                <div className="verification-badge">
-                  <CheckCircle size={20} />
-                  <span>Datos verificados del INE</span>
-                </div>
-              )}
+              {!selectedSegment && <p className="helper-text">Selecciona un perfil guardado o define tu segmentación para continuar.</p>}
+              {actionError && <p className="forecast-error" role="alert">{actionError}</p>}
             </div>
           </div>
 
@@ -425,7 +675,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                   <Users size={28} />
                 </div>
                 <div className="metric-content">
-                  <span className="metric-label">Población Objetivo</span>
+                  <span className="metric-label">Población objetivo estimada</span>
                   <span className="metric-value">{formatNumber(demographicData.targetPopulation)}</span>
                   <span className="metric-trend neutral">
                     personas en Chile
@@ -451,11 +701,11 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                 <p className="stage-description">{marketData.tam.description}</p>
                 <div className="stage-details">
                   <div className="detail-item">
-                    <span className="detail-label">Población Total:</span>
+                    <span className="detail-label">Población total estimada:</span>
                     <span className="detail-value">{formatNumber(demographicData.totalPopulation)}</span>
                   </div>
                   <div className="detail-item">
-                    <span className="detail-label">Crecimiento Anual:</span>
+                    <span className="detail-label">Crecimiento anual estimado:</span>
                     <span className="detail-value positive">{marketData.tam.growth}%</span>
                   </div>
                 </div>
@@ -474,11 +724,11 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                 <p className="stage-description">{marketData.sam.description}</p>
                 <div className="stage-details">
                   <div className="detail-item">
-                    <span className="detail-label">% del TAM:</span>
-                    <span className="detail-value">40%</span>
+                    <span className="detail-label">Supuesto del TAM:</span>
+                    <span className="detail-value">{calculationAssumptions.serviceableShare}%</span>
                   </div>
                   <div className="detail-item">
-                    <span className="detail-label">Crecimiento Anual:</span>
+                    <span className="detail-label">Crecimiento anual estimado:</span>
                     <span className="detail-value positive">{marketData.sam.growth}%</span>
                   </div>
                 </div>
@@ -497,11 +747,11 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                 <p className="stage-description">{marketData.som.description}</p>
                 <div className="stage-details">
                   <div className="detail-item">
-                    <span className="detail-label">% del SAM:</span>
-                    <span className="detail-value">10%</span>
+                    <span className="detail-label">Supuesto del SAM:</span>
+                    <span className="detail-value">{calculationAssumptions.obtainableShare}%</span>
                   </div>
                   <div className="detail-item">
-                    <span className="detail-label">Crecimiento Anual:</span>
+                    <span className="detail-label">Crecimiento anual estimado:</span>
                     <span className="detail-value positive">{marketData.som.growth}%</span>
                   </div>
                 </div>
@@ -527,13 +777,18 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                 </div>
                 <div className="chart-bar sam-bar">
                   <div className="bar-label">SAM</div>
-                  <div className="bar-fill" style={{ width: '40%' }}>
+                  <div className="bar-fill" style={{ width: `${calculationAssumptions.serviceableShare}%` }}>
                     <span>{formatCurrency(marketData.sam.value)}</span>
                   </div>
                 </div>
                 <div className="chart-bar som-bar">
                   <div className="bar-label">SOM</div>
-                  <div className="bar-fill" style={{ width: '10%' }}>
+                  <div
+                    className="bar-fill"
+                    style={{
+                      width: `${calculationAssumptions.serviceableShare * calculationAssumptions.obtainableShare / 100}%`
+                    }}
+                  >
                     <span>{formatCurrency(marketData.som.value)}</span>
                   </div>
                 </div>
@@ -567,7 +822,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                   />
                   <span className="suffix">%</span>
                 </div>
-                <small>Ajusta la tasa de crecimiento proyectada</small>
+                <small>Valor estimado inicial, editable y no validado.</small>
               </div>
             </div>
           </div>
@@ -594,7 +849,9 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                   <div 
                     className="bar-progress"
                     style={{ 
-                      width: `${(forecast[`year${year}`] / forecast.year5) * 100}%` 
+                      width: forecast.year5 > 0
+                        ? `${(forecast[`year${year}`] / forecast.year5) * 100}%`
+                        : '0%'
                     }}
                   />
                 </div>
@@ -621,15 +878,16 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
                 </div>
                 <div className="summary-item">
                   <span className="summary-label">Crecimiento Total</span>
-                  <span className="summary-value positive">
-                    {((forecast.year5 / forecast.year1 - 1) * 100).toFixed(1)}%
+                  <span className={`summary-value ${forecast.year1 > 0 ? 'positive' : ''}`}>
+                    {forecast.year1 > 0
+                      ? `${((forecast.year5 / forecast.year1 - 1) * 100).toFixed(1)}%`
+                      : 'Sin base de ingresos'}
                   </span>
                 </div>
                 <div className="summary-item">
                   <span className="summary-label">Nivel de Confianza</span>
                   <span className={`confidence-badge ${forecast.confidence}`}>
-                    {forecast.confidence === 'high' ? 'Alto' : 
-                     forecast.confidence === 'medium' ? 'Medio' : 'Bajo'}
+                    Bajo · estimación no validada
                   </span>
                 </div>
               </div>
@@ -638,7 +896,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
         </div>
       )}
 
-      {/* Vista Demografía INE */}
+      {/* Vista de demografía estimada */}
       {activeView === 'demographics' && aiResponse && (
         <div className="demographics-section">
           <div className="demographics-grid">
@@ -647,7 +905,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
               <div className="card-header">
                 <h2>
                   <DollarSign size={24} />
-                  Nivel Socioeconómico
+                  Nivel socioeconómico estimado
                 </h2>
               </div>
               <div className="card-content">
@@ -675,7 +933,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
               <div className="card-header">
                 <h2>
                   <Users size={24} />
-                  Distribución por Edad
+                  Distribución por edad estimada
                 </h2>
               </div>
               <div className="card-content">
@@ -703,7 +961,7 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
               <div className="card-header">
                 <h2>
                   <Activity size={24} />
-                  Distribución Geográfica (Chile)
+                  Distribución geográfica estimada
                 </h2>
               </div>
               <div className="card-content">
@@ -728,37 +986,34 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
             </div>
           </div>
 
-          {/* Fuentes y Tendencias */}
-          {aiResponse.sources && (
-            <div className="card sources-card">
+          {aiResponse.assumptions.length > 0 && (
+            <div className="card assumptions-card">
               <div className="card-header">
                 <h2>
-                  <Database size={24} />
-                  Fuentes de Datos
+                  <AlertCircle size={24} />
+                  Supuestos y limitaciones
                 </h2>
               </div>
               <div className="card-content">
-                <ul className="sources-list">
-                  {aiResponse.sources.map((source, index) => (
-                    <li key={index}>
-                      <CheckCircle size={16} />
-                      {source}
-                    </li>
+                <ul>
+                  {aiResponse.assumptions.map((assumption, index) => (
+                    <li key={index}>{assumption}</li>
                   ))}
                 </ul>
               </div>
             </div>
           )}
 
-          {aiResponse.marketTrends && (
+          {aiResponse.marketTrends.length > 0 && (
             <div className="card trends-card">
               <div className="card-header">
                 <h2>
                   <TrendingUp size={24} />
-                  Tendencias de Mercado
+                  Hipótesis de mercado generadas por IA
                 </h2>
               </div>
               <div className="card-content">
+                <p className="info-text">Son ideas para investigar, no tendencias verificadas ni datos de una fuente externa.</p>
                 <div className="trends-grid">
                   {aiResponse.marketTrends.map((trend, index) => (
                     <div key={index} className="trend-item">
@@ -777,8 +1032,8 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
       {!aiResponse && activeView !== 'overview' && (
         <div className="empty-state">
           <AlertCircle size={48} />
-          <h3>No hay datos disponibles</h3>
-          <p>Por favor selecciona un segmento y obtén datos del INE primero</p>
+          <h3>No hay una estimación para mostrar</h3>
+          <p>Primero selecciona un segmento y genera una estimación orientativa. Esta vista no dispone de datos oficiales validados.</p>
           <button 
             className="action-button primary"
             onClick={() => setActiveView('overview')}
