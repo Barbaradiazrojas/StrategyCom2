@@ -33,7 +33,8 @@ const allowedKeys = new Set([
   'strategyCom_missionVision',
   'hrObjectives',
   'strategyCom_qualityControl',
-  'strategyCom_logistics'
+  'strategyCom_logistics',
+  'strategyCom_businessPlans'
 ]);
 
 function isRecord(value) {

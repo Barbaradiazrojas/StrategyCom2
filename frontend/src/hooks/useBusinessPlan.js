@@ -1,6 +1,6 @@
-import { accountDataStorage } from '../services/accountDataStorage.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
+import { businessPlanService } from '../services/businessPlanService';
 
 const PLAN_TEMPLATES = [
   { id: 'new-business', name: 'Nuevo emprendimiento', description: 'Estructura inicial para una empresa en etapa de validación.' },
@@ -13,71 +13,120 @@ const createDefaultPlan = (ownerId) => ({
   status: 'draft'
 });
 
-const readPlan = (key, ownerId) => {
-  try {
-    return JSON.parse(accountDataStorage.getItem(key)) || createDefaultPlan(ownerId);
-  } catch {
-    return createDefaultPlan(ownerId);
-  }
+const loadOrCreatePlan = async (ownerId) => {
+  const plans = await businessPlanService.getBusinessPlans();
+  if (!Array.isArray(plans)) throw new Error('La respuesta de planes tiene un formato inválido');
+  if (plans.length > 0) return plans[0];
+  return businessPlanService.createBusinessPlan(createDefaultPlan(ownerId));
 };
 
 export const useBusinessPlan = () => {
   const { user } = useAuth();
   const ownerId = user?.id || 'guest';
-  const storageKey = `strategyCom_currentPlan:${ownerId}`;
-  const [businessPlan, setBusinessPlan] = useState(() => readPlan(storageKey, ownerId));
+  const ownerRef = useRef(ownerId);
+  ownerRef.current = ownerId;
+  const [businessPlan, setBusinessPlan] = useState(() => createDefaultPlan(ownerId));
   const planRef = useRef(businessPlan);
-  const [loading, setLoading] = useState(false);
+  const syncedOwnerRef = useRef(null);
+  const [loading, setLoading] = useState(Boolean(user));
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const plan = readPlan(storageKey, ownerId);
+  const setCurrentPlan = useCallback((plan, syncedOwner = null) => {
     planRef.current = plan;
+    syncedOwnerRef.current = syncedOwner;
     setBusinessPlan(plan);
-  }, [ownerId, storageKey]);
-
-  const persistPlan = useCallback((updates) => {
-    const nextPlan = { ...planRef.current, ...updates };
-    accountDataStorage.setItem(storageKey, JSON.stringify(nextPlan));
-    planRef.current = nextPlan;
-    setBusinessPlan(nextPlan);
-    setError(null);
-    return nextPlan;
-  }, [storageKey]);
+  }, []);
 
   const fetchBusinessPlan = useCallback(async () => {
+    if (!user?.id) {
+      const plan = createDefaultPlan(ownerId);
+      setCurrentPlan(plan);
+      return plan;
+    }
+
     setLoading(true);
     try {
-      const plan = readPlan(storageKey, ownerId);
-      planRef.current = plan;
-      setBusinessPlan(plan);
-      setError(null);
+      const plan = await loadOrCreatePlan(ownerId);
+      if (ownerRef.current === ownerId) {
+        setCurrentPlan(plan, ownerId);
+        setError(null);
+      }
       return plan;
-    } catch (err) {
-      setError(err.message);
-      throw err;
+    } catch (requestError) {
+      if (ownerRef.current === ownerId) setError(requestError.userMessage || requestError.message);
+      throw requestError;
     } finally {
-      setLoading(false);
+      if (ownerRef.current === ownerId) setLoading(false);
     }
-  }, [ownerId, storageKey]);
+  }, [ownerId, setCurrentPlan, user?.id]);
+
+  useEffect(() => {
+    const initialPlan = createDefaultPlan(ownerId);
+    setCurrentPlan(initialPlan);
+    setError(null);
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
+    loadOrCreatePlan(ownerId)
+      .then((plan) => {
+        if (active) setCurrentPlan(plan, ownerId);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.userMessage || requestError.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [ownerId, setCurrentPlan, user?.id]);
 
   const createBusinessPlan = useCallback(async (planData = {}) => {
-    const plan = {
-      ...createDefaultPlan(ownerId),
+    if (!user?.id) throw new Error('Debes iniciar sesión para crear un plan');
+    const plan = await businessPlanService.createBusinessPlan({
       ...planData,
-      id: planData.id || `plan-${crypto.randomUUID()}`
-    };
-    return persistPlan(plan);
-  }, [ownerId, persistPlan]);
+      id: planData.id || `plan-${crypto.randomUUID()}`,
+      name: planData.name || 'Mi plan estratégico',
+      status: planData.status || 'draft'
+    });
+    setCurrentPlan(plan, ownerId);
+    setError(null);
+    return plan;
+  }, [ownerId, setCurrentPlan, user?.id]);
 
-  const updateBusinessPlan = useCallback(async (updates = {}) => (
-    persistPlan(updates)
-  ), [persistPlan]);
+  const updateBusinessPlan = useCallback(async (updates = {}) => {
+    const currentPlan = planRef.current;
+    if (!user?.id) {
+      const nextPlan = { ...currentPlan, ...updates };
+      setCurrentPlan(nextPlan);
+      return nextPlan;
+    }
+    if (!currentPlan?.id || syncedOwnerRef.current !== ownerId) {
+      throw new Error('El plan todavía no está sincronizado con el servidor');
+    }
+
+    try {
+      const updatedPlan = await businessPlanService.updateBusinessPlan(currentPlan.id, updates);
+      setCurrentPlan(updatedPlan, ownerId);
+      setError(null);
+      return updatedPlan;
+    } catch (requestError) {
+      setError(requestError.userMessage || requestError.message);
+      throw requestError;
+    }
+  }, [setCurrentPlan, user?.id]);
 
   const updateSection = useCallback(async (section, data) => {
-    const current = planRef.current[section] || {};
-    return persistPlan({ [section]: { ...current, ...data } });
-  }, [persistPlan]);
+    const currentSection = planRef.current[section];
+    const nextSection = currentSection && typeof currentSection === 'object'
+      ? { ...currentSection, ...data }
+      : data;
+    return updateBusinessPlan({ [section]: nextSection });
+  }, [updateBusinessPlan]);
 
   const updateMarketingData = useCallback((data) => updateSection('marketing', data), [updateSection]);
   const updateFinancialData = useCallback((data) => updateSection('financial', data), [updateSection]);
@@ -105,13 +154,13 @@ export const useBusinessPlan = () => {
   const createFromTemplate = useCallback(async (templateId, planData = {}) => {
     const template = PLAN_TEMPLATES.find((item) => item.id === templateId);
     if (!template) throw new Error('La plantilla seleccionada no existe');
-    return persistPlan({
-      ...createDefaultPlan(ownerId),
+    return createBusinessPlan({
       ...planData,
       name: planData.name || template.name,
+      description: planData.description || template.description,
       templateId
     });
-  }, [ownerId, persistPlan]);
+  }, [createBusinessPlan]);
 
   const clearError = useCallback(() => setError(null), []);
   const sections = ['strategic', 'marketing', 'financial', 'hr', 'operations'];

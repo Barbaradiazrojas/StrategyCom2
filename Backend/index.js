@@ -54,33 +54,11 @@ app.get('/api/test', (req, res) => {
   });
 });
 
-// Importar y usar rutas estratégicas (cuando las tengas listas)
-try {
-  const strategicRoutes = require('./routes/strategic');
-  app.use('/api/strategic', strategicRoutes);
-  console.log('✅ Strategic routes loaded');
-} catch (error) {
-  console.log('⚠️  Strategic routes not found, skipping...');
-}
-
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/users', require('./routes/users'));
+app.use('/api/business-plans', require('./routes/businessPlans'));
+app.use('/api/strategic', require('./routes/strategic'));
 app.use('/api/account-data', require('./routes/accountData'));
-
-// Importar otras rutas si existen
-const routesToTry = [
-  { path: '/api/users', file: './routes/users' },
-  { path: '/api/business-plans', file: './routes/businessPlans' }
-];
-
-routesToTry.forEach(route => {
-  try {
-    const routeModule = require(route.file);
-    app.use(route.path, routeModule);
-    console.log(`✅ ${route.path} routes loaded`);
-  } catch (error) {
-    console.log(`⚠️  ${route.path} routes not found, skipping...`);
-  }
-});
 
 // 404 handler
 app.use('*', (req, res) => {
@@ -91,8 +69,12 @@ app.use('*', (req, res) => {
     availableEndpoints: [
       'GET /health',
       'GET /api/test',
+      'GET /api/users/me',
+      'GET /api/business-plans',
+      'POST /api/business-plans',
       'GET /api/strategic/progress/:businessPlanId',
-      'POST /api/strategic/problem-analysis'
+      'POST /api/strategic/problem-analysis',
+      'GET /api/account-data'
     ]
   });
 });

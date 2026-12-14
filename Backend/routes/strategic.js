@@ -1,15 +1,16 @@
-// Backend/routes/strategic.js
 const express = require('express');
-const router = express.Router();
-const { strategicController, validateProblemAnalysis } = require('../controllers/strategicController');
+const { strategicController } = require('../controllers/strategicController');
 const { requireAuth } = require('../controllers/authController');
 
-router.use(requireAuth);
-// Test route
-router.get('/test', strategicController.testEndpoint);
+const router = express.Router();
 
-// Problem Analysis Routes
-router.get('/problem-analysis/:businessPlanId', strategicController.getProblemAnalysis);
-router.post('/problem-analysis', validateProblemAnalysis, strategicController.saveProblemAnalysis);
+router.use(requireAuth);
+router.get('/test', strategicController.testEndpoint);
+router.get('/progress/:businessPlanId', strategicController.getProgress);
+router.get('/export/:businessPlanId', strategicController.exportData);
+router.post('/import/:businessPlanId', strategicController.importData);
+router.get('/:analysisType/:businessPlanId', strategicController.getAnalysis);
+router.post('/:analysisType', strategicController.saveAnalysis);
+router.put('/:analysisType/:businessPlanId', strategicController.saveAnalysis);
 
 module.exports = router;

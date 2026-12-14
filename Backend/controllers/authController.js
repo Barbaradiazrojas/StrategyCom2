@@ -124,6 +124,46 @@ const authController = {
     res.json({ user: req.user });
   },
 
+  async updateProfile(req, res, next) {
+    try {
+      const { name, email } = req.body || {};
+      if (name === undefined && email === undefined) {
+        return res.status(422).json({ error: 'Incluye al menos un campo para actualizar' });
+      }
+      if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.trim().length > 100)) {
+        return res.status(422).json({ error: 'El nombre debe tener entre 1 y 100 caracteres' });
+      }
+      if (email !== undefined
+        && (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) {
+        return res.status(422).json({ error: 'Ingresa un correo válido' });
+      }
+
+      const updatedUser = await updateStore((store) => {
+        const user = store.users.find((item) => item.id === req.user.id);
+        if (!user) {
+          const error = new Error('Usuario no encontrado');
+          error.status = 404;
+          throw error;
+        }
+
+        const normalizedEmail = email === undefined ? user.email : email.trim().toLowerCase();
+        if (store.users.some((item) => item.id !== user.id && item.email === normalizedEmail)) {
+          const error = new Error('Ya existe una cuenta con ese correo');
+          error.status = 409;
+          throw error;
+        }
+        if (name !== undefined) user.name = name.trim();
+        if (email !== undefined) user.email = normalizedEmail;
+        return publicUser(user);
+      });
+
+      req.user = updatedUser;
+      res.json({ user: updatedUser });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async logout(req, res, next) {
     try {
       const currentTokenHash = tokenHash(req.token);

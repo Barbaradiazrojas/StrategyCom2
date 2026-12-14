@@ -46,6 +46,16 @@ export const businessPlanService = {
     }
   },
 
+  async updateSection(id, section, data) {
+    try {
+      const response = await api.put(`/business-plans/${id}`, { [section]: data });
+      return response.data;
+    } catch (error) {
+      console.error(`Error updating business plan section ${section}:`, error);
+      throw error;
+    }
+  },
+
   async deleteBusinessPlan(id) {
     try {
       const response = await api.delete(`/business-plans/${id}`);
@@ -56,6 +66,8 @@ export const businessPlanService = {
     }
   }
 };
+
+export default businessPlanService;
 
 // Strategic Analysis Service
 export const strategicService = {
@@ -80,9 +92,12 @@ export const strategicService = {
     }
   },
 
-  async updateProblemAnalysis(id, data) {
+  async updateProblemAnalysis(businessPlanId, data) {
     try {
-      const response = await api.put(`/strategic/problem-analysis/${id}`, data);
+      const response = await api.put(`/strategic/problem-analysis/${businessPlanId}`, {
+        ...data,
+        businessPlanId
+      });
       return response.data;
     } catch (error) {
       console.error('Error updating problem analysis:', error);

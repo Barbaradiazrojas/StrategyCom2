@@ -42,7 +42,7 @@ export const authService = {
   // Actualizar perfil
   updateProfile: async (userData) => {
     try {
-      const response = await api.put('/auth/profile', userData);
+      const response = await api.put('/users/me', userData);
       return response;
     } catch (error) {
       throw error;
