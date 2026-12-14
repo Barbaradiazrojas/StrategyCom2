@@ -1,6 +1,7 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/DemandForecast.jsx
 import React, { useState, useEffect } from 'react';
+import { aiService } from '../../../services/aiService';
 import { 
   TrendingUp, 
   Target, 
@@ -101,18 +102,7 @@ const DemandForecast = () => {
     setAiResponse(null);
 
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 2000,
-          messages: [
-            { 
-              role: "user", 
-              content: `Eres un experto en análisis de mercado para Chile. Necesito datos estadísticos reales del INE (Instituto Nacional de Estadísticas de Chile) y otras fuentes confiables para el siguiente segmento de mercado:
+      const prompt = `Eres un experto en análisis de mercado para Chile. Necesito datos estadísticos reales del INE (Instituto Nacional de Estadísticas de Chile) y otras fuentes confiables para el siguiente segmento de mercado:
 
 Segmento: ${selectedSegment.name}
 Descripción: ${selectedSegment.description}
@@ -154,19 +144,9 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
   "avgIncome": monto_en_clp,
   "marketTrends": ["tendencia1", "tendencia2", "tendencia3"],
   "sources": ["fuente1", "fuente2"]
-}`
-            }
-          ]
-        })
-      });
+}`;
 
-      const data = await response.json();
-      let responseText = data.content[0].text;
-      
-      // Limpiar la respuesta de markdown
-      responseText = responseText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-      
-      const parsedData = JSON.parse(responseText);
+      const parsedData = await aiService.generateAnalysis('demand-forecast', prompt);
       
       setDemographicData({
         totalPopulation: parsedData.totalPopulation,
@@ -183,8 +163,8 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
       calculateMarketSizes(parsedData);
 
     } catch (error) {
-      console.error('Error al obtener datos:', error);
-      alert('Hubo un error al obtener los datos. Por favor intenta nuevamente.');
+      console.error('Error al obtener datos:', error.message);
+      alert(error.userMessage || error.message || 'Hubo un error al obtener los datos. Por favor intenta nuevamente.');
     } finally {
       setAiLoading(false);
     }

@@ -1,6 +1,7 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/MarketingBudget.jsx
 import React, { useState, useEffect } from 'react';
+import { aiService } from '../../../services/aiService';
 import { 
   DollarSign, 
   TrendingUp, 
@@ -139,18 +140,7 @@ const MarketingBudget = () => {
       const totals = calculateTotals();
       const categoryDist = getCategoryDistribution();
 
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 2500,
-          messages: [
-            { 
-              role: "user", 
-              content: `Eres un experto en marketing digital y presupuestos de marketing. Analiza el siguiente presupuesto de marketing y proporciona recomendaciones estratégicas detalladas.
+      const prompt = `Eres un experto en marketing digital y presupuestos de marketing. Analiza el siguiente presupuesto de marketing y proporciona recomendaciones estratégicas detalladas.
 
 INFORMACIÓN DEL NEGOCIO:
 - Industria: ${businessInfo.industry || 'No especificada'}
@@ -229,24 +219,14 @@ IMPORTANTE: Responde ÚNICAMENTE con un objeto JSON válido en el siguiente form
     "topChannels": ["canal1", "canal2", "canal3"],
     "emergingTrends": ["tendencia1", "tendencia2"]
   }
-}`
-            }
-          ]
-        })
-      });
+}`;
 
-      const data = await response.json();
-      let responseText = data.content[0].text;
-      
-      // Limpiar markdown
-      responseText = responseText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-      
-      const parsedRecommendations = JSON.parse(responseText);
+      const parsedRecommendations = await aiService.generateAnalysis('marketing-budget', prompt);
       setAiRecommendations(parsedRecommendations);
 
     } catch (error) {
-      console.error('Error al obtener recomendaciones:', error);
-      alert('Hubo un error al obtener las recomendaciones. Por favor intenta nuevamente.');
+      console.error('Error al obtener recomendaciones:', error.message);
+      alert(error.userMessage || error.message || 'Hubo un error al obtener las recomendaciones. Por favor intenta nuevamente.');
     } finally {
       setAiLoading(false);
     }

@@ -25,6 +25,7 @@ import {
   Star
 } from 'lucide-react';
 import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { aiService } from '../../../services/aiService';
 import './MarketingMix.css';
 
 const MarketingMix = () => {
@@ -294,36 +295,12 @@ Responde ÚNICAMENTE con un JSON válido con esta estructura:
 
 RESPONDE SOLO CON EL JSON, SIN TEXTO ADICIONAL.`;
 
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 4500,
-          messages: [
-            { role: "user", content: prompt }
-          ]
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
-      }
-
-      const data = await response.json();
-      let responseText = data.content[0].text;
-      
-      // Limpiar respuesta
-      responseText = responseText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-      
-      const analysis = JSON.parse(responseText);
+      const analysis = await aiService.generateAnalysis('marketing-mix', prompt);
       setAiAnalysis(analysis);
 
     } catch (error) {
-      console.error('Error en análisis de IA:', error);
-      setAnalysisError('Error al analizar con IA. Por favor intenta nuevamente.');
+      console.error('Error en análisis de IA:', error.message);
+      setAnalysisError(error.userMessage || error.message || 'Error al analizar con IA. Por favor intenta nuevamente.');
     } finally {
       setIsAnalyzing(false);
     }
