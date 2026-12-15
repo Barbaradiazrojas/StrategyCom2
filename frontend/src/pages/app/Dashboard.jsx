@@ -1,15 +1,8 @@
 import React from 'react';
 import { Activity, BarChart3, Target } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
-
-const PLAN_AREAS = [
-  { key: 'strategic', name: 'Dirección estratégica', path: '/mission-vision' },
-  { key: 'marketing', name: 'Plan de marketing', path: '/marketing-objectives' },
-  { key: 'operations', name: 'Plan de operaciones', path: '/operations-objectives' },
-  { key: 'financial', name: 'Plan financiero', path: '/financial-objectives' },
-  { key: 'hr', name: 'Recursos humanos', path: '/hr-objectives' }
-];
 
 const MetricCard = ({ title, value, color, icon: Icon }) => {
   const colorClasses = {
@@ -34,14 +27,14 @@ const MetricCard = ({ title, value, color, icon: Icon }) => {
 
 const Dashboard = () => {
   const { businessPlan, completionPercentage } = useBusinessPlan();
-  const areasWithData = PLAN_AREAS.filter((area) => {
+  const areasWithData = BUSINESS_PLAN_AREAS.filter((area) => {
     const section = businessPlan[area.key];
     return section && Object.keys(section).length > 0;
   });
-  const areasToStart = PLAN_AREAS.filter((area) => !areasWithData.includes(area));
+  const areasToStart = BUSINESS_PLAN_AREAS.filter((area) => !areasWithData.includes(area));
 
   const metrics = [
-    { title: 'Áreas con información', value: `${areasWithData.length} de ${PLAN_AREAS.length}`, color: 'blue', icon: Target },
+    { title: 'Áreas con información', value: `${areasWithData.length} de ${BUSINESS_PLAN_AREAS.length}`, color: 'blue', icon: Target },
     { title: 'Avance estimado del plan', value: `${completionPercentage}%`, color: 'green', icon: Activity },
     { title: 'Áreas por iniciar', value: areasToStart.length, color: 'orange', icon: BarChart3 }
   ];
@@ -62,7 +55,7 @@ const Dashboard = () => {
       <section className="rounded-xl bg-white p-6 shadow-lg">
         <h2 className="mb-4 text-xl font-semibold text-gray-900">Áreas de tu plan</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {PLAN_AREAS.map((area) => {
+          {BUSINESS_PLAN_AREAS.map((area) => {
             const hasData = areasWithData.includes(area);
             return (
               <article key={area.key} className="rounded-lg border border-gray-200 bg-gray-50 p-4">

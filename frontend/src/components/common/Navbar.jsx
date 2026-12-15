@@ -1,11 +1,3 @@
-/* 
-ARCHIVO: Navbar.jsx (VERSIÓN CON O MAYÚSCULA)
-RUTA: C:\Users\user\Downloads\proyecto1_strategycom\frontend\src\components\common\Navbar.jsx
-
-IMPORTANTE: Esta versión usa la ruta con O mayúscula para coincidir con tu URL actual
-Ruta para Operaciones: /Operations-objectives
-*/
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 

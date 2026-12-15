@@ -19,6 +19,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'))
 
 // Páginas de la aplicación
 const Dashboard = lazy(() => import('./pages/app/Dashboard'));
+const Reports = lazy(() => import('./pages/app/Reports'));
 
 // ==================== ANÁLISIS ESTRATÉGICO ====================
 const ProblemAnalysis = lazy(() => import('./pages/app/strategic/ProblemAnalysis'));
@@ -200,7 +201,7 @@ function App() {
             } />
 
             <Route path="/reports" element={
-              <AppLayout><Dashboard /></AppLayout>
+              <AppLayout><Reports /></AppLayout>
             } />
 
             {/* ============================================ */}
@@ -259,11 +260,15 @@ function App() {
             {/*               OPERACIONES                    */}
             {/* ============================================ */}
 
-            <Route path="/operations-objectives" element={<AppLayout><OperationsObjectives /></AppLayout>} />
+            <Route
+              caseSensitive
+              path="/Operations-objectives"
+              element={<Navigate to="/operations-objectives" replace />}
+            />
+            <Route caseSensitive path="/operations-objectives" element={<AppLayout><OperationsObjectives /></AppLayout>} />
             <Route path="/flow-diagram"          element={<AppLayout><FlowDiagram /></AppLayout>} />
             <Route path="/gantt-chart"           element={<AppLayout><GanttChart /></AppLayout>} />
             <Route path="/operations-budget"     element={<AppLayout><OperationsBudget /></AppLayout>} />
-            <Route path="/Operations-objectives" element={<AppLayout><OperationsObjectives /></AppLayout>} />
             <Route path="/operational-processes" element={<AppLayout><FlowDiagram /></AppLayout>} />
             <Route path="/capacity-resources" element={<AppLayout><GanttChart /></AppLayout>} />
             <Route path="/quality-control" element={<AppLayout><OperationalPlanPage mode="quality" /></AppLayout>} />
