@@ -1,95 +1,312 @@
-import React from 'react';
-import { Activity, BarChart3, Target } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Cog,
+  Compass,
+  FileText,
+  Layers,
+  Megaphone,
+  RefreshCw,
+  Rocket,
+  Sparkles,
+  Target,
+  Users,
+  Wallet
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
+import { useAuth } from '../../hooks/useAuth';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
+import './Dashboard.css';
 
-const MetricCard = ({ title, value, color, icon: Icon }) => {
-  const colorClasses = {
-    blue: 'border-blue-200 bg-blue-50 text-blue-600',
-    green: 'border-green-200 bg-green-50 text-green-600',
-    purple: 'border-purple-200 bg-purple-50 text-purple-600',
-    orange: 'border-orange-200 bg-orange-50 text-orange-600'
-  };
+const AREA_VISUALS = {
+  strategic: { icon: Compass, tone: 'violet', description: 'Misión, visión, objetivos y estrategia del negocio.' },
+  marketing: { icon: Megaphone, tone: 'amber', description: 'Segmentación, posicionamiento y mix de marketing.' },
+  operations: { icon: Cog, tone: 'blue', description: 'Procesos, capacidad y control de calidad.' },
+  financial: { icon: Wallet, tone: 'emerald', description: 'Inversión, flujos y escenarios de riesgo.' },
+  hr: { icon: Users, tone: 'indigo', description: 'Estructura, políticas y plan de capacitación.' }
+};
+
+const QUICK_LINKS = [
+  { to: '/problem-analysis', label: 'Análisis del problema', icon: Target },
+  { to: '/canvas-method', label: 'Business Model Canvas', icon: Layers },
+  { to: '/reports', label: 'Reportes del plan', icon: FileText }
+];
+
+const RING_RADIUS = 54;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+const prefersReducedMotion = () => (
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+);
+
+const useCountUp = (target, duration = 900) => {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setValue(target);
+      return undefined;
+    }
+    const start = performance.now();
+    let frame;
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      setValue(Math.round(target * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+
+  return value;
+};
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Buenos días';
+  if (hour < 20) return 'Buenas tardes';
+  return 'Buenas noches';
+};
+
+const hasSectionData = (section) => (
+  Boolean(section) && typeof section === 'object' && Object.keys(section).length > 0
+);
+
+const ProgressRing = ({ percent }) => {
+  const [drawn, setDrawn] = useState(false);
+  const displayed = useCountUp(percent, 1100);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const offset = RING_LENGTH * (1 - (drawn ? percent : 0) / 100);
 
   return (
-    <div className={`rounded-xl border-2 p-6 shadow-lg transition-shadow hover:shadow-xl ${colorClasses[color]}`}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="mb-1 text-sm font-medium text-gray-600">{title}</p>
-          <p className="break-words text-2xl font-bold text-gray-900">{value}</p>
-        </div>
-        <Icon size={24} className="shrink-0" />
+    <div className="dash-ring" role="img" aria-label={`Avance estimado del plan: ${percent}%`}>
+      <svg viewBox="0 0 128 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="dash-ring-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--c-violet)" />
+            <stop offset="100%" stopColor="var(--c-blue)" />
+          </linearGradient>
+        </defs>
+        <circle className="dash-ring__track" cx="64" cy="64" r={RING_RADIUS} />
+        <circle
+          className="dash-ring__bar"
+          cx="64"
+          cy="64"
+          r={RING_RADIUS}
+          strokeDasharray={RING_LENGTH}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <div className="dash-ring__label">
+        <strong>{displayed}<span>%</span></strong>
+        <small>del plan</small>
       </div>
     </div>
   );
 };
 
+const MetricCard = ({ title, value, suffix = '', icon: Icon, tone, index }) => {
+  const displayed = useCountUp(value);
+  return (
+    <article className={`dash-metric dash-tone--${tone} dash-reveal`} style={{ '--i': index }}>
+      <span className="dash-metric__icon"><Icon size={20} aria-hidden="true" /></span>
+      <p className="dash-metric__value">{displayed}{suffix}</p>
+      <p className="dash-metric__title">{title}</p>
+    </article>
+  );
+};
+
+const DashboardSkeleton = () => (
+  <div className="dash" role="status" aria-live="polite" aria-label="Cargando el plan">
+    <div className="dash-skeleton dash-skeleton--hero" />
+    <div className="dash-metrics">
+      {[0, 1, 2, 3].map((item) => <div key={item} className="dash-skeleton dash-skeleton--metric" />)}
+    </div>
+    <div className="dash-areas">
+      {BUSINESS_PLAN_AREAS.map((area) => <div key={area.key} className="dash-skeleton dash-skeleton--area" />)}
+    </div>
+  </div>
+);
+
 const Dashboard = () => {
-  const { businessPlan, completionPercentage } = useBusinessPlan();
-  const areasWithData = BUSINESS_PLAN_AREAS.filter((area) => {
+  const { user } = useAuth();
+  const {
+    businessPlan,
+    loading,
+    error,
+    fetchBusinessPlan,
+    completionPercentage
+  } = useBusinessPlan();
+
+  if (loading) return <DashboardSkeleton />;
+
+  const areas = BUSINESS_PLAN_AREAS.map((area) => {
     const section = businessPlan[area.key];
-    return section && Object.keys(section).length > 0;
+    const done = hasSectionData(section);
+    return {
+      ...area,
+      ...AREA_VISUALS[area.key],
+      done,
+      records: done ? Object.keys(section).length : 0
+    };
   });
-  const areasToStart = BUSINESS_PLAN_AREAS.filter((area) => !areasWithData.includes(area));
+  const areasDone = areas.filter((area) => area.done);
+  const areasToStart = areas.filter((area) => !area.done);
+  const totalRecords = areas.reduce((sum, area) => sum + area.records, 0);
+  const nextArea = areasToStart[0];
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+  const planName = businessPlan.name || 'Mi plan estratégico';
 
   const metrics = [
-    { title: 'Áreas con información', value: `${areasWithData.length} de ${BUSINESS_PLAN_AREAS.length}`, color: 'blue', icon: Target },
-    { title: 'Avance estimado del plan', value: `${completionPercentage}%`, color: 'green', icon: Activity },
-    { title: 'Áreas por iniciar', value: areasToStart.length, color: 'orange', icon: BarChart3 }
+    { title: 'Áreas con información', value: areasDone.length, suffix: `/${areas.length}`, icon: CheckCircle2, tone: 'emerald' },
+    { title: 'Avance estimado', value: completionPercentage, suffix: '%', icon: Rocket, tone: 'violet' },
+    { title: 'Áreas por iniciar', value: areasToStart.length, icon: Sparkles, tone: 'amber' },
+    { title: 'Registros guardados', value: totalRecords, icon: Layers, tone: 'blue' }
   ];
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-lg">
-        <h1 className="mb-2 text-3xl font-bold text-gray-900">Dashboard Principal</h1>
-        <p className="text-gray-600">
-          Resumen de las áreas de tu plan estratégico: <strong>{businessPlan.name || 'Mi plan estratégico'}</strong>
-        </p>
-      </section>
+    <div className="dash">
+      {error && (
+        <div className="dash-alert" role="alert">
+          <span>No se pudo actualizar tu plan: {error}</span>
+          <button type="button" onClick={() => fetchBusinessPlan().catch(() => {})}>
+            <RefreshCw size={14} aria-hidden="true" /> Reintentar
+          </button>
+        </div>
+      )}
 
-      <section aria-label="Resumen del plan" className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {metrics.map((metric) => <MetricCard key={metric.title} {...metric} />)}
-      </section>
+      <section className="dash-hero dash-reveal" style={{ '--i': 0 }}>
+        <span className="dash-orb dash-orb--one" aria-hidden="true" />
+        <span className="dash-orb dash-orb--two" aria-hidden="true" />
 
-      <section className="rounded-xl bg-white p-6 shadow-lg">
-        <h2 className="mb-4 text-xl font-semibold text-gray-900">Áreas de tu plan</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {BUSINESS_PLAN_AREAS.map((area) => {
-            const hasData = areasWithData.includes(area);
+        <div className="dash-hero__main">
+          <p className="dash-eyebrow"><Sparkles size={14} aria-hidden="true" /> Panel de control</p>
+          <h1 className="dash-hero__title">
+            {getGreeting()}{firstName ? ',' : ''} {firstName && <em>{firstName}</em>}
+          </h1>
+          <p className="dash-hero__text">
+            Así va tu plan <strong>{planName}</strong>.{' '}
+            {areasToStart.length
+              ? `Te faltan ${areasToStart.length} ${areasToStart.length === 1 ? 'área' : 'áreas'} por completar.`
+              : 'Todas las áreas ya tienen información. ¡Excelente trabajo!'}
+          </p>
+          <div className="dash-hero__actions">
+            {nextArea ? (
+              <Link className="dash-btn dash-btn--primary" to={nextArea.path}>
+                Continuar con {nextArea.name} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link className="dash-btn dash-btn--primary" to="/reports">
+                Ver reportes <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
+            <Link className="dash-btn dash-btn--ghost" to="/reports">Reportes</Link>
+          </div>
+        </div>
+
+        <ProgressRing percent={completionPercentage} />
+
+        <ol className="dash-journey" aria-label="Ruta del plan">
+          {areas.map((area, index) => {
+            const Icon = area.icon;
             return (
-              <article key={area.key} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-                <h3 className="font-semibold text-gray-900">{area.name}</h3>
-                <p className={`my-2 text-sm ${hasData ? 'text-green-700' : 'text-gray-600'}`}>
-                  {hasData ? 'Tiene información guardada en el plan' : 'Aún no tiene información guardada en el plan'}
-                </p>
-                <Link className="font-medium text-blue-700 hover:text-blue-900" to={area.path}>
-                  {hasData ? 'Revisar área' : 'Empezar área'} →
+              <li
+                key={area.key}
+                className={`dash-journey__step dash-tone--${area.tone}${area.done ? ' is-done' : ''}`}
+                style={{ '--i': index }}
+              >
+                <Link to={area.path} title={area.name}>
+                  <span className="dash-journey__dot"><Icon size={16} aria-hidden="true" /></span>
+                  <span className="dash-journey__label">{area.name}</span>
                 </Link>
-              </article>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="dash-metrics" aria-label="Resumen del plan">
+        {metrics.map((metric, index) => (
+          <MetricCard key={metric.title} {...metric} index={index + 1} />
+        ))}
+      </section>
+
+      <section aria-labelledby="dash-areas-title">
+        <div className="dash-section-head dash-reveal" style={{ '--i': 5 }}>
+          <h2 id="dash-areas-title">Áreas de tu plan</h2>
+          <p>{areasDone.length} de {areas.length} con información guardada</p>
+        </div>
+        <div className="dash-areas">
+          {areas.map((area, index) => {
+            const Icon = area.icon;
+            return (
+              <Link
+                key={area.key}
+                to={area.path}
+                className={`dash-area dash-tone--${area.tone} dash-reveal${area.done ? ' is-done' : ''}`}
+                style={{ '--i': index + 6 }}
+              >
+                <span className="dash-area__icon"><Icon size={22} aria-hidden="true" /></span>
+                <span className={`dash-chip${area.done ? ' dash-chip--done' : ''}`}>
+                  <i aria-hidden="true" />{area.done ? 'Con información' : 'Por iniciar'}
+                </span>
+                <h3>{area.name}</h3>
+                <p>{area.description}</p>
+                <span className="dash-area__foot">
+                  <small>{area.done ? `${area.records} ${area.records === 1 ? 'registro' : 'registros'}` : 'Sin datos aún'}</small>
+                  <span className="dash-area__cta">
+                    {area.done ? 'Revisar' : 'Empezar'} <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </span>
+              </Link>
             );
           })}
         </div>
       </section>
 
-      <section className="rounded-xl border border-blue-200 bg-blue-50 p-6">
-        <h2 className="mb-2 text-lg font-semibold text-blue-900">
-          {areasToStart.length ? 'Próximo paso' : 'Plan en marcha'}
-        </h2>
-        {areasToStart.length ? (
-          <>
-            <p className="mb-4 text-blue-800">
-              Continúa estructurando tu emprendimiento. Empieza por completar {areasToStart[0].name}.
-            </p>
-            <Link className="font-medium text-blue-900 underline" to={areasToStart[0].path}>
-              Abrir {areasToStart[0].name} →
-            </Link>
-          </>
-        ) : (
-          <p className="text-blue-800">
-            Ya guardaste información en todas las áreas del plan. Revísalas y mantén tus decisiones actualizadas.
-          </p>
-        )}
+      <section className="dash-bottom">
+        <article className="dash-next dash-reveal" style={{ '--i': 11 }}>
+          <p className="dash-eyebrow dash-eyebrow--light"><Rocket size={14} aria-hidden="true" />{nextArea ? 'Próximo paso' : 'Plan en marcha'}</p>
+          {nextArea ? (
+            <>
+              <h2>Da el siguiente paso con <em>{nextArea.name}</em></h2>
+              <p>Continúa estructurando tu emprendimiento: cada área completada acerca tu plan a ser ejecutable.</p>
+              <Link className="dash-btn dash-btn--light" to={nextArea.path}>
+                Abrir {nextArea.name} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2>Tu plan está <em>completo</em></h2>
+              <p>Ya guardaste información en todas las áreas. Revísalas y mantén tus decisiones actualizadas.</p>
+              <Link className="dash-btn dash-btn--light" to="/reports">
+                Ver reportes <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </>
+          )}
+        </article>
+
+        <article className="dash-quick dash-reveal" style={{ '--i': 12 }}>
+          <h2>Accesos rápidos</h2>
+          <ul>
+            {QUICK_LINKS.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link to={to}>
+                  <span><Icon size={16} aria-hidden="true" /></span>
+                  {label}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </article>
       </section>
     </div>
   );
