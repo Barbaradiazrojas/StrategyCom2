@@ -2,12 +2,12 @@ import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/strategic/ProblemAnalysis.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  AlertCircle, 
-  Target, 
-  Lightbulb, 
-  TrendingUp, 
-  CheckCircle, 
+import {
+  AlertCircle,
+  Target,
+  Lightbulb,
+  TrendingUp,
+  CheckCircle,
   Info,
   Save,
   ArrowRight,
@@ -26,7 +26,7 @@ const ProblemAnalysis = () => {
   const { businessPlan, updateBusinessPlan } = useBusinessPlan();
   const { isAuthenticated } = useAuth();
   const storageKey = `strategyCom_problemAnalysis:${businessPlan?.id || 'guest'}`;
-  const [formData, setFormData] = useState({
+  const createEmptyFormData = () => ({
     problemDefinition: {
       mainFocus: '',
       centralHypothesis: '',
@@ -52,6 +52,7 @@ const ProblemAnalysis = () => {
       implementationFeasibility: ''
     }
   });
+  const [formData, setFormData] = useState(createEmptyFormData);
 
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState(new Set());
@@ -59,25 +60,49 @@ const ProblemAnalysis = () => {
   const [errors, setErrors] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
+  const [savedStatus, setSavedStatus] = useState('success');
+
+  const normalizeFormData = (data = {}) => {
+    const defaults = createEmptyFormData();
+    const studies = Array.isArray(data.problemDefinition?.supportingStudies)
+      && data.problemDefinition.supportingStudies.length > 0
+      ? data.problemDefinition.supportingStudies.map((study) => ({
+          author: study?.author || '',
+          studyName: study?.studyName || '',
+          year: study?.year || '',
+          relevance: study?.relevance || ''
+        }))
+      : defaults.problemDefinition.supportingStudies;
+
+    return {
+      problemDefinition: {
+        ...defaults.problemDefinition,
+        ...data.problemDefinition,
+        supportingStudies: studies
+      },
+      necessity: { ...defaults.necessity, ...data.necessity },
+      opportunity: { ...defaults.opportunity, ...data.opportunity },
+      innovativeSolution: { ...defaults.innovativeSolution, ...data.innovativeSolution }
+    };
+  };
 
   // Cargar datos existentes al montar el componente
   useEffect(() => {
+    let active = true;
     const saved = accountDataStorage.getItem(storageKey);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        setFormData(prev => ({
-          problemDefinition: { ...prev.problemDefinition, ...parsed.problemDefinition },
-          necessity: { ...prev.necessity, ...parsed.necessity },
-          opportunity: { ...prev.opportunity, ...parsed.opportunity },
-          innovativeSolution: { ...prev.innovativeSolution, ...parsed.innovativeSolution }
-        }));
-        markCompletedSteps(parsed);
+        if (active) {
+          setFormData(normalizeFormData(parsed));
+          markCompletedSteps(parsed);
+        }
       } catch {
         accountDataStorage.removeItem(storageKey);
       }
     }
-    loadExistingData();
+    loadExistingData().catch(() => {});
+    return () => { active = false; };
   }, [storageKey, isAuthenticated]);
 
   const loadExistingData = async () => {
@@ -85,7 +110,7 @@ const ProblemAnalysis = () => {
       if (isAuthenticated && businessPlan?.id) {
         const existingData = await strategicService.getProblemAnalysis(businessPlan.id);
         if (existingData) {
-          setFormData(existingData);
+          setFormData(normalizeFormData(existingData));
           // Marcar pasos completados basado en datos existentes
           markCompletedSteps(existingData);
         }
@@ -236,15 +261,24 @@ const ProblemAnalysis = () => {
         }
       }
       await updateBusinessPlan({ problemAnalysis: dataToSave });
-      setSavedMessage(savedToServer
-        ? 'Análisis guardado y sincronizado'
-        : 'No se pudo confirmar la sincronización. Revisa el aviso y vuelve a intentarlo.');
+      if (savedToServer) {
+        setSavedStatus('success');
+        setSavedMessage('Análisis guardado y sincronizado');
+      } else if (isAuthenticated) {
+        setSavedStatus('warning');
+        setSavedMessage('Se guardó localmente. No se pudo sincronizar con el servidor.');
+      } else {
+        setSavedStatus('success');
+        setSavedMessage('Análisis guardado en este dispositivo');
+      }
       window.setTimeout(() => setSavedMessage(''), 3000);
       if (complete) setCompletedSteps(new Set([0, 1, 2, 3]));
       return true;
     } catch (error) {
       console.error('Error guardando análisis:', error);
+      setSavedStatus('error');
       setSavedMessage('No fue posible guardar. Revisa los datos e intenta nuevamente.');
+      window.setTimeout(() => setSavedMessage(''), 4000);
       return false;
     } finally {
       setIsLoading(false);
@@ -423,7 +457,8 @@ const ProblemAnalysis = () => {
                         <button
                           type="button"
                           onClick={() => removeSupportingStudy(index)}
-                          className="px-3 py-2 text-red-600 hover:text-red-800"
+                          className="study-remove-button"
+                          aria-label={`Eliminar estudio ${index + 1}`}
                         >
                           ✕
                         </button>
@@ -709,36 +744,26 @@ const ProblemAnalysis = () => {
             
             return (
               <React.Fragment key={index}>
-                <div 
-                  className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all ${
-                    isCurrent 
-                      ? `bg-${step.color}-50 border-2 border-${step.color}-200` 
-                      : isCompleted 
-                      ? 'bg-green-50 border-2 border-green-200'
-                      : 'bg-gray-50 hover:bg-gray-100'
-                  }`}
+                <button
+                  type="button"
+                  className={`progress-step progress-step-${step.color} ${isCurrent ? 'is-current' : ''} ${isCompleted ? 'is-completed' : ''}`}
                   onClick={() => goToStep(index)}
+                  aria-current={isCurrent ? 'step' : undefined}
                 >
-                  <div className={`p-2 rounded-lg ${
-                    isCompleted 
-                      ? 'bg-green-100' 
-                      : `bg-${step.color}-100`
-                  }`}>
+                  <span className="progress-step-icon">
                     {isCompleted ? (
                       <CheckCircle className="h-5 w-5 text-green-600" />
                     ) : (
-                      <Icon className={`h-5 w-5 text-${step.color}-600`} />
+                      <Icon className="h-5 w-5" />
                     )}
-                  </div>
+                  </span>
                   <div className="hidden md:block">
-                    <h3 className={`font-medium ${
-                      isCurrent ? `text-${step.color}-900` : isCompleted ? 'text-green-900' : 'text-gray-700'
-                    }`}>
+                    <h3>
                       {step.title}
                     </h3>
                     <p className="text-xs text-gray-600">{step.description}</p>
                   </div>
-                </div>
+                </button>
                 {index < steps.length - 1 && (
                   <ArrowRight className="h-4 w-4 text-gray-400 hidden lg:block" />
                 )}
@@ -751,7 +776,7 @@ const ProblemAnalysis = () => {
       {/* Main Content */}
       <div className="main-content">
         {savedMessage && (
-          <div className="pa-save-status" role="status" aria-live="polite">
+          <div className={`pa-save-status pa-save-status-${savedStatus}`} role="status" aria-live="polite">
             {savedMessage}
           </div>
         )}
