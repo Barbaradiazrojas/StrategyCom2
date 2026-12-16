@@ -1,5 +1,6 @@
 const fs = require('fs/promises');
 const path = require('path');
+const { isDatabaseConfigured, pool } = require('./database');
 
 const storePath = path.join(__dirname, '..', 'data', 'account-data.json');
 const MAX_VALUE_BYTES = 2 * 1024 * 1024;
@@ -133,11 +134,75 @@ function createAccountDataStore(filePath = storePath) {
   };
 }
 
-const accountDataStore = createAccountDataStore();
+function createPostgresAccountDataStore(database = pool) {
+  return {
+    async getItems(userId) {
+      const { rows } = await database.query(
+        'SELECT key, value FROM account_data WHERE user_id = $1',
+        [userId]
+      );
+      return Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+    },
+
+    async putItem(userId, key, value) {
+      await database.query(
+        `INSERT INTO account_data (user_id, key, value)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value`,
+        [userId, key, value]
+      );
+    },
+
+    async removeItem(userId, key) {
+      await database.query(
+        'DELETE FROM account_data WHERE user_id = $1 AND key = $2',
+        [userId, key]
+      );
+    },
+
+    async importItems(userId, items) {
+      const client = await database.connect();
+      const importedKeys = [];
+      const skippedKeys = [];
+      try {
+        await client.query('BEGIN');
+        for (const [key, value] of Object.entries(items)) {
+          const { rowCount } = await client.query(
+            `INSERT INTO account_data (user_id, key, value)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (user_id, key) DO NOTHING`,
+            [userId, key, value]
+          );
+          (rowCount ? importedKeys : skippedKeys).push(key);
+        }
+        const { rows } = await client.query(
+          'SELECT key, value FROM account_data WHERE user_id = $1',
+          [userId]
+        );
+        await client.query('COMMIT');
+        return {
+          items: Object.fromEntries(rows.map(({ key, value }) => [key, value])),
+          importedKeys,
+          skippedKeys
+        };
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+  };
+}
+
+const accountDataStore = isDatabaseConfigured
+  ? createPostgresAccountDataStore()
+  : createAccountDataStore();
 
 module.exports = {
   accountDataStore,
   createAccountDataStore,
+  createPostgresAccountDataStore,
   isAllowedStorageKey,
   isRecord,
   validateStorageValue,

@@ -47,8 +47,8 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function authConfig(token) {
-  return { headers: { Authorization: `Bearer ${token}` } };
+function authConfig() {
+  return { withCredentials: true };
 }
 
 function collectLegacyItems(userId) {
@@ -84,7 +84,7 @@ function collectLegacyItems(userId) {
 }
 
 export function AccountDataProvider({ children }) {
-  const { user, token, isAuthenticated, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [dataState, setDataState] = useState({
     status: 'idle',
@@ -135,7 +135,7 @@ export function AccountDataProvider({ children }) {
       return () => { active = false; };
     }
 
-    if (!isAuthenticated || !user?.id || !token) {
+    if (!isAuthenticated || !user?.id) {
       setDataState({
         status: 'idle',
         userId: null,
@@ -158,14 +158,14 @@ export function AccountDataProvider({ children }) {
     });
     setSyncState({ userId: user.id, pendingIds: [], error: null });
 
-    api.get('/account-data', authConfig(token))
+    api.get('/account-data', authConfig())
       .then(({ data }) => {
         if (!active) return;
         if (!isRecord(data?.items) || Object.values(data.items).some((value) => typeof value !== 'string')) {
           throw new Error('El servidor devolvió datos de cuenta con un formato inválido');
         }
 
-        configureAccountData({ userId: user.id, token, data: data.items });
+        configureAccountData({ userId: user.id, data: data.items });
         const { items: legacyItems, accountScopedKeys } = collectLegacyItems(user.id);
         const importableItems = {};
         const reviewedLegacyData = window.localStorage.getItem(
@@ -218,7 +218,7 @@ export function AccountDataProvider({ children }) {
       });
 
     return () => { active = false; };
-  }, [authLoading, isAuthenticated, user?.id, token, loadAttempt]);
+  }, [authLoading, isAuthenticated, user?.id, loadAttempt]);
 
   const retryLoad = useCallback(() => setLoadAttempt((attempt) => attempt + 1), []);
 
@@ -240,14 +240,14 @@ export function AccountDataProvider({ children }) {
   }, [dataState.userId]);
 
   const importLegacy = useCallback(async () => {
-    if (activeUserId.current !== dataState.userId || !token) return;
+    if (activeUserId.current !== dataState.userId) return;
     setDataState((current) => ({ ...current, importError: null, importing: true }));
 
     try {
       const { data } = await api.post(
         '/account-data/import-legacy',
         { items: dataState.legacyItems },
-        authConfig(token)
+        authConfig()
       );
       if (activeUserId.current !== dataState.userId) return;
 
@@ -265,7 +265,7 @@ export function AccountDataProvider({ children }) {
         cleanupFailures += 1;
       }
 
-      configureAccountData({ userId: dataState.userId, token, data: data.items });
+      configureAccountData({ userId: dataState.userId, data: data.items });
       const parts = [`Se importaron ${data.importedKeys.length} elementos`];
       if (data.skippedKeys.length) parts.push(`${data.skippedKeys.length} no se reemplazaron porque ya existían`);
       if (cleanupFailures) parts.push(`${cleanupFailures} copias locales no se pudieron eliminar`);
@@ -285,7 +285,7 @@ export function AccountDataProvider({ children }) {
         importError: error.userMessage || error.message || 'No se pudieron importar los datos.'
       }));
     }
-  }, [dataState.legacyItems, dataState.userId, token]);
+  }, [dataState.legacyItems, dataState.userId]);
 
   const retrySync = useCallback(() => accountDataStorage.retryFailedWrites(), []);
   const dismissNotice = useCallback(() => {

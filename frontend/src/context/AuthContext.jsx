@@ -7,6 +7,7 @@ function clearStoredSession() {
   localStorage.removeItem('token');
   localStorage.removeItem('authToken');
   localStorage.removeItem('userData');
+  sessionStorage.removeItem('authToken');
 }
 
 export const AuthProvider = ({ children }) => {
@@ -17,34 +18,27 @@ export const AuthProvider = ({ children }) => {
       return null;
     }
   });
-  const [token, setToken] = useState(() => (
-    localStorage.getItem('authToken') || localStorage.getItem('token')
-  ));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    const storedToken = localStorage.getItem('authToken') || localStorage.getItem('token');
-    if (!storedToken) {
-      setLoading(false);
-      return () => { active = false; };
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
+    sessionStorage.removeItem('authToken');
 
-    authService.verifyToken(storedToken)
+    authService.verifyToken()
       .then(({ data }) => {
         if (!active) return;
         const verifiedUser = data.user;
-        setToken(storedToken);
         setUser(verifiedUser);
-        localStorage.setItem('authToken', storedToken);
-        localStorage.setItem('token', storedToken);
         localStorage.setItem('userData', JSON.stringify(verifiedUser));
       })
-      .catch(() => {
+      .catch((error) => {
         if (!active) return;
-        clearStoredSession();
-        setToken(null);
-        setUser(null);
+        if (error.response?.status === 401) {
+          clearStoredSession();
+          setUser(null);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -54,11 +48,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const saveSession = useCallback((data) => {
-    const { token: nextToken, user: nextUser } = data;
-    setToken(nextToken);
+    const { user: nextUser } = data;
     setUser(nextUser);
-    localStorage.setItem('authToken', nextToken);
-    localStorage.setItem('token', nextToken);
     localStorage.setItem('userData', JSON.stringify(nextUser));
   }, []);
 
@@ -90,25 +81,23 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(async () => {
     try {
-      if (token) await authService.logout();
+      await authService.logout();
     } catch (error) {
       console.error('No se pudo revocar la sesión en el servidor:', error);
     } finally {
       clearStoredSession();
-      setToken(null);
       setUser(null);
     }
-  }, [token]);
+  }, []);
 
   const value = useMemo(() => ({
     user,
-    token,
     loading,
     login,
     logout,
     register,
-    isAuthenticated: Boolean(token && user)
-  }), [user, token, loading, login, logout, register]);
+    isAuthenticated: Boolean(user)
+  }), [user, loading, login, logout, register]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

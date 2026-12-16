@@ -21,7 +21,7 @@ function sendWrite(record) {
   emit({ type: 'pending', requestId, userId: record.userId });
 
   const operation = () => {
-    const config = { headers: { Authorization: `Bearer ${record.token}` } };
+    const config = { withCredentials: true };
     if (record.method === 'put') {
       return api.put(
         `/account-data/${encodeURIComponent(record.key)}`,
@@ -60,16 +60,16 @@ function persist(key, method, value) {
     throw new Error('No hay una cuenta activa para guardar estos datos');
   }
 
-  const { userId, token } = activeAccount;
+  const { userId } = activeAccount;
   const id = scopeKey(userId, key);
   const revision = (revisions.get(id) || 0) + 1;
   revisions.set(id, revision);
-  const record = { userId, token, key, method, value, revision };
+  const record = { userId, key, method, value, revision };
   sendWrite(record);
 }
 
-export function configureAccountData({ userId, token, data }) {
-  activeAccount = { userId, token };
+export function configureAccountData({ userId, data }) {
+  activeAccount = { userId };
   items = new Map(Object.entries(data));
   revisions.clear();
   failedWrites.clear();
@@ -106,7 +106,7 @@ export const accountDataStorage = {
   retryFailedWrites() {
     if (!activeAccount) return;
     for (const record of failedWrites.values()) {
-      sendWrite({ ...record, token: activeAccount.token });
+      sendWrite(record);
     }
   }
 };

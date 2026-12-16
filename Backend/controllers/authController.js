@@ -2,10 +2,37 @@ const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
 const { promisify } = require('util');
+const { isDatabaseConfigured, pool } = require('../utils/database');
 
 const scrypt = promisify(crypto.scrypt);
 const storePath = path.join(__dirname, '..', 'data', 'auth-store.json');
 let writeQueue = Promise.resolve();
+const SESSION_COOKIE = 'strategycom_session';
+const SESSION_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+function cookieOptions() {
+  const sameSite = (process.env.COOKIE_SAME_SITE
+    || (process.env.NODE_ENV === 'production' ? 'none' : 'lax')).toLowerCase();
+  if (!['lax', 'strict', 'none'].includes(sameSite)) {
+    throw new Error('COOKIE_SAME_SITE debe ser lax, strict o none');
+  }
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite,
+    path: '/api',
+    maxAge: SESSION_MAX_AGE
+  };
+}
+
+function setSessionCookie(res, token) {
+  res.cookie(SESSION_COOKIE, token, cookieOptions());
+}
+
+function clearSessionCookie(res) {
+  const { maxAge, ...options } = cookieOptions();
+  res.clearCookie(SESSION_COOKIE, options);
+}
 
 async function readStore() {
   try {
@@ -43,12 +70,50 @@ function tokenHash(token) {
 
 async function createSession(user) {
   const token = crypto.randomBytes(32).toString('base64url');
-  const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
-  await updateStore((store) => {
-    store.sessions = store.sessions.filter((session) => session.expiresAt > Date.now());
-    store.sessions.push({ tokenHash: tokenHash(token), userId: user.id, expiresAt });
-  });
+  const expiresAt = Date.now() + SESSION_MAX_AGE;
+  if (isDatabaseConfigured) {
+    await pool.query('DELETE FROM sessions WHERE expires_at <= $1', [Date.now()]);
+    await pool.query(
+      'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
+      [tokenHash(token), user.id, expiresAt]
+    );
+  } else {
+    await updateStore((store) => {
+      store.sessions = store.sessions.filter((session) => session.expiresAt > Date.now());
+      store.sessions.push({ tokenHash: tokenHash(token), userId: user.id, expiresAt });
+    });
+  }
   return { token, user: publicUser(user) };
+}
+
+async function insertUser(user) {
+  if (!isDatabaseConfigured) {
+    return updateStore((store) => {
+      if (store.users.some((existing) => existing.email === user.email)) {
+        const error = new Error('Ya existe una cuenta con ese correo');
+        error.status = 409;
+        throw error;
+      }
+      store.users.push(user);
+      return user;
+    });
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO users (id, name, email, salt, password_hash, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [user.id, user.name, user.email, user.salt, user.passwordHash, user.createdAt]
+    );
+    return user;
+  } catch (error) {
+    if (error.code === '23505') {
+      const duplicateError = new Error('Ya existe una cuenta con ese correo');
+      duplicateError.status = 409;
+      throw duplicateError;
+    }
+    throw error;
+  }
 }
 
 function validateCredentials(email, password) {
@@ -80,17 +145,10 @@ const authController = {
         createdAt: new Date().toISOString()
       };
 
-      const registeredUser = await updateStore((store) => {
-        if (store.users.some((existing) => existing.email === normalizedEmail)) {
-          const error = new Error('Ya existe una cuenta con ese correo');
-          error.status = 409;
-          throw error;
-        }
-        store.users.push(user);
-        return user;
-      });
-
-      res.status(201).json(await createSession(registeredUser));
+      const registeredUser = await insertUser(user);
+      const session = await createSession(registeredUser);
+      setSessionCookie(res, session.token);
+      res.status(201).json({ user: session.user });
     } catch (error) {
       next(error);
     }
@@ -104,8 +162,13 @@ const authController = {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-      const store = await readStore();
-      const user = store.users.find((candidate) => candidate.email === normalizedEmail);
+      const store = isDatabaseConfigured ? null : await readStore();
+      const user = isDatabaseConfigured
+        ? (await pool.query(
+          'SELECT id, name, email, salt, password_hash AS "passwordHash" FROM users WHERE email = $1',
+          [normalizedEmail]
+        )).rows[0]
+        : store.users.find((candidate) => candidate.email === normalizedEmail);
       if (!user) return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
 
       const submittedHash = await scrypt(password, user.salt, 64);
@@ -114,7 +177,9 @@ const authController = {
         return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
       }
 
-      res.json(await createSession(user));
+      const session = await createSession(user);
+      setSessionCookie(res, session.token);
+      res.json({ user: session.user });
     } catch (error) {
       next(error);
     }
@@ -138,25 +203,56 @@ const authController = {
         return res.status(422).json({ error: 'Ingresa un correo válido' });
       }
 
-      const updatedUser = await updateStore((store) => {
-        const user = store.users.find((item) => item.id === req.user.id);
-        if (!user) {
-          const error = new Error('Usuario no encontrado');
-          error.status = 404;
+      let updatedUser;
+      if (isDatabaseConfigured) {
+        try {
+          const result = await pool.query(
+            `UPDATE users
+             SET name = COALESCE($2, name), email = COALESCE($3, email)
+             WHERE id = $1
+             RETURNING id, name, email`,
+            [
+              req.user.id,
+              name === undefined ? null : name.trim(),
+              email === undefined ? null : email.trim().toLowerCase()
+            ]
+          );
+          updatedUser = result.rows[0];
+          if (!updatedUser) {
+            const error = new Error('Usuario no encontrado');
+            error.status = 404;
+            throw error;
+          }
+        } catch (error) {
+          if (error.code === '23505') {
+            const duplicateError = new Error('Ya existe una cuenta con ese correo');
+            duplicateError.status = 409;
+            throw duplicateError;
+          }
           throw error;
         }
+      } else {
+        updatedUser = await updateStore((store) => {
+          const user = store.users.find((item) => item.id === req.user.id);
+          if (!user) {
+            const error = new Error('Usuario no encontrado');
+            error.status = 404;
+            throw error;
+          }
 
-        const normalizedEmail = email === undefined ? user.email : email.trim().toLowerCase();
-        if (store.users.some((item) => item.id !== user.id && item.email === normalizedEmail)) {
-          const error = new Error('Ya existe una cuenta con ese correo');
-          error.status = 409;
-          throw error;
-        }
-        if (name !== undefined) user.name = name.trim();
-        if (email !== undefined) user.email = normalizedEmail;
-        return publicUser(user);
-      });
+          const normalizedEmail = email === undefined ? user.email : email.trim().toLowerCase();
+          if (store.users.some((item) => item.id !== user.id && item.email === normalizedEmail)) {
+            const error = new Error('Ya existe una cuenta con ese correo');
+            error.status = 409;
+            throw error;
+          }
+          if (name !== undefined) user.name = name.trim();
+          if (email !== undefined) user.email = normalizedEmail;
+          return publicUser(user);
+        });
+      }
 
+      updatedUser = publicUser(updatedUser);
       req.user = updatedUser;
       res.json({ user: updatedUser });
     } catch (error) {
@@ -167,9 +263,14 @@ const authController = {
   async logout(req, res, next) {
     try {
       const currentTokenHash = tokenHash(req.token);
-      await updateStore((store) => {
-        store.sessions = store.sessions.filter((session) => session.tokenHash !== currentTokenHash);
-      });
+      if (isDatabaseConfigured) {
+        await pool.query('DELETE FROM sessions WHERE token_hash = $1', [currentTokenHash]);
+      } else {
+        await updateStore((store) => {
+          store.sessions = store.sessions.filter((session) => session.tokenHash !== currentTokenHash);
+        });
+      }
+      clearSessionCookie(res);
       res.status(204).end();
     } catch (error) {
       next(error);
@@ -179,20 +280,30 @@ const authController = {
 
 async function requireAuth(req, res, next) {
   try {
-    const authorization = req.get('authorization') || '';
-    const [scheme, token] = authorization.split(' ');
-    if (scheme !== 'Bearer' || !token) {
+    const token = req.cookies?.[SESSION_COOKIE];
+    if (!token) {
       return res.status(401).json({ error: 'Debes iniciar sesión' });
     }
 
-    const store = await readStore();
-    const session = store.sessions.find((item) => item.tokenHash === tokenHash(token));
-    if (!session || session.expiresAt <= Date.now()) {
+    let user;
+    let expiresAt;
+    if (isDatabaseConfigured) {
+      const { rows } = await pool.query(
+        `SELECT u.id, u.name, u.email, s.expires_at AS "expiresAt"
+         FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = $1`,
+        [tokenHash(token)]
+      );
+      ({ expiresAt, ...user } = rows[0] || {});
+    } else {
+      const store = await readStore();
+      const session = store.sessions.find((item) => item.tokenHash === tokenHash(token));
+      expiresAt = session?.expiresAt;
+      user = session && store.users.find((item) => item.id === session.userId);
+    }
+    if (!user?.id || Number(expiresAt) <= Date.now()) {
       return res.status(401).json({ error: 'La sesión expiró; inicia sesión nuevamente' });
     }
-
-    const user = store.users.find((item) => item.id === session.userId);
-    if (!user) return res.status(401).json({ error: 'La sesión no es válida' });
 
     req.user = publicUser(user);
     req.token = token;
@@ -202,4 +313,9 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { authController, requireAuth };
+module.exports = {
+  authController,
+  requireAuth,
+  SESSION_COOKIE,
+  cookieOptions
+};

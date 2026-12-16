@@ -3,34 +3,47 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const { initializeDatabase } = require('./utils/database');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isProduction = process.env.NODE_ENV === 'production';
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  ...(isProduction ? [] : ['http://localhost:3000', 'http://127.0.0.1:3000'])
+].filter(Boolean).map((origin) => new URL(origin).origin);
+
+if (process.env.TRUST_PROXY) {
+  const trustedProxyHops = process.env.TRUST_PROXY === 'true' ? 1 : Number(process.env.TRUST_PROXY);
+  if (!Number.isInteger(trustedProxyHops) || trustedProxyHops < 0) {
+    throw new Error('TRUST_PROXY debe indicar un número entero de saltos de proxy');
+  }
+  app.set('trust proxy', trustedProxyHops);
+}
 
 // Middleware básico
 app.use(cors({
   origin: (origin, callback) => {
-    const allowedOrigins = [
-      process.env.FRONTEND_URL,
-      'http://localhost:3000',
-      'http://127.0.0.1:3000'
-    ].filter(Boolean);
-
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-      return;
-    }
-
-    callback(new Error('Origen no permitido por CORS'));
+    callback(null, !origin || allowedOrigins.includes(origin));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type']
 }));
+
+app.use('/api', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const origin = req.get('origin');
+  if (origin && allowedOrigins.includes(origin)) return next();
+  if (!isProduction && !origin) return next();
+  return res.status(403).json({ error: 'Origen no permitido' });
+});
 
 app.use('/api/ai', express.json({ limit: '40kb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser());
 
 // Logging básico
 app.use((req, res, next) => {
@@ -92,16 +105,25 @@ app.use((error, req, res, next) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log('\n🚀 StrategyCom Backend Server');
-  console.log(`📍 Running on: http://localhost:${PORT}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🎯 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
-  console.log(`📋 Health check: http://localhost:${PORT}/health`);
-  console.log(`🧪 Test endpoint: http://localhost:${PORT}/api/test`);
-  console.log('✅ Server is ready!\n');
-});
+async function startServer() {
+  await initializeDatabase();
+  return app.listen(PORT, () => {
+    console.log('\n🚀 StrategyCom Backend Server');
+    console.log(`📍 Running on: http://localhost:${PORT}`);
+    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🎯 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:3000'}`);
+    console.log(`📋 Health check: http://localhost:${PORT}/health`);
+    console.log(`🧪 Test endpoint: http://localhost:${PORT}/api/test`);
+    console.log('✅ Server is ready!\n');
+  });
+}
+
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error('Backend startup failed:', error.message);
+    process.exitCode = 1;
+  });
+}
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
@@ -115,3 +137,4 @@ process.on('SIGINT', () => {
 });
 
 module.exports = app;
+module.exports.startServer = startServer;

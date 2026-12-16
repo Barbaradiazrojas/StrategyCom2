@@ -25,14 +25,10 @@ export const authService = {
     }
   },
 
-  // Verificar token
-  verifyToken: async (token) => {
+  // Verificar la sesión respaldada por la cookie HttpOnly
+  verifyToken: async () => {
     try {
-      const response = await api.get('/auth/verify', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+      const response = await api.get('/auth/verify', { timeout: 8000 });
       return response;
     } catch (error) {
       throw error;

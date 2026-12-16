@@ -14,34 +14,11 @@ const API_BASE_URL = (
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000, // 30 segundos
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
 });
-
-// Interceptor de request para agregar token de autenticación
-api.interceptors.request.use(
-  (config) => {
-    // Obtener token del localStorage o del contexto de autenticación
-    const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
-    
-    const hasAuthorizationHeader = config.headers?.Authorization || config.headers?.authorization;
-    if (token && !hasAuthorizationHeader) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    // Log de desarrollo
-    if (import.meta.env.DEV) {
-      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`);
-    }
-
-    return config;
-  },
-  (error) => {
-    console.error('API request configuration failed');
-    return Promise.reject(error);
-  }
-);
 
 // Interceptor de response para manejar errores globales
 api.interceptors.response.use(
