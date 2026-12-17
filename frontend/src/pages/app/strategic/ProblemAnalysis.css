@@ -626,14 +626,18 @@
   }
 
   .sidebar {
-    order: -1;
+    order: initial;
   }
 
-  .sidebar > div {
+  .guide-panel {
     position: static;
   }
 
   .progress-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-progress-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -657,6 +661,8 @@
 
   .progress-bar {
     grid-template-columns: repeat(4, minmax(64px, 1fr));
+    gap: 6px;
+    padding: 6px;
   }
 
   .progress-step {
@@ -665,12 +671,20 @@
     padding: 8px;
   }
 
-  .progress-step > div {
+  .progress-step-copy {
     display: none;
   }
 
   .form-container {
     padding: 16px;
+  }
+
+  .necessity-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-progress-list {
+    grid-template-columns: 1fr;
   }
 
   .grid.grid-cols-1.md\\:grid-cols-2.gap-4 {
@@ -697,5 +711,58 @@
 
   .sidebar > div {
     padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-content {
+    align-items: center;
+  }
+
+  .header-content p {
+    font-size: 0.88rem;
+  }
+
+  .progress-bar {
+    grid-template-columns: repeat(4, minmax(54px, 1fr));
+  }
+
+  .progress-step {
+    min-width: 54px;
+  }
+
+  .form-container {
+    padding: 12px;
+  }
+
+  .bg-blue-50.border-l-4,
+  .bg-green-50.border-l-4,
+  .bg-yellow-50.border-l-4,
+  .bg-purple-50.border-l-4 {
+    padding: 12px;
+  }
+
+  .form-container textarea {
+    min-height: 96px;
+  }
+
+  .action-buttons {
+    gap: 8px;
+  }
+
+  .action-buttons > div {
+    grid-template-columns: 1fr;
+  }
+
+  .fixed.inset-0.bg-black.bg-opacity-50 > div {
+    padding: 20px;
+  }
+
+  .fixed.inset-0.bg-black.bg-opacity-50 .flex.gap-3 {
+    flex-direction: column;
+  }
+
+  .guide-panel {
+    padding: 14px;
   }
 }

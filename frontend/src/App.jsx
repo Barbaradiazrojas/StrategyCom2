@@ -103,6 +103,35 @@ const AppLayout = ({ children }) => {
     dismissNotice
   } = useAccountData();
   const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = React.useState(() => (
+    typeof window === 'undefined' ? true : window.innerWidth >= 1024
+  ));
+
+  React.useEffect(() => {
+    const closeSidebarOnMobile = () => {
+      if (window.innerWidth < 1024) setSidebarOpen(false);
+    };
+
+    closeSidebarOnMobile();
+  }, [location.pathname]);
+
+  React.useEffect(() => {
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    const syncSidebarWithViewport = (event) => {
+      setSidebarOpen(event.matches);
+    };
+    const closeSidebarOnEscape = (event) => {
+      if (event.key === 'Escape' && window.innerWidth < 1024) setSidebarOpen(false);
+    };
+
+    setSidebarOpen(desktopMedia.matches);
+    desktopMedia.addEventListener('change', syncSidebarWithViewport);
+    window.addEventListener('keydown', closeSidebarOnEscape);
+    return () => {
+      desktopMedia.removeEventListener('change', syncSidebarWithViewport);
+      window.removeEventListener('keydown', closeSidebarOnEscape);
+    };
+  }, []);
 
   if (loading) return <PageLoader />;
   if (!isAuthenticated) {
@@ -121,8 +150,17 @@ const AppLayout = ({ children }) => {
 
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="app-content">
+        <button
+          type="button"
+          className="mobile-sidebar-toggle"
+          aria-label={sidebarOpen ? 'Cerrar menú lateral' : 'Abrir menú lateral'}
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          {sidebarOpen ? '×' : '☰'}
+        </button>
         {notice && (
           <div className="account-data-notice" role="status">
             <span>{notice}</span>

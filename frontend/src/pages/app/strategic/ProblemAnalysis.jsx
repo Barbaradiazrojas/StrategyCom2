@@ -779,31 +779,25 @@ const ProblemAnalysis = () => {
             const isCurrent = currentStep === index;
             
             return (
-              <React.Fragment key={index}>
-                <button
-                  type="button"
-                  className={`progress-step progress-step-${step.color} ${isCurrent ? 'is-current' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                  onClick={() => goToStep(index)}
-                  aria-current={isCurrent ? 'step' : undefined}
-                >
-                  <span className="progress-step-icon">
-                    {isCompleted ? (
-                      <CheckCircle className="h-5 w-5 text-green-600" />
-                    ) : (
-                      <Icon className="h-5 w-5" />
-                    )}
-                  </span>
-                  <div className="hidden md:block">
-                    <h3>
-                      {step.title}
-                    </h3>
-                    <p className="text-xs text-gray-600">{step.description}</p>
-                  </div>
-                </button>
-                {index < steps.length - 1 && (
-                  <ArrowRight className="h-4 w-4 text-gray-400 hidden lg:block" />
-                )}
-              </React.Fragment>
+              <button
+                type="button"
+                key={step.title}
+                className={`progress-step progress-step-${step.color} ${isCurrent ? 'is-current' : ''} ${isCompleted ? 'is-completed' : ''}`}
+                onClick={() => goToStep(index)}
+                aria-current={isCurrent ? 'step' : undefined}
+              >
+                <span className="progress-step-icon">
+                  {isCompleted ? (
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <Icon className="h-5 w-5" />
+                  )}
+                </span>
+                <div className="progress-step-copy">
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
+              </button>
             );
           })}
         </div>
