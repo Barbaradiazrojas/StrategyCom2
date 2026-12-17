@@ -14,6 +14,14 @@ function parseJsonResponse(text) {
 }
 
 export const aiService = {
+  async generateText(task, prompt) {
+    const response = await api.post('/ai/analysis', { task, prompt }, { timeout: 55_000 });
+    if (typeof response.data?.text !== 'string') {
+      throw new Error('El backend devolvió una respuesta de IA inválida');
+    }
+    return response.data.text;
+  },
+
   async generateAnalysis(task, prompt) {
     const response = await api.post('/ai/analysis', { task, prompt }, { timeout: 55_000 });
     if (typeof response.data?.text !== 'string') {

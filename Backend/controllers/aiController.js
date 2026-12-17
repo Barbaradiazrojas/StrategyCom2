@@ -2,12 +2,13 @@ const TASK_MAX_TOKENS = Object.freeze({
   'marketing-mix': 4500,
   positioning: 4000,
   'marketing-budget': 2500,
-  'demand-forecast': 2000
+  'demand-forecast': 2000,
+  'problem-analysis': 3000
 });
 const MAX_PROMPT_BYTES = 30_000;
 const REQUEST_LIMIT = 10;
 const WINDOW_MS = 60_000;
-const MODEL = 'claude-sonnet-4-20250514';
+const MODEL = 'claude-sonnet-5-5';
 
 function createHttpError(status, message) {
   const error = new Error(message);
@@ -82,7 +83,7 @@ function createAiController({
               'x-api-key': apiKey
             },
             body: JSON.stringify({
-              model: MODEL,
+              model: process.env.ANTHROPIC_MODEL?.trim() || MODEL,
               max_tokens: TASK_MAX_TOKENS[task],
               messages: [{ role: 'user', content: prompt }]
             }),

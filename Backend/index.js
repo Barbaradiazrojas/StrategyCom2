@@ -56,7 +56,9 @@ app.get('/health', (req, res) => {
   res.json({ 
     status: 'OK', 
     timestamp: new Date().toISOString(),
-    message: 'StrategyCom Backend funcionando correctamente'
+    message: 'StrategyCom Backend funcionando correctamente',
+    aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+    aiModel: process.env.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-5-5'
   });
 });
 

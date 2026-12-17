@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { createAiController } = require('../controllers/aiController');
+const { createAiController, TASK_MAX_TOKENS } = require('../controllers/aiController');
 
 function createMockResponse() {
   return {
@@ -54,12 +54,16 @@ test('proxies an allowlisted task with the server key and fixed model settings',
   assert.equal(requestOptions.headers['x-api-key'], 'server-only-key');
   assert.equal(requestOptions.headers['anthropic-version'], '2023-06-01');
   assert.deepEqual(JSON.parse(requestOptions.body), {
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-5-5',
     max_tokens: 4500,
     messages: [{ role: 'user', content: 'Analyze this plan' }]
   });
   assert.deepEqual(response.body, { text: '{"score":90}' });
   assert.equal(JSON.stringify(response.body).includes('server-only-key'), false);
+});
+
+test('allows the problem analysis assistant task', () => {
+  assert.equal(TASK_MAX_TOKENS['problem-analysis'], 3000);
 });
 
 test('does not contact Anthropic when configuration or task is invalid', async () => {

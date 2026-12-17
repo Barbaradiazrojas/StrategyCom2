@@ -353,6 +353,13 @@ const ProblemAnalysis = () => {
     }
   ];
 
+  const necessityCompletedCount = [
+    formData.necessity.expectedResults,
+    formData.necessity.similarSolutions,
+    formData.necessity.differentiation,
+    formData.necessity.proposalClarity
+  ].filter((value) => typeof value === 'string' && value.trim()).length;
+
   const getStepContent = () => {
     switch (currentStep) {
       case 0:
@@ -474,6 +481,35 @@ const ProblemAnalysis = () => {
       case 1:
         return (
           <div className="space-y-6">
+            {necessityCompletedCount === 4 && (
+              <section className="necessity-summary" aria-label="Resumen de la necesidad">
+                <div className="necessity-summary-header">
+                  <div>
+                    <span className="necessity-summary-kicker">Sección completada</span>
+                    <h3>Resumen de la necesidad</h3>
+                  </div>
+                  <CheckCircle className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <div className="necessity-summary-grid">
+                  <article>
+                    <span>Resultados esperados</span>
+                    <p>{formData.necessity.expectedResults}</p>
+                  </article>
+                  <article>
+                    <span>Soluciones similares</span>
+                    <p>{formData.necessity.similarSolutions}</p>
+                  </article>
+                  <article>
+                    <span>Diferenciación</span>
+                    <p>{formData.necessity.differentiation}</p>
+                  </article>
+                  <article>
+                    <span>Claridad de la propuesta</span>
+                    <p>{formData.necessity.proposalClarity}</p>
+                  </article>
+                </div>
+              </section>
+            )}
             <div className="bg-green-50 border-l-4 border-green-400 p-4 mb-6">
               <div className="flex">
                 <Target className="h-5 w-5 text-green-400 mt-0.5" />
@@ -840,108 +876,90 @@ const ProblemAnalysis = () => {
         </div>
 
         {/* Sidebar with Guide */}
-        <div className="sidebar">
-          <div className="bg-white rounded-xl shadow-lg p-6 sticky top-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <aside className="sidebar" aria-label="Guía colaborativa">
+          <div className="guide-panel">
+            <h3 className="guide-title">
               <Book className="h-5 w-5 text-blue-600" />
               Guía de Ayuda
             </h3>
 
-            <div className="space-y-4">
-              {/* Current Step Guide */}
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <h4 className="font-medium text-blue-900 mb-2">
-                  {steps[currentStep].title}
-                </h4>
-                <p className="text-sm text-blue-800">
-                  {currentStep === 0 && "Define claramente el problema principal que tu emprendimiento resolverá. Asegúrate de que sea específico y medible."}
-                  {currentStep === 1 && "Identifica qué necesidades específicas satisfará tu solución y cómo se diferencia de lo que ya existe en el mercado."}
-                  {currentStep === 2 && "Analiza cómo tu propuesta conecta con el segmento objetivo y por qué representa una oportunidad real de negocio."}
-                  {currentStep === 3 && "Desarrolla una propuesta innovadora que esté alineada con las tendencias actuales y sea factible de implementar."}
-                </p>
-              </div>
-
-              {/* Tips */}
-              <div className="space-y-3">
-                <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-yellow-500" />
-                  Tips Importantes
-                </h4>
-                <ul className="text-sm text-gray-600 space-y-2">
-                  <li className="flex items-start gap-2">
-                    <span className="text-blue-500 mt-1">•</span>
-                    Usa datos concretos y estudios para respaldar tus afirmaciones
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-blue-500 mt-1">•</span>
-                    Se específico en lugar de usar términos generales
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-blue-500 mt-1">•</span>
-                    Considera el contexto actual del mercado
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-blue-500 mt-1">•</span>
-                    Valida tus hipótesis con evidencia real
-                  </li>
-                </ul>
-              </div>
-
-              {/* Progress Summary */}
-              <div className="border-t pt-4">
-                <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
-                  <Users className="h-4 w-4 text-green-500" />
-                  Progreso
-                </h4>
-                <div className="space-y-2">
-                  {steps.map((step, index) => (
-                    <div key={index} className="flex items-center gap-2 text-sm">
-                      {completedSteps.has(index) ? (
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                      ) : index === currentStep ? (
-                        <div className="h-4 w-4 border-2 border-blue-500 rounded-full animate-pulse" />
-                      ) : (
-                        <div className="h-4 w-4 border-2 border-gray-300 rounded-full" />
-                      )}
-                      <span className={completedSteps.has(index) ? 'text-green-700' : 'text-gray-600'}>
-                        {step.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                  <div className="text-sm text-gray-600 mb-1">Completado</div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                      style={{ width: `${(completedSteps.size / steps.length) * 100}%` }}
-                    />
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {completedSteps.size} de {steps.length} pasos
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Actions */}
-              <div className="border-t pt-4">
-                <h4 className="font-medium text-gray-900 mb-3">Acciones Rápidas</h4>
-                <div className="space-y-2">
-                  <button type="button" onClick={() => navigate('/swot-analysis')} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
-                    📊 Ver ejemplos de análisis
-                  </button>
-                  <button type="button" onClick={downloadTemplate} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
-                    📋 Descargar plantilla
-                  </button>
-                  <button type="button" onClick={() => navigate('/about')} className="w-full text-left text-sm text-blue-600 hover:text-blue-800 py-1">
-                    💡 Solicitar asesoría
-                  </button>
-                </div>
-              </div>
+            <div className="guide-current">
+              <span>Paso {currentStep + 1} de {steps.length}</span>
+              <h4>{steps[currentStep].title}</h4>
+              <p>
+                {currentStep === 0 && "Describe el problema desde la evidencia: quién lo vive, cuándo ocurre y qué consecuencias genera."}
+                {currentStep === 1 && "Aclara qué resultado debes lograr, qué ya existe y qué hará diferente a tu propuesta."}
+                {currentStep === 2 && "Conecta una necesidad concreta con un segmento definido y una propuesta que pueda generar valor."}
+                {currentStep === 3 && "Explica por qué la solución es innovadora y qué permite que pueda implementarse."}
+              </p>
             </div>
+
+            <section className="guide-section" aria-labelledby="collaboration-checklist">
+              <h4 id="collaboration-checklist" className="guide-section-title">
+                <Zap className="h-4 w-4" />
+                Antes de continuar
+              </h4>
+              <ul className="guide-checklist">
+                <li>Incluye datos o ejemplos verificables.</li>
+                <li>Evita afirmaciones generales sin evidencia.</li>
+                <li>Explica el criterio con palabras simples.</li>
+              </ul>
+            </section>
+
+            {necessityCompletedCount > 0 && currentStep === 1 && (
+              <section className="guide-section guide-progress-detail" aria-label="Avance de la necesidad">
+                <h4 className="guide-section-title">
+                  <Users className="h-4 w-4" />
+                  Necesidad en progreso
+                </h4>
+                <div className="guide-progress-label">
+                  <span>{necessityCompletedCount} de 4 campos</span>
+                  <strong>{Math.round((necessityCompletedCount / 4) * 100)}%</strong>
+                </div>
+                <div className="guide-progress-track">
+                  <span style={{ width: `${(necessityCompletedCount / 4) * 100}%` }} />
+                </div>
+              </section>
+            )}
+
+            <section className="guide-section" aria-labelledby="analysis-progress">
+              <h4 id="analysis-progress" className="guide-section-title">
+                <Users className="h-4 w-4" />
+                Progreso del análisis
+              </h4>
+              <div className="guide-progress-list">
+                {steps.map((step, index) => (
+                  <button
+                    type="button"
+                    key={step.title}
+                    className={`guide-progress-item ${completedSteps.has(index) ? 'is-complete' : ''} ${currentStep === index ? 'is-active' : ''}`}
+                    onClick={() => goToStep(index)}
+                  >
+                    {completedSteps.has(index) ? (
+                      <CheckCircle className="h-4 w-4" />
+                    ) : (
+                      <span className="guide-progress-dot" />
+                    )}
+                    <span>{step.title}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="guide-actions" aria-label="Acciones rápidas">
+              <h4>Acciones rápidas</h4>
+              <button type="button" onClick={() => navigate('/swot-analysis')}>
+                Ver ejemplos de análisis
+              </button>
+              <button type="button" onClick={downloadTemplate}>
+                Descargar plantilla
+              </button>
+              <button type="button" onClick={() => navigate('/about')}>
+                Solicitar asesoría
+              </button>
+            </section>
           </div>
-        </div>
+        </aside>
       </div>
 
       {/* Success Modal would go here */}
