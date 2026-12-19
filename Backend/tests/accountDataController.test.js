@@ -37,12 +37,20 @@ test('account data endpoints use the authenticated user and reject unsupported k
       body: { value: '{"risks":[]}' }
     }, putResponse, (error) => { throw error; });
 
+    const activePlanResponse = createResponse();
+    await controller.put({
+      user: { id: 'account-a' },
+      params: { key: 'strategyCom_activeBusinessPlan' },
+      body: { value: '"plan-winaz"' }
+    }, activePlanResponse, (error) => { throw error; });
+
     const otherAccountResponse = createResponse();
     await controller.list({
       user: { id: 'account-b' }
     }, otherAccountResponse, (error) => { throw error; });
 
     assert.equal(putResponse.statusCode, 200);
+    assert.equal(activePlanResponse.statusCode, 200);
     assert.deepEqual(otherAccountResponse.body, { items: {} });
 
     const invalidKeyResponse = createResponse();
@@ -54,7 +62,8 @@ test('account data endpoints use the authenticated user and reject unsupported k
 
     assert.equal(invalidKeyResponse.statusCode, 422);
     assert.deepEqual(await store.getItems('account-a'), {
-      riskAnalysisData: '{"risks":[]}'
+      riskAnalysisData: '{"risks":[]}',
+      strategyCom_activeBusinessPlan: '"plan-winaz"'
     });
   } finally {
     await fs.rm(directory, { recursive: true, force: true });

@@ -327,6 +327,25 @@
 
 .dash-metric__title { margin-top: 0.4rem; color: var(--c-ink-2); font-size: 0.85rem; font-weight: 500; }
 
+/* ── Ejemplo Winaz ────────────────────────────────── */
+.dash-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--dash-radius-lg);
+  background: linear-gradient(120deg, var(--c-violet-bg), var(--c-surface) 70%);
+  box-shadow: var(--dash-shadow-sm);
+}
+
+.dash-example h2 { font-family: 'Lora', Georgia, serif; font-size: 1.35rem; }
+.dash-example p:not(.dash-eyebrow) { max-width: 720px; margin-top: 0.45rem; color: var(--c-ink-2); font-size: 0.9rem; line-height: 1.55; }
+.dash-example .dash-eyebrow { margin-bottom: 0.5rem; }
+.dash-example button:disabled { cursor: wait; opacity: 0.7; }
+.dash-example__error { color: #9f1239 !important; font-weight: 600; }
+
 /* ── Áreas ────────────────────────────────────────── */
 .dash-section-head {
   display: flex;
@@ -545,6 +564,7 @@
   .dash-hero { grid-template-columns: 1fr; justify-items: start; }
   .dash-journey { grid-template-columns: repeat(5, minmax(76px, 1fr)); overflow-x: auto; padding-bottom: 0.5rem; }
   .dash-metrics { grid-template-columns: 1fr 1fr; }
+  .dash-example { align-items: flex-start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {

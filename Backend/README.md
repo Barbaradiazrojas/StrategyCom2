@@ -15,6 +15,8 @@ Marketing and problem-analysis AI requests use the authenticated `POST /api/ai/a
 
 Authenticated users can manage their own profile through `GET /api/users/me` and `PUT /api/users/me`. `GET /api/users` also returns only the current authenticated user; it never lists other accounts. Business plans support `GET/POST /api/business-plans` and `GET/PUT/DELETE /api/business-plans/:id`. Strategic analyses, progress, export, and import endpoints are scoped to a plan owned by the authenticated user.
 
+To enable the Winaz walkthrough for one test account, set `WINAZ_DEMO_ACCOUNT_EMAIL` in the backend environment to that account's email. The API returns an `isWinazDemo` flag only for the matching account; the frontend then creates or selects its Winaz sample plan without changing other plans. Leave the variable unset outside the test environment.
+
 In local development, the backend creates `Backend/data/auth-store.json` and `Backend/data/account-data.json`. Business plans and their strategic analyses are stored under the authenticated account. These JSON stores are single-server development storage only and are excluded from Git.
 
 Production requires PostgreSQL. Set `DATABASE_URL` and, when required by the database host, `DATABASE_SSL=true`; the backend creates its tables at startup and refuses to start in production without `DATABASE_URL`. To import existing local users and account data, configure the database in `Backend/.env` and run `npm run migrate:postgres` from `Backend`. The migration also imports legacy problem analyses when present, preserves existing database rows, and does not migrate sessions, so users must sign in again. Keep regular database backups.

@@ -89,6 +89,49 @@ const Reports = () => {
         </div>
       </header>
 
+      {businessPlan.templateId === 'winaz-sample' && (
+        <section className="space-y-4 rounded-xl border border-violet-200 bg-violet-50 p-6" aria-labelledby="winaz-report-title">
+          <div>
+            <h2 id="winaz-report-title" className="text-xl font-semibold text-gray-900">Resumen del caso Winaz</h2>
+            <p className="mt-1 text-sm text-gray-700">
+              Ejemplo de comercio electrónico de juguetes educativos y servicios de apoyo familiar, basado en el documento fuente.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <article className="rounded-lg bg-white p-4">
+              <h3 className="font-semibold text-gray-900">Propuesta y clientes</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+                {businessPlan.strategic.businessModel.valueProposition.map((item) => <li key={item}>{item}</li>)}
+                {businessPlan.strategic.businessModel.customerSegments.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </article>
+            <article className="rounded-lg bg-white p-4">
+              <h3 className="font-semibold text-gray-900">Oferta y mercado</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+                {businessPlan.marketing.offer.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+              <p className="mt-2 text-sm text-gray-700">
+                Ubicaciones: {businessPlan.marketing.targetLocations.join(', ')}.
+                {' '}Edades: {businessPlan.marketing.ageGroups.join(', ')}.
+              </p>
+            </article>
+            <article className="rounded-lg bg-white p-4 md:col-span-2">
+              <h3 className="font-semibold text-gray-900">Indicadores financieros reportados</h3>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-5">
+                <div><dt className="text-gray-600">Financiamiento</dt><dd className="font-semibold">{businessPlan.financial.financingMix.debtPercent}% deuda / {businessPlan.financial.financingMix.equityPercent}% capital</dd></div>
+                <div><dt className="text-gray-600">WACC</dt><dd className="font-semibold">{businessPlan.financial.waccPercent}%</dd></div>
+                <div><dt className="text-gray-600">VAN reportado</dt><dd className="font-semibold">$ {businessPlan.financial.vanCLP.toLocaleString('es-CL')} CLP</dd></div>
+                <div><dt className="text-gray-600">TIR reportada</dt><dd className="font-semibold">{businessPlan.financial.tirPercent}%</dd></div>
+                <div><dt className="text-gray-600">Recuperación</dt><dd className="font-semibold">{businessPlan.financial.paybackYears} años</dd></div>
+              </dl>
+            </article>
+          </div>
+          <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="note">
+            {businessPlan.financial.sourceNote} Las inconsistencias de mercado, escenarios y etiquetas de productos también se conservan en el reporte JSON.
+          </p>
+        </section>
+      )}
+
       <section aria-label="Resumen del reporte" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {metrics.map(({ label, value, icon: Icon }) => (
           <article key={label} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">

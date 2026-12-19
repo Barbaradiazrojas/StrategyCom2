@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
 import { businessPlanService } from '../services/businessPlanService';
+import { accountDataStorage } from '../services/accountDataStorage';
+import { WINAZ_SAMPLE_PLAN } from '../constants/winazSamplePlan';
 
 const PLAN_TEMPLATES = [
   { id: 'new-business', name: 'Nuevo emprendimiento', description: 'Estructura inicial para una empresa en etapa de validación.' },
-  { id: 'business-growth', name: 'Crecimiento', description: 'Base para planificar expansión y consolidación.' }
+  { id: 'business-growth', name: 'Crecimiento', description: 'Base para planificar expansión y consolidación.' },
+  { id: 'winaz-sample', name: 'Ejemplo Winaz', description: 'Plan de ejemplo basado en el documento Winaz.' }
 ];
+
+const ACTIVE_PLAN_KEY = 'strategyCom_activeBusinessPlan';
 
 const createDefaultPlan = (ownerId) => ({
   id: `default-${ownerId}`,
@@ -13,10 +18,31 @@ const createDefaultPlan = (ownerId) => ({
   status: 'draft'
 });
 
-const loadOrCreatePlan = async (ownerId) => {
+const loadOrCreatePlan = async (ownerId, isWinazDemo = false) => {
   const plans = await businessPlanService.getBusinessPlans();
   if (!Array.isArray(plans)) throw new Error('La respuesta de planes tiene un formato inválido');
-  if (plans.length > 0) return plans[0];
+  if (isWinazDemo) {
+    let samplePlan = plans.find((plan) => plan.templateId === 'winaz-sample');
+    if (!samplePlan) {
+      try {
+        samplePlan = await businessPlanService.createBusinessPlan({
+          ...WINAZ_SAMPLE_PLAN,
+          id: 'winaz-demo-sample'
+        });
+      } catch (requestError) {
+        if (requestError.response?.status !== 409) throw requestError;
+        const refreshedPlans = await businessPlanService.getBusinessPlans();
+        samplePlan = refreshedPlans.find((plan) => plan.templateId === 'winaz-sample');
+        if (!samplePlan) throw requestError;
+      }
+    }
+    accountDataStorage.setItem(ACTIVE_PLAN_KEY, samplePlan.id);
+    return samplePlan;
+  }
+  if (plans.length > 0) {
+    const activePlanId = accountDataStorage.getItem(ACTIVE_PLAN_KEY);
+    return plans.find((plan) => plan.id === activePlanId) || plans[0];
+  }
   return businessPlanService.createBusinessPlan(createDefaultPlan(ownerId));
 };
 
@@ -46,7 +72,7 @@ export const useBusinessPlan = () => {
 
     setLoading(true);
     try {
-      const plan = await loadOrCreatePlan(ownerId);
+      const plan = await loadOrCreatePlan(ownerId, user?.isWinazDemo);
       if (ownerRef.current === ownerId) {
         setCurrentPlan(plan, ownerId);
         setError(null);
@@ -58,7 +84,7 @@ export const useBusinessPlan = () => {
     } finally {
       if (ownerRef.current === ownerId) setLoading(false);
     }
-  }, [ownerId, setCurrentPlan, user?.id]);
+  }, [ownerId, setCurrentPlan, user?.id, user?.isWinazDemo]);
 
   useEffect(() => {
     const initialPlan = createDefaultPlan(ownerId);
@@ -71,7 +97,7 @@ export const useBusinessPlan = () => {
 
     let active = true;
     setLoading(true);
-    loadOrCreatePlan(ownerId)
+    loadOrCreatePlan(ownerId, user?.isWinazDemo)
       .then((plan) => {
         if (active) setCurrentPlan(plan, ownerId);
       })
@@ -83,7 +109,7 @@ export const useBusinessPlan = () => {
       });
 
     return () => { active = false; };
-  }, [ownerId, setCurrentPlan, user?.id]);
+  }, [ownerId, setCurrentPlan, user?.id, user?.isWinazDemo]);
 
   const createBusinessPlan = useCallback(async (planData = {}) => {
     if (!user?.id) throw new Error('Debes iniciar sesión para crear un plan');
@@ -93,6 +119,7 @@ export const useBusinessPlan = () => {
       name: planData.name || 'Mi plan estratégico',
       status: planData.status || 'draft'
     });
+    accountDataStorage.setItem(ACTIVE_PLAN_KEY, plan.id);
     setCurrentPlan(plan, ownerId);
     setError(null);
     return plan;
@@ -154,10 +181,12 @@ export const useBusinessPlan = () => {
   const createFromTemplate = useCallback(async (templateId, planData = {}) => {
     const template = PLAN_TEMPLATES.find((item) => item.id === templateId);
     if (!template) throw new Error('La plantilla seleccionada no existe');
+    const templateData = templateId === 'winaz-sample' ? WINAZ_SAMPLE_PLAN : {};
     return createBusinessPlan({
+      ...templateData,
       ...planData,
-      name: planData.name || template.name,
-      description: planData.description || template.description,
+      name: planData.name || templateData.name || template.name,
+      description: planData.description || templateData.description || template.description,
       templateId
     });
   }, [createBusinessPlan]);

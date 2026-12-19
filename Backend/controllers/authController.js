@@ -60,8 +60,22 @@ function updateStore(update) {
   return operation;
 }
 
+function isWinazDemoAccount(email) {
+  const demoAccountEmail = process.env.WINAZ_DEMO_ACCOUNT_EMAIL?.trim().toLowerCase();
+  return Boolean(
+    demoAccountEmail
+      && typeof email === 'string'
+      && email.trim().toLowerCase() === demoAccountEmail
+  );
+}
+
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    isWinazDemo: isWinazDemoAccount(user.email)
+  };
 }
 
 function tokenHash(token) {
@@ -317,5 +331,6 @@ module.exports = {
   authController,
   requireAuth,
   SESSION_COOKIE,
-  cookieOptions
+  cookieOptions,
+  isWinazDemoAccount
 };

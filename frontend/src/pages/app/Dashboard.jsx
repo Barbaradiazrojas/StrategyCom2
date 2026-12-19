@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
+import { WINAZ_SAMPLE_PLAN } from '../../constants/winazSamplePlan';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
 import './Dashboard.css';
@@ -142,8 +143,11 @@ const Dashboard = () => {
     loading,
     error,
     fetchBusinessPlan,
+    createBusinessPlan,
     completionPercentage
   } = useBusinessPlan();
+  const [creatingWinaz, setCreatingWinaz] = useState(false);
+  const [winazError, setWinazError] = useState('');
 
   if (loading) return <DashboardSkeleton />;
 
@@ -163,6 +167,20 @@ const Dashboard = () => {
   const nextArea = areasToStart[0];
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const planName = businessPlan.name || 'Mi plan estratégico';
+  const isWinazSample = businessPlan.templateId === 'winaz-sample';
+
+  const handleCreateWinazSample = async () => {
+    setCreatingWinaz(true);
+    setWinazError('');
+    try {
+      await createBusinessPlan(WINAZ_SAMPLE_PLAN);
+    } catch (requestError) {
+      console.error('No se pudo crear el plan de ejemplo Winaz:', requestError);
+      setWinazError(requestError.userMessage || requestError.message || 'No se pudo crear el ejemplo.');
+    } finally {
+      setCreatingWinaz(false);
+    }
+  };
 
   const metrics = [
     { title: 'Áreas con información', value: areasDone.length, suffix: `/${areas.length}`, icon: CheckCircle2, tone: 'emerald' },
@@ -237,6 +255,35 @@ const Dashboard = () => {
           <MetricCard key={metric.title} {...metric} index={index + 1} />
         ))}
       </section>
+
+      {user?.isWinazDemo && <section className="dash-example" aria-labelledby="dash-example-title">
+        <div>
+          <p className="dash-eyebrow"><Sparkles size={14} aria-hidden="true" /> Caso de demostración</p>
+          <h2 id="dash-example-title">{isWinazSample ? 'Estás revisando el ejemplo Winaz' : 'Explora el plan con el caso Winaz'}</h2>
+          <p>
+            {isWinazSample
+              ? 'El plan se creó como un ejemplo independiente. Revisa sus áreas o descarga el reporte.'
+              : 'Crea un plan separado con la información del documento: juguetes educativos, apoyo familiar y proyecciones financieras.'}
+            {' '}Las diferencias internas del documento fuente se mantienen indicadas para revisión.
+          </p>
+          {winazError && <p className="dash-example__error" role="alert">{winazError}</p>}
+        </div>
+        {isWinazSample ? (
+          <Link className="dash-btn dash-btn--primary" to="/reports">
+            Ver reporte <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className="dash-btn dash-btn--primary"
+            onClick={handleCreateWinazSample}
+            disabled={creatingWinaz}
+          >
+            {creatingWinaz ? 'Creando ejemplo…' : 'Crear plan Winaz'}
+            {!creatingWinaz && <ArrowRight size={16} aria-hidden="true" />}
+          </button>
+        )}
+      </section>}
 
       <section aria-labelledby="dash-areas-title">
         <div className="dash-section-head dash-reveal" style={{ '--i': 5 }}>

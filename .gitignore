@@ -17,6 +17,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Public API endpoint used by the production frontend build.
+!/frontend/.env.production
 
 # Editor directories and files
 .vscode/*

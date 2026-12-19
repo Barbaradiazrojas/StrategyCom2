@@ -35,6 +35,7 @@ const allowedKeys = new Set([
   'hrObjectives',
   'strategyCom_qualityControl',
   'strategyCom_logistics',
+  'strategyCom_activeBusinessPlan',
   'strategyCom_businessPlans'
 ]);
 

@@ -19,7 +19,7 @@ Abre en el navegador:
 
 - Node.js `20.19.0` o superior (mejor `22.12.0+`).
 - Si Vite muestra advertencias de versión de Node, actualiza Node antes de continuar.
-- Para producción, define `VITE_API_URL` en el entorno de compilación con la URL HTTPS real del backend y el sufijo `/api`. La compilación falla si falta o apunta a localhost/una URL de ejemplo.
+- La compilación de producción usa `VITE_API_URL` desde `.env.production`, configurado con `https://strategycom2.onrender.com/api`. Si despliegas en otro backend, define `VITE_API_URL` en el entorno de compilación para sustituir esa URL; debe usar HTTPS e incluir `/api`.
 
 ## Notas
 
