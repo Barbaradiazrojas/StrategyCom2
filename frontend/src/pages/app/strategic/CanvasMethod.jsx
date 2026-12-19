@@ -1,9 +1,101 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 import React, { useState, useEffect } from 'react';
 import { Save, Download, Upload, HelpCircle, Plus, X, Edit3 } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { WINAZ_CANVAS } from '../../../constants/winazFormDefaults.mjs';
 import './CanvasMethod.css';
 
+const CanvasSection = ({ title, section, description, className, items, addItem, editItem, removeItem }) => {
+  const [editingItem, setEditingItem] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [newItem, setNewItem] = useState('');
+
+  const saveEdit = () => {
+    editItem(section, editingItem, editText);
+    setEditingItem(null);
+    setEditText('');
+  };
+  const submitItem = () => {
+    if (!newItem.trim()) return;
+    addItem(section, newItem);
+    setNewItem('');
+    setAdding(false);
+  };
+
+  return (
+    <div className={`canvas-section ${className}`}>
+      <div className="section-header">
+        <div className="section-title">
+          {title}
+          <div className="help-icon-container">
+            <HelpCircle className="help-icon" />
+            <div className="tooltip">{description}</div>
+          </div>
+        </div>
+        <button onClick={() => setAdding(true)} className="add-btn" aria-label={`Añadir a ${title}`}>
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="canvas-items">
+        {items.map((item) => (
+          <div key={item.id} className="canvas-item">
+            {editingItem === item.id ? (
+              <div className="input-form">
+                <input type="text" value={editText} onChange={(e) => setEditText(e.target.value)}
+                  className="input-field" onKeyDown={(e) => e.key === 'Enter' && saveEdit()} autoFocus />
+                <button onClick={saveEdit} className="input-btn btn-add" aria-label="Guardar elemento">
+                  <Save className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="item-content">
+                <p className="item-text">{item.text}</p>
+                <div className="item-actions">
+                  <button onClick={() => { setEditingItem(item.id); setEditText(item.text); }}
+                    className="item-btn btn-edit" aria-label={`Editar ${item.text}`}>
+                    <Edit3 className="w-3 h-3" />
+                  </button>
+                  <button onClick={() => removeItem(section, item.id)}
+                    className="item-btn btn-delete" aria-label={`Eliminar ${item.text}`}>
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+        {adding && (
+          <div className="input-form">
+            <input type="text" value={newItem} onChange={(e) => setNewItem(e.target.value)}
+              placeholder={`Añadir ${title.toLowerCase()}...`} className="input-field"
+              onKeyDown={(e) => e.key === 'Enter' && submitItem()} autoFocus />
+            <button onClick={submitItem} className="input-btn btn-add">Añadir</button>
+            <button onClick={() => { setAdding(false); setNewItem(''); }} className="input-btn btn-cancel">Cancelar</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const CanvasMethod = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazCanvas /> : <CanvasForm />;
+};
+
+const WinazCanvas = () => {
+  const demoPlan = useBusinessPlan();
+  return <CanvasForm demoPlan={demoPlan} />;
+};
+
+const CanvasForm = ({ demoPlan }) => {
+  const { businessPlan, loading, error, updateStrategicData } = demoPlan || {};
+  const isDemo = Boolean(demoPlan);
+  const isWinaz = isDemo && businessPlan?.templateId === 'winaz-sample';
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [canvasData, setCanvasData] = useState({
     keyPartners: [],
     keyActivities: [],
@@ -16,35 +108,49 @@ const CanvasMethod = () => {
     revenueStreams: []
   });
 
-  const [editingSection, setEditingSection] = useState(null);
-  const [newItem, setNewItem] = useState('');
   const [savedAt, setSavedAt] = useState(null);
 
   // Cargar datos guardados al montar el componente
   useEffect(() => {
+    if (isDemo) return;
     const savedData = accountDataStorage.getItem('strategyCom_canvas');
     if (savedData) {
       setCanvasData(JSON.parse(savedData));
     }
-  }, []);
+  }, [isDemo]);
 
-  // Guardar automáticamente
-  const saveData = () => {
-    accountDataStorage.setItem('strategyCom_canvas', JSON.stringify(canvasData));
-    setSavedAt(new Date().toLocaleTimeString());
-    setTimeout(() => setSavedAt(null), 3000);
+  useEffect(() => {
+    if (isWinaz && !loading && !error) {
+      setCanvasData(businessPlan.strategic?.winazTools?.canvas ?? WINAZ_CANVAS);
+    }
+  }, [isWinaz, loading, error, businessPlan?.strategic?.winazTools?.canvas]);
+
+  const saveData = async () => {
+    setSaving(true);
+    setSaveError('');
+    try {
+      if (isWinaz) {
+        await updateStrategicData({
+          winazTools: { ...businessPlan.strategic?.winazTools, canvas: canvasData }
+        });
+      } else {
+        accountDataStorage.setItem('strategyCom_canvas', JSON.stringify(canvasData));
+      }
+      setSavedAt(new Date().toLocaleTimeString());
+      setTimeout(() => setSavedAt(null), 3000);
+    } catch (requestError) {
+      setSaveError(requestError.userMessage || requestError.message || 'No se pudo guardar el Canvas.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Añadir nuevo elemento a una sección
-  const addItem = (section) => {
-    if (newItem.trim()) {
-      setCanvasData(prev => ({
-        ...prev,
-        [section]: [...prev[section], { id: Date.now(), text: newItem.trim() }]
-      }));
-      setNewItem('');
-      setEditingSection(null);
-    }
+  const addItem = (section, text) => {
+    setCanvasData(prev => ({
+      ...prev,
+      [section]: [...prev[section], { id: Date.now(), text: text.trim() }]
+    }));
   };
 
   // Eliminar elemento
@@ -77,113 +183,10 @@ const CanvasMethod = () => {
     linkElement.click();
   };
 
-  // Componente para cada sección del Canvas
-  const CanvasSection = ({ title, section, description, className, items }) => {
-    const [editingItem, setEditingItem] = useState(null);
-    const [editText, setEditText] = useState('');
-
-    const startEdit = (item) => {
-      setEditingItem(item.id);
-      setEditText(item.text);
-    };
-
-    const saveEdit = () => {
-      editItem(section, editingItem, editText);
-      setEditingItem(null);
-      setEditText('');
-    };
-
-    return (
-      <div className={`canvas-section ${className}`}>
-        <div className="section-header">
-          <div className="section-title">
-            {title}
-            <div className="help-icon-container">
-              <HelpCircle className="help-icon" />
-              <div className="tooltip">
-                {description}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => setEditingSection(section)}
-            className="add-btn"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="canvas-items">
-          {items.map((item) => (
-            <div key={item.id} className="canvas-item">
-              {editingItem === item.id ? (
-                <div className="input-form">
-                  <input
-                    type="text"
-                    value={editText}
-                    onChange={(e) => setEditText(e.target.value)}
-                    className="input-field"
-                    onKeyPress={(e) => e.key === 'Enter' && saveEdit()}
-                    autoFocus
-                  />
-                  <button
-                    onClick={saveEdit}
-                    className="input-btn btn-add"
-                  >
-                    <Save className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                <div className="item-content">
-                  <p className="item-text">{item.text}</p>
-                  <div className="item-actions">
-                    <button
-                      onClick={() => startEdit(item)}
-                      className="item-btn btn-edit"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                    </button>
-                    <button
-                      onClick={() => removeItem(section, item.id)}
-                      className="item-btn btn-delete"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-
-          {editingSection === section && (
-            <div className="input-form">
-              <input
-                type="text"
-                value={newItem}
-                onChange={(e) => setNewItem(e.target.value)}
-                placeholder={`Añadir ${title.toLowerCase()}...`}
-                className="input-field"
-                onKeyPress={(e) => e.key === 'Enter' && addItem(section)}
-                autoFocus
-              />
-              <button
-                onClick={() => addItem(section)}
-                className="input-btn btn-add"
-              >
-                Añadir
-              </button>
-              <button
-                onClick={() => {setEditingSection(null); setNewItem('');}}
-                className="input-btn btn-cancel"
-              >
-                Cancelar
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
+  if (isDemo && loading) return <p role="status">Cargando el Canvas del plan…</p>;
+  if (isDemo && error && !isWinaz) return <p role="alert">No se pudo cargar el plan: {error}</p>;
+  if (isDemo && !isWinaz) return <p role="alert">No se pudo seleccionar el plan Winaz.</p>;
+  const sectionActions = { addItem, editItem, removeItem };
 
   return (
     <div className="canvas-container">
@@ -193,7 +196,7 @@ const CanvasMethod = () => {
         <p>Visualiza y diseña tu modelo de negocio de forma integral</p>
         
         <div className="canvas-actions">
-          <button onClick={saveData} className="btn-action btn-save">
+          <button onClick={saveData} className="btn-action btn-save" disabled={saving}>
             <Save className="w-4 h-4" />
             <span>Guardar</span>
           </button>
@@ -204,9 +207,10 @@ const CanvasMethod = () => {
         </div>
       </div>
 
+      {saveError && <p role="alert">{saveError}</p>}
       {savedAt && (
         <div className="save-indicator">
-          ✓ Guardado automáticamente a las {savedAt}
+          ✓ Guardado a las {savedAt}
         </div>
       )}
 
@@ -214,6 +218,7 @@ const CanvasMethod = () => {
       <div className="canvas-grid">
         {/* Primera Fila */}
         <CanvasSection
+          {...sectionActions}
           title="Socios Clave"
           section="keyPartners"
           description="¿Quiénes son tus socios y proveedores clave? ¿Qué recursos clave obtienes de ellos?"
@@ -222,6 +227,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Actividades Clave"
           section="keyActivities"
           description="¿Qué actividades clave requiere tu propuesta de valor?"
@@ -230,6 +236,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Propuesta de Valor"
           section="valueProposition"
           description="¿Qué valor entregas a tus clientes? ¿Qué problemas resuelves?"
@@ -238,6 +245,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Relaciones con Clientes"
           section="customerRelationships"
           description="¿Qué tipo de relación establecerás con cada segmento de clientes?"
@@ -246,6 +254,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Segmentos de Clientes"
           section="customerSegments"
           description="¿Para quién estás creando valor? ¿Quiénes son tus clientes más importantes?"
@@ -255,6 +264,7 @@ const CanvasMethod = () => {
 
         {/* Segunda Fila */}
         <CanvasSection
+          {...sectionActions}
           title="Recursos Clave"
           section="keyResources"
           description="¿Qué recursos clave requiere tu propuesta de valor?"
@@ -263,6 +273,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Canales"
           section="channels"
           description="¿A través de qué canales quieren ser alcanzados tus segmentos de clientes?"
@@ -272,6 +283,7 @@ const CanvasMethod = () => {
 
         {/* Tercera Fila */}
         <CanvasSection
+          {...sectionActions}
           title="Estructura de Costos"
           section="costStructure"
           description="¿Cuáles son los costos más importantes en tu modelo de negocio?"
@@ -280,6 +292,7 @@ const CanvasMethod = () => {
         />
         
         <CanvasSection
+          {...sectionActions}
           title="Fuentes de Ingresos"
           section="revenueStreams"
           description="¿Por qué valores están dispuestos a pagar tus clientes?"

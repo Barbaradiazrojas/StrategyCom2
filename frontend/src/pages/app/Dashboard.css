@@ -24,6 +24,22 @@
 
 .dash a { text-decoration: none; color: inherit; }
 
+.dash-winaz-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 1rem;
+}
+.dash-winaz-overview article {
+  padding: 1.25rem;
+  border: 1px solid #ddd6fe;
+  border-radius: var(--dash-radius-md);
+  background: #fff;
+}
+.dash-winaz-overview ul { padding-left: 1.2rem; font-size: 0.9rem; }
+.dash-winaz-overview li + li { margin-top: 0.4rem; }
+.dash-winaz-overview p { font-size: 0.85rem; }
+.dash-winaz-overview a { color: #5b21b6; font-weight: 700; }
+
 /* ── Tonos por área ───────────────────────────────── */
 .dash-tone--violet  { --tone: var(--c-violet);  --tone-lt: var(--c-violet-lt); --tone-bg: var(--c-violet-bg); }
 .dash-tone--amber   { --tone: var(--c-amber);   --tone-lt: var(--c-amber-lt);  --tone-bg: var(--c-amber-bg); }

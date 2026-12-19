@@ -1,0 +1,13 @@
+.winaz-reference {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #c4b5fd;
+  border-radius: 0.75rem;
+  background: #f5f3ff;
+  color: #312e55;
+}
+
+.winaz-reference h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.winaz-reference p { margin: 0.5rem 0; font-size: 0.9rem; }
+.winaz-reference ul { margin: 0.75rem 0; padding-left: 1.25rem; }
+.winaz-reference li + li { margin-top: 0.35rem; }

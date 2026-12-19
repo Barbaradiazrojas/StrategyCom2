@@ -3,6 +3,7 @@ import { BarChart3, CheckCircle2, Download, FileText, RefreshCw, Target } from '
 import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
+import { countPlanFields, hasPlanData } from '../../utils/planProgress.mjs';
 
 const Reports = () => {
   const {
@@ -19,7 +20,7 @@ const Reports = () => {
 
   const areasWithData = BUSINESS_PLAN_AREAS.filter((area) => {
     const section = businessPlan[area.key];
-    return section && typeof section === 'object' && Object.keys(section).length > 0;
+    return hasPlanData(section);
   });
   const areasToComplete = BUSINESS_PLAN_AREAS.filter((area) => !areasWithData.includes(area));
 
@@ -154,7 +155,7 @@ const Reports = () => {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {BUSINESS_PLAN_AREAS.map((area) => {
             const section = businessPlan[area.key];
-            const fieldCount = section && typeof section === 'object' ? Object.keys(section).length : 0;
+            const fieldCount = countPlanFields(section);
             const hasData = fieldCount > 0;
 
             return (

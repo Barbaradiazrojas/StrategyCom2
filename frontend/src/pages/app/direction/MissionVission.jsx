@@ -2,13 +2,31 @@ import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/direction/MissionVision.jsx
 import React, { useState, useEffect } from 'react';
 import { Save, Edit2, CheckCircle } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { WINAZ_MISSION } from '../../../constants/winazFormDefaults.mjs';
 import './MissionVission.css';
 
 
 const MissionVision = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazMissionVision /> : <MissionVisionForm />;
+};
+
+const WinazMissionVision = () => {
+  const demoPlan = useBusinessPlan();
+  return <MissionVisionForm demoPlan={demoPlan} />;
+};
+
+const MissionVisionForm = ({ demoPlan }) => {
+  const { businessPlan, loading, error, updateStrategicData } = demoPlan || {};
+  const isDemo = Boolean(demoPlan);
+  const isWinaz = isDemo && businessPlan?.templateId === 'winaz-sample';
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(true);
   const [formData, setFormData] = useState(() => {
-    const saved = JSON.parse(accountDataStorage.getItem('strategyCom_missionVision') || 'null');
+    const saved = isDemo ? null : JSON.parse(accountDataStorage.getItem('strategyCom_missionVision') || 'null');
     return saved || {
     companyName: '',
     whatWeDo: '',
@@ -20,6 +38,12 @@ const MissionVision = () => {
   });
 
   const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    if (isWinaz && !loading && !error) {
+      setFormData(businessPlan.strategic?.winazTools?.mission ?? WINAZ_MISSION);
+    }
+  }, [isWinaz, loading, error, businessPlan?.strategic?.winazTools?.mission]);
 
   const handleChange = (field, value) => {
     setFormData(prev => ({
@@ -37,22 +61,41 @@ const MissionVision = () => {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formData.companyName.trim() || !formData.whatWeDo.trim() || !formData.vision.trim()) {
       return;
     }
-    accountDataStorage.setItem('strategyCom_missionVision', JSON.stringify(formData));
-    setIsEditing(false);
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
+    setSaving(true);
+    setSaveError('');
+    try {
+      if (isWinaz) {
+        await updateStrategicData({
+          winazTools: { ...businessPlan.strategic?.winazTools, mission: formData }
+        });
+      } else {
+        accountDataStorage.setItem('strategyCom_missionVision', JSON.stringify(formData));
+      }
+      setIsEditing(false);
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 3000);
+    } catch (requestError) {
+      setSaveError(requestError.userMessage || requestError.message || 'No se pudo guardar la misión y visión.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEdit = () => {
     setIsEditing(true);
   };
 
+  if (isDemo && loading) return <p role="status">Cargando la misión y visión del plan…</p>;
+  if (isDemo && error && !isWinaz) return <p role="alert">No se pudo cargar el plan: {error}</p>;
+  if (isDemo && !isWinaz) return <p role="alert">No se pudo seleccionar el plan Winaz.</p>;
+
   return (
     <div className="mission-vision-container">
+      {saveError && <p role="alert">{saveError}</p>}
       <div className="header-section">
         <h1 className="page-title">Misión, Visión y Valores</h1>
         <div className="action-buttons">
@@ -63,7 +106,7 @@ const MissionVision = () => {
             </span>
           )}
           {isEditing ? (
-            <button className="btn-save" onClick={handleSave}>
+            <button className="btn-save" onClick={handleSave} disabled={saving}>
               <Save size={20} />
               Guardar Cambios
             </button>

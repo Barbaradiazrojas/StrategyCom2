@@ -32,7 +32,8 @@ export const WINAZ_SAMPLE_PLAN = {
       'Venta online de juguetes y recursos educativos.',
       'Realización de webinars y sesiones de conversación para familias.'
     ],
-    sourceNote: 'El documento base no detalla procesos, logística ni capacidad operativa.'
+    processes: 'Producción bajo orden, revisión de materiales, control de calidad, empaquetado y almacenamiento.',
+    sourceNote: 'El documento describe procesos, distribución y un cronograma de implementación proyectado.'
   },
   financial: {
     financingMix: { debtPercent: 60, equityPercent: 40 },
@@ -43,7 +44,9 @@ export const WINAZ_SAMPLE_PLAN = {
     sourceNote: 'El documento contiene diferencias entre la narrativa y algunas tablas para VAN/TIR de escenarios. Estas cifras se muestran como referencias reportadas y deben validarse contra el modelo financiero original.'
   },
   hr: {
-    sourceNote: 'La información fuente no describe estructura organizacional, cargos ni presupuesto de recursos humanos.'
+    staffingByYear: [7, 7, 7, 8, 9],
+    firstYearBudgetCLP: 75120000,
+    sourceNote: 'El documento presenta una estructura organizacional, cargos y un presupuesto proyectado para cinco años.'
   },
   metadata: {
     sourceDocument: 'Winaz.docx.pdf',

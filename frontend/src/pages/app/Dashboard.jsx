@@ -17,8 +17,11 @@ import {
 import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
 import { WINAZ_SAMPLE_PLAN } from '../../constants/winazSamplePlan';
+import { getWinazReference } from '../../constants/winazReference.mjs';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
+import { countPlanFields, hasPlanData } from '../../utils/planProgress.mjs';
+import { getWinazFormOverview } from '../../utils/winazFormOverview.mjs';
 import './Dashboard.css';
 
 const AREA_VISUALS = {
@@ -70,10 +73,6 @@ const getGreeting = () => {
   if (hour < 20) return 'Buenas tardes';
   return 'Buenas noches';
 };
-
-const hasSectionData = (section) => (
-  Boolean(section) && typeof section === 'object' && Object.keys(section).length > 0
-);
 
 const ProgressRing = ({ percent }) => {
   const [drawn, setDrawn] = useState(false);
@@ -153,12 +152,12 @@ const Dashboard = () => {
 
   const areas = BUSINESS_PLAN_AREAS.map((area) => {
     const section = businessPlan[area.key];
-    const done = hasSectionData(section);
+    const done = hasPlanData(section);
     return {
       ...area,
       ...AREA_VISUALS[area.key],
       done,
-      records: done ? Object.keys(section).length : 0
+      records: countPlanFields(section)
     };
   });
   const areasDone = areas.filter((area) => area.done);
@@ -168,6 +167,7 @@ const Dashboard = () => {
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const planName = businessPlan.name || 'Mi plan estratégico';
   const isWinazSample = businessPlan.templateId === 'winaz-sample';
+  const winazForms = isWinazSample ? getWinazFormOverview(businessPlan) : null;
 
   const handleCreateWinazSample = async () => {
     setCreatingWinaz(true);
@@ -186,7 +186,7 @@ const Dashboard = () => {
     { title: 'Áreas con información', value: areasDone.length, suffix: `/${areas.length}`, icon: CheckCircle2, tone: 'emerald' },
     { title: 'Avance estimado', value: completionPercentage, suffix: '%', icon: Rocket, tone: 'violet' },
     { title: 'Áreas por iniciar', value: areasToStart.length, icon: Sparkles, tone: 'amber' },
-    { title: 'Registros guardados', value: totalRecords, icon: Layers, tone: 'blue' }
+    { title: 'Campos en el plan', value: totalRecords, icon: Layers, tone: 'blue' }
   ];
 
   return (
@@ -212,7 +212,7 @@ const Dashboard = () => {
           <p className="dash-hero__text">
             Así va tu plan <strong>{planName}</strong>.{' '}
             {areasToStart.length
-              ? `Te faltan ${areasToStart.length} ${areasToStart.length === 1 ? 'área' : 'áreas'} por completar.`
+              ? `Hay ${areasToStart.length} ${areasToStart.length === 1 ? 'área sin información guardada' : 'áreas sin información guardada'}.`
               : 'Todas las áreas ya tienen información. ¡Excelente trabajo!'}
           </p>
           <div className="dash-hero__actions">
@@ -285,6 +285,52 @@ const Dashboard = () => {
         )}
       </section>}
 
+      {user?.isWinazDemo && isWinazSample && (
+        <section aria-labelledby="dash-winaz-areas-title">
+          <div className="dash-section-head">
+            <h2 id="dash-winaz-areas-title">Formularios del caso Winaz</h2>
+            <p>Al guardar los cambios en estas herramientas, el resumen se actualiza al volver al dashboard.</p>
+          </div>
+          <div className="dash-winaz-overview">
+            <article>
+              <h3>Misión y visión</h3>
+              <p>{winazForms.missionSaved ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              <ul><li>{winazForms.mission || 'Sin misión'}</li><li>{winazForms.vision || 'Sin visión'}</li></ul>
+              <Link to="/mission-vision">Editar misión y visión →</Link>
+            </article>
+            <article>
+              <h3>Propuesta de valor del Canvas</h3>
+              <p>{winazForms.canvasSaved ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              {winazForms.valueProposition.length
+                ? <ul>{winazForms.valueProposition.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+                : <p>Sin elementos.</p>}
+              <Link to="/canvas-method">Editar Canvas →</Link>
+            </article>
+          </div>
+        </section>
+      )}
+
+      {user?.isWinazDemo && isWinazSample && (
+        <section aria-labelledby="dash-winaz-reference-title">
+          <div className="dash-section-head">
+            <h2 id="dash-winaz-reference-title">Referencias del documento Winaz</h2>
+            <p>Referencias del documento original; no son resultados actuales ni datos de los formularios.</p>
+          </div>
+          <div className="dash-winaz-overview">
+            {areas.map((area) => {
+              const reference = getWinazReference(area.path, true, businessPlan);
+              return (
+                <article key={area.key}>
+                  <h3>{area.name}</h3>
+                  <ul>{reference.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <p>Fuente: {reference.source} <Link to={area.path}>Abrir herramienta →</Link></p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="dash-areas-title">
         <div className="dash-section-head dash-reveal" style={{ '--i': 5 }}>
           <h2 id="dash-areas-title">Áreas de tu plan</h2>
@@ -307,7 +353,7 @@ const Dashboard = () => {
                 <h3>{area.name}</h3>
                 <p>{area.description}</p>
                 <span className="dash-area__foot">
-                  <small>{area.done ? `${area.records} ${area.records === 1 ? 'registro' : 'registros'}` : 'Sin datos aún'}</small>
+                  <small>{area.done ? `${area.records} ${area.records === 1 ? 'campo' : 'campos'} en el plan` : 'Sin datos aún'}</small>
                   <span className="dash-area__cta">
                     {area.done ? 'Revisar' : 'Empezar'} <ArrowRight size={15} aria-hidden="true" />
                   </span>
@@ -331,8 +377,8 @@ const Dashboard = () => {
             </>
           ) : (
             <>
-              <h2>Tu plan está <em>completo</em></h2>
-              <p>Ya guardaste información en todas las áreas. Revísalas y mantén tus decisiones actualizadas.</p>
+              <h2>Tu plan está <em>en marcha</em></h2>
+              <p>Todas las áreas tienen alguna información guardada. Esto no implica que estén completas.</p>
               <Link className="dash-btn dash-btn--light" to="/reports">
                 Ver reportes <ArrowRight size={16} aria-hidden="true" />
               </Link>

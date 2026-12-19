@@ -8,6 +8,8 @@ import Navbar from './components/common/Navbar';
 import Sidebar from './components/common/Sidebar';
 import { useAuth } from './context/AuthContext';
 import { useAccountData } from './context/AccountDataContext';
+import { getWinazReferenceForPath } from './constants/winazReference.mjs';
+import WinazReference from './components/common/WinazReference';
 
 // Páginas públicas
 const HomePage = lazy(() => import('./pages/public/HomePage'));
@@ -175,6 +177,9 @@ const AppLayout = ({ children }) => {
             <span>No se pudo sincronizar el último cambio: {syncError}</span>
             <button type="button" onClick={retrySync}>Reintentar</button>
           </div>
+        )}
+        {user?.isWinazDemo && getWinazReferenceForPath(location.pathname) && (
+          <WinazReference path={location.pathname} />
         )}
         {children}
       </div>

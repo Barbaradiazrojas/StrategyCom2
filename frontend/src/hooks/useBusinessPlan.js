@@ -3,6 +3,7 @@ import { useAuth } from './useAuth';
 import { businessPlanService } from '../services/businessPlanService';
 import { accountDataStorage } from '../services/accountDataStorage';
 import { WINAZ_SAMPLE_PLAN } from '../constants/winazSamplePlan';
+import { hasPlanData } from '../utils/planProgress.mjs';
 
 const PLAN_TEMPLATES = [
   { id: 'new-business', name: 'Nuevo emprendimiento', description: 'Estructura inicial para una empresa en etapa de validación.' },
@@ -193,9 +194,7 @@ export const useBusinessPlan = () => {
 
   const clearError = useCallback(() => setError(null), []);
   const sections = ['strategic', 'marketing', 'financial', 'hr', 'operations'];
-  const completedSections = sections.filter((section) => (
-    businessPlan[section] && Object.keys(businessPlan[section]).length > 0
-  )).length;
+  const completedSections = sections.filter((section) => hasPlanData(businessPlan[section])).length;
 
   return {
     businessPlan,
