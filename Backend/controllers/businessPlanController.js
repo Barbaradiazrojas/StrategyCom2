@@ -118,13 +118,18 @@ function createBusinessPlanController(store = businessPlanStore) {
 
     async update(req, res, next) {
       try {
-        const validation = validatePlanPayload(req.body);
+        if (!isRecord(req.body)) return res.status(422).json({ error: 'El plan debe ser un objeto válido' });
+        const { expectedUpdatedAt, ...payload } = req.body;
+        if (expectedUpdatedAt !== undefined && typeof expectedUpdatedAt !== 'string') {
+          return res.status(422).json({ error: 'La versión del plan no es válida' });
+        }
+        const validation = validatePlanPayload(payload);
         if (validation.error) return res.status(422).json({ error: validation.error });
 
         const updates = { ...validation.value };
         if (updates.name !== undefined) updates.name = updates.name.trim();
         if (updates.status !== undefined) updates.status = updates.status.trim();
-        const plan = await store.update(req.user.id, req.params.id, updates);
+        const plan = await store.update(req.user.id, req.params.id, updates, { expectedUpdatedAt });
         if (!plan) return res.status(404).json({ error: 'Plan no encontrado' });
         res.json(plan);
       } catch (error) {

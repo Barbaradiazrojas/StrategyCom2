@@ -74,7 +74,7 @@ function createStrategicController(store = businessPlanStore) {
             data = { ...legacyData, businessPlanId };
             const updatedPlan = await store.update(req.user.id, businessPlanId, {
               problemAnalysis: data
-            });
+            }, { expectedUpdatedAt: plan.updatedAt });
             data = updatedPlan.problemAnalysis;
           }
         }
@@ -116,7 +116,9 @@ function createStrategicController(store = businessPlanStore) {
               [definition.section]: savedData
             }
           };
-        const updatedPlan = await store.update(req.user.id, businessPlanId, updates);
+        const updatedPlan = await store.update(req.user.id, businessPlanId, updates, {
+          expectedUpdatedAt: plan.updatedAt
+        });
         if (!updatedPlan) return res.status(404).json({ error: 'Plan no encontrado' });
         res.status(201).json({
           message: 'Análisis guardado exitosamente',

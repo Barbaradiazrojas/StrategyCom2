@@ -1,6 +1,9 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/Segmentation.jsx
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { WINAZ_SEGMENTATION } from '../../../constants/winazFormDefaults.mjs';
 import { 
   Target, 
   Save, 
@@ -22,6 +25,20 @@ import {
 import './Segmentation.css';
 
 const Segmentation = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazSegmentation /> : <SegmentationForm />;
+};
+
+const WinazSegmentation = () => {
+  const demoPlan = useBusinessPlan();
+  return <SegmentationForm demoPlan={demoPlan} />;
+};
+
+const SegmentationForm = ({ demoPlan }) => {
+  const { businessPlan, loading, error, updateSection } = demoPlan || {};
+  const isWinaz = businessPlan?.templateId === 'winaz-sample';
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -54,15 +71,18 @@ const Segmentation = () => {
 
   // Cargar datos guardados en la cuenta
   useEffect(() => {
+    if (demoPlan && (loading || error || !isWinaz)) return;
     const savedData = accountDataStorage.getItem('marketSegmentation');
-    if (savedData) {
-      const data = JSON.parse(savedData);
+    const data = (isWinaz && businessPlan.marketing?.segmentation)
+      || (savedData && JSON.parse(savedData))
+      || (isWinaz && WINAZ_SEGMENTATION);
+    if (data) {
       setGeographic(data.geographic || geographic);
       setDemographic(data.demographic || demographic);
       setPsychographic(data.psychographic || psychographic);
       setBehavioral(data.behavioral || behavioral);
     }
-  }, []);
+  }, [demoPlan ? loading : false, error, isWinaz, businessPlan?.marketing?.segmentation]);
 
   const handleGeographicChange = (field, value) => {
     setGeographic(prev => ({ ...prev, [field]: value }));
@@ -101,7 +121,7 @@ const Segmentation = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (validateForm()) {
       const dataToSave = {
         geographic,
@@ -110,9 +130,21 @@ const Segmentation = () => {
         behavioral,
         savedAt: new Date().toISOString()
       };
-      accountDataStorage.setItem('marketSegmentation', JSON.stringify(dataToSave));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      setSaving(true);
+      setSaveError('');
+      try {
+        if (isWinaz) {
+          await updateSection('marketing', { segmentation: dataToSave });
+        } else {
+          accountDataStorage.setItem('marketSegmentation', JSON.stringify(dataToSave));
+        }
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      } catch (requestError) {
+        setSaveError(requestError.userMessage || requestError.message || 'No se pudo guardar la segmentación.');
+      } finally {
+        setSaving(false);
+      }
     }
   };
 
@@ -126,6 +158,9 @@ const Segmentation = () => {
     const filledFields = allFields.filter(field => field.trim()).length;
     return Math.round((filledFields / allFields.length) * 100);
   };
+
+  if (demoPlan && loading) return <p role="status">Cargando la segmentación del plan…</p>;
+  if (demoPlan && !isWinaz) return <p role="alert">No se pudo cargar el plan Winaz: {error || 'plan no disponible'}</p>;
 
   return (
     <div className="segmentation-container">
@@ -148,7 +183,7 @@ const Segmentation = () => {
             </div>
             <span className="completion-label">Completado</span>
           </div>
-          <button onClick={handleSave} className="save-button">
+          <button onClick={handleSave} className="save-button" disabled={saving}>
             <Save className="w-5 h-5" />
             Guardar Segmentación
           </button>
@@ -156,6 +191,8 @@ const Segmentation = () => {
       </div>
 
       {/* Mensaje de guardado exitoso */}
+      {isWinaz && !businessPlan.marketing?.segmentation && <p role="status">Datos aún no guardados en este plan; revísalos y guarda el formulario.</p>}
+      {saveError && <p role="alert">{saveError}</p>}
       {saved && (
         <div className="success-message">
           <CheckCircle2 className="w-5 h-5" />

@@ -26,6 +26,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     strategic: false,
     direction: false,
     marketing: false,
+    hr: false,
     operations: false,
     financial: false
   });
@@ -82,6 +83,19 @@ const Sidebar = ({ isOpen, onClose }) => {
         { id: 'positioning', label: 'Posicionamiento', icon: TrendingUp, path: '/positioning' },
         { id: 'marketing-mix', label: 'Marketing Mix', icon: MessageSquare, path: '/marketing-mix' },
         { id: 'marketing-budget', label: 'Presupuesto Marketing', icon: DollarSign, path: '/marketing-budget' }
+      ]
+    },
+    {
+      id: 'hr',
+      label: 'Recursos Humanos',
+      icon: Users,
+      type: 'section',
+      expanded: expandedSections.hr,
+      items: [
+        { id: 'hr-objectives', label: 'Objetivos de RR. HH.', icon: Target, path: '/hr-objectives' },
+        { id: 'organizational-structure', label: 'Estructura Organizacional', icon: Building, path: '/organizational-structure' },
+        { id: 'hr-policies', label: 'Políticas de RR. HH.', icon: FileText, path: '/hr-policies' },
+        { id: 'hr-budget', label: 'Presupuesto de RR. HH.', icon: DollarSign, path: '/hr-budget' }
       ]
     },
     {

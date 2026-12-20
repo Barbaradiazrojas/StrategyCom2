@@ -1,5 +1,9 @@
 // frontend/src/pages/app/hr/OrganizationalStructure.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { accountDataStorage } from '../../../services/accountDataStorage';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { WINAZ_ORGANIZATIONAL_STRUCTURE } from '../../../constants/winazFormDefaults.mjs';
 import { 
   Users, 
   Plus, 
@@ -20,12 +24,38 @@ import {
 import './OrganizationalStructure.css';
 
 const OrganizationalStructure = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazOrganizationalStructure /> : <OrganizationalStructureForm />;
+};
+
+const WinazOrganizationalStructure = () => {
+  const demoPlan = useBusinessPlan();
+  return <OrganizationalStructureForm demoPlan={demoPlan} />;
+};
+
+const OrganizationalStructureForm = ({ demoPlan }) => {
+  const { businessPlan, loading, error, updateSection } = demoPlan || {};
+  const isWinaz = businessPlan?.templateId === 'winaz-sample';
+  const [saveError, setSaveError] = useState('');
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('diagram'); // diagram, table, guide
   const [structureType, setStructureType] = useState('hierarchical'); // hierarchical, functional, matrix, flat
   const [positions, setPositions] = useState([
     { id: 1, title: 'CEO', level: 0, parent: null, year1: 1, year2: 1, year3: 1, year4: 1, year5: 1, department: 'Dirección' },
     { id: 2, title: 'Gerente General', level: 1, parent: 1, year1: 1, year2: 1, year3: 1, year4: 1, year5: 1, department: 'Dirección' },
   ]);
+  useEffect(() => {
+    if (demoPlan && (loading || error || !isWinaz)) return;
+    const saved = accountDataStorage.getItem('organizationalStructure');
+    const data = (isWinaz && businessPlan.hr?.organizationalStructure)
+      || (saved && JSON.parse(saved))
+      || (isWinaz && WINAZ_ORGANIZATIONAL_STRUCTURE);
+    if (data) {
+      setPositions(data.positions);
+      setStructureType(data.structureType);
+    }
+  }, [demoPlan ? loading : false, error, isWinaz, businessPlan?.hr?.organizationalStructure]);
   const [editingPosition, setEditingPosition] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newPosition, setNewPosition] = useState({
@@ -132,6 +162,7 @@ const OrganizationalStructure = () => {
     }
 
     const newId = Math.max(...positions.map(p => p.id), 0) + 1;
+    setSaveStatus('');
     setPositions([...positions, { ...newPosition, id: newId }]);
     setNewPosition({
       title: '',
@@ -150,12 +181,14 @@ const OrganizationalStructure = () => {
   // Eliminar posición
   const deletePosition = (id) => {
     if (window.confirm('¿Estás seguro de eliminar esta posición?')) {
+      setSaveStatus('');
       setPositions(positions.filter(p => p.id !== id));
     }
   };
 
   // Actualizar posición
   const updatePosition = (id, field, value) => {
+    setSaveStatus('');
     setPositions(positions.map(p => 
       p.id === id ? { ...p, [field]: value } : p
     ));
@@ -215,8 +248,46 @@ const OrganizationalStructure = () => {
 
   const totals = calculateTotals();
 
+  const saveStructure = async () => {
+    setSaving(true);
+    setSaveError('');
+    setSaveStatus('');
+    try {
+      const structure = { structureType, positions };
+      if (isWinaz) {
+        await updateSection('hr', { organizationalStructure: structure });
+      } else {
+        accountDataStorage.setItem('organizationalStructure', JSON.stringify(structure));
+      }
+      setSaveStatus(isWinaz ? 'Estructura guardada en el plan.' : 'Cambios enviados para sincronización.');
+    } catch (requestError) {
+      setSaveError(requestError.userMessage || requestError.message || 'No se pudo guardar la estructura.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const exportStructure = () => {
+    const blob = new Blob([JSON.stringify({ structureType, positions }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'estructura-organizacional.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  if (demoPlan && loading) return <p role="status">Cargando la estructura del plan…</p>;
+  if (demoPlan && !isWinaz) return <p role="alert">No se pudo cargar el plan Winaz: {error || 'plan no disponible'}</p>;
+
   return (
     <div className="organizational-structure">
+      {isWinaz && <p>La dotación corresponde a la proyección del documento; el organigrama es una representación simplificada.</p>}
+      {isWinaz && !businessPlan.hr?.organizationalStructure && <p role="status">Ejemplo inicial aún no guardado en el plan.</p>}
+      {saveStatus && <p role="status">{saveStatus}</p>}
+      {saveError && <p role="alert">{saveError}</p>}
       {/* Header */}
       <div className="org-header">
         <div className="header-content">
@@ -229,9 +300,13 @@ const OrganizationalStructure = () => {
           </div>
         </div>
         <div className="header-actions">
-          <button className="action-button secondary">
+          <button className="action-button secondary" onClick={exportStructure}>
             <Download size={20} />
             Exportar
+          </button>
+          <button className="action-button secondary" onClick={saveStructure} disabled={saving}>
+            <Save size={20} />
+            Guardar
           </button>
           <button className="action-button primary" onClick={() => setShowAddForm(true)}>
             <Plus size={20} />
@@ -274,7 +349,7 @@ const OrganizationalStructure = () => {
               <div 
                 key={type.id}
                 className={`structure-type-card ${structureType === type.id ? 'selected' : ''}`}
-                onClick={() => setStructureType(type.id)}
+                onClick={() => { setStructureType(type.id); setSaveStatus(''); }}
               >
                 <div className="type-header">
                   <type.icon size={24} />

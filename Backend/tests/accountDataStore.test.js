@@ -84,3 +84,17 @@ test('PostgreSQL account data imports preserve existing values per account', asy
   assert.match(statements[1].sql, /ON CONFLICT \(user_id, key\) DO NOTHING/);
   assert.equal(statements[statements.length - 1].sql, 'COMMIT');
 });
+
+test('PostgreSQL compare-and-swap updates only the expected account value', async () => {
+  const statements = [];
+  const store = createPostgresAccountDataStore({
+    async query(sql, values) {
+      statements.push({ sql, values });
+      return { rowCount: statements.length === 1 ? 1 : 0 };
+    }
+  });
+  assert.equal(await store.compareAndSwap('account-a', 'strategyCom_businessPlans', 'old', 'new'), true);
+  assert.equal(await store.compareAndSwap('account-a', 'strategyCom_businessPlans', 'old', 'other'), false);
+  assert.match(statements[0].sql, /WHERE user_id = \$1 AND key = \$2 AND value = \$3/);
+  assert.deepEqual(statements[0].values, ['account-a', 'strategyCom_businessPlans', 'old', 'new']);
+});

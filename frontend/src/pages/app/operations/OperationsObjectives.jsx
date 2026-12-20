@@ -1,5 +1,9 @@
 // frontend/src/pages/app/operations/OperationsObjectives.jsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { hasDetailedObjectivesContent, isValidDetailedObjectives } from '../../../utils/operationsObjectives.mjs';
+import WinazOperationsObjectives from './WinazOperationsObjectives';
 import {
   Target,
   Plus,
@@ -8,44 +12,52 @@ import {
   CheckCircle2,
   Clock,
   TrendingUp,
-  AlertCircle,
   Award,
   Sparkles,
   Calendar,
   Users,
   BarChart3,
   Zap,
-  ChevronRight,
   Star,
   Flag,
   Activity,
   Download,
-  Filter,
-  Eye,
   Play,
   Pause,
-  CheckSquare,
   AlertTriangle
 } from 'lucide-react';
 import './OperationsObjectives.css';
 
 const OperationsObjectives = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazOperationsObjectives /> : <OperationsObjectivesExample />;
+};
+
+const OperationsObjectivesExample = () => {
+  const { businessPlan, loading, error, updateSection, fetchBusinessPlan } = useBusinessPlan();
   const [activeTab, setActiveTab] = useState('overview');
   const [showObjectiveWizard, setShowObjectiveWizard] = useState(false);
-  const [wizardStep, setWizardStep] = useState(0);
-  const [selectedObjective, setSelectedObjective] = useState(null);
+  const [initialized, setInitialized] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [isExample, setIsExample] = useState(false);
+  const [objectiveDraft, setObjectiveDraft] = useState(null);
+  const [draftError, setDraftError] = useState('');
 
   // Objetivo General
-  const [generalObjective, setGeneralObjective] = useState({
+  const exampleGeneralObjective = {
     description: 'Diseñar un plan operativo que permita a la empresa StrategyCom ser líder en consultoría estratégica al finalizar el quinto año de operación en la región',
     timeframe: '5 años',
     owner: 'Dirección de Operaciones',
     status: 'active',
     progress: 45
-  });
+  };
 
   // Objetivos Específicos SMART
-  const [specificObjectives, setSpecificObjectives] = useState([
+  const exampleSpecificObjectives = [
     {
       id: 1,
       title: 'Optimizar procesos operativos',
@@ -163,7 +175,135 @@ const OperationsObjectives = () => {
         { name: 'Implementación mejoras', date: '2025-03-01', completed: false }
       ]
     }
-  ]);
+  ];
+
+  const [generalObjective, setGeneralObjective] = useState({
+    description: '', timeframe: '', owner: '', status: 'planning', progress: 0
+  });
+  const [specificObjectives, setSpecificObjectives] = useState([]);
+
+  useEffect(() => {
+    if (loading || error) return;
+    const saved = businessPlan.operations?.detailedObjectives;
+    if (saved != null && !isValidDetailedObjectives(saved)) {
+      setLoadError('Los objetivos guardados tienen un formato inválido; no se han modificado.');
+      setInitialized(true);
+      return;
+    }
+    if (saved) {
+      setGeneralObjective(saved.generalObjective);
+      setSpecificObjectives(saved.specificObjectives);
+      setIsExample(Boolean(saved.isExample));
+    } else {
+      setGeneralObjective({ description: '', timeframe: '', owner: '', status: 'planning', progress: 0 });
+      setSpecificObjectives([]);
+      setIsExample(false);
+    }
+    setLoadError('');
+    setInitialized(true);
+  }, [businessPlan.id, businessPlan.operations?.detailedObjectives, loading, error]);
+
+  const markDirty = () => {
+    setDirty(true);
+    setSaveStatus('');
+    setSaveError('');
+  };
+
+  const changeGeneral = (field, value) => {
+    setGeneralObjective((current) => ({ ...current, [field]: value }));
+    markDirty();
+  };
+
+  const loadExample = () => {
+    setGeneralObjective(exampleGeneralObjective);
+    setSpecificObjectives(exampleSpecificObjectives);
+    setIsExample(true);
+    markDirty();
+  };
+
+  const clearExample = () => {
+    if (!window.confirm('Se quitarán los datos del ejemplo de esta pantalla. ¿Continuar?')) return;
+    setGeneralObjective({ description: '', timeframe: '', owner: '', status: 'planning', progress: 0 });
+    setSpecificObjectives([]);
+    setIsExample(false);
+    markDirty();
+  };
+
+  const openObjective = (objective) => {
+    setDraftError('');
+    setObjectiveDraft(objective || {
+      id: null, title: '', description: '', category: 'Efficiency', priority: 'media',
+      status: 'planning', progress: 0, startDate: '', endDate: '', owner: '',
+      smart: { specific: '', measurable: '', achievable: '', relevant: '', timebound: '' },
+      team: [], kpis: [], milestones: []
+    });
+    setShowObjectiveWizard(true);
+  };
+
+  const saveObjective = (event) => {
+    event.preventDefault();
+    if (!objectiveDraft.title.trim() || !objectiveDraft.description.trim()) {
+      setDraftError('Completa el título y la descripción.');
+      return;
+    }
+    if (objectiveDraft.startDate && objectiveDraft.endDate && objectiveDraft.startDate > objectiveDraft.endDate) {
+      setDraftError('La fecha de término debe ser posterior o igual a la fecha de inicio.');
+      return;
+    }
+    const updated = {
+      ...objectiveDraft,
+      id: objectiveDraft.id ?? crypto.randomUUID(),
+      title: objectiveDraft.title.trim(),
+      description: objectiveDraft.description.trim()
+    };
+    setSpecificObjectives((current) => objectiveDraft.id == null
+      ? [...current, updated]
+      : current.map((item) => item.id === objectiveDraft.id ? updated : item));
+    setShowObjectiveWizard(false);
+    setObjectiveDraft(null);
+    markDirty();
+  };
+
+  const deleteObjective = (id) => {
+    if (!window.confirm('¿Eliminar este objetivo? Guarda los cambios para confirmar la eliminación.')) return;
+    setSpecificObjectives((current) => current.filter((item) => item.id !== id));
+    markDirty();
+  };
+
+  const savePlan = async () => {
+    setSaving(true);
+    setSaveError('');
+    setSaveStatus('');
+    try {
+      await updateSection('operations', {
+        detailedObjectives: hasDetailedObjectivesContent(generalObjective, specificObjectives)
+          ? { generalObjective, specificObjectives, isExample }
+          : null
+      });
+      setDirty(false);
+      setSaveStatus('Objetivos guardados en el plan.');
+    } catch (requestError) {
+      setSaveError(requestError.userMessage || requestError.message || 'No se pudieron guardar los objetivos.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const exportPlan = () => {
+    try {
+      const content = { generalObjective, specificObjectives, isExample };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'objetivos-operaciones.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (exportError) {
+      setSaveError(exportError.message || 'No se pudo exportar el plan.');
+    }
+  };
 
   // Categorías de objetivos
   const categories = [
@@ -175,10 +315,12 @@ const OperationsObjectives = () => {
 
   // Calcular métricas del dashboard
   const dashboardMetrics = {
-    totalObjectives: specificObjectives.length + 1, // +1 por objetivo general
+    totalObjectives: specificObjectives.length + (generalObjective.description.trim() ? 1 : 0),
     activeObjectives: specificObjectives.filter(obj => obj.status === 'active' || obj.status === 'in-progress').length,
     completedObjectives: specificObjectives.filter(obj => obj.status === 'completed').length,
-    averageProgress: Math.round(specificObjectives.reduce((sum, obj) => sum + obj.progress, 0) / specificObjectives.length),
+    averageProgress: specificObjectives.length
+      ? Math.round(specificObjectives.reduce((sum, obj) => sum + obj.progress, 0) / specificObjectives.length)
+      : 0,
     highPriority: specificObjectives.filter(obj => obj.priority === 'alta').length,
     onTrack: specificObjectives.filter(obj => obj.progress >= 50).length
   };
@@ -197,12 +339,14 @@ const OperationsObjectives = () => {
 
   // Formato de fecha
   const formatDate = (dateString) => {
+    if (!dateString) return 'Sin fecha';
     const date = new Date(dateString);
     return date.toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   // Calcular días restantes
   const getDaysRemaining = (endDate) => {
+    if (!endDate) return null;
     const end = new Date(endDate);
     const now = new Date();
     const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
@@ -248,8 +392,25 @@ const OperationsObjectives = () => {
     );
   };
 
+  if (loading || (!initialized && !error && !loadError)) return <p role="status">Cargando los objetivos de operaciones…</p>;
+  if (!initialized || loadError) {
+    return (
+      <div role="alert">
+        <p>No se pudieron cargar los objetivos: {loadError || error || 'plan no disponible'}</p>
+        <button type="button" onClick={() => fetchBusinessPlan().catch((requestError) => {
+          setLoadError(requestError.userMessage || requestError.message || 'No se pudo cargar el plan.');
+        })}>Reintentar</button>
+      </div>
+    );
+  }
+
   return (
     <div className="operations-objectives-container">
+      <fieldset className="operations-save-lock" disabled={saving}>
+      {isExample && <p role="note">Estos objetivos contienen datos de ejemplo de StrategyCom; no representan los resultados de tu empresa.</p>}
+      {dirty && <p role="status">Tienes cambios sin guardar en el plan.</p>}
+      {saveStatus && <p role="status">{saveStatus}</p>}
+      {saveError && <p role="alert">{saveError}</p>}
       {/* Hero Section */}
       <div className="hero-section">
         <div className="hero-content">
@@ -264,14 +425,21 @@ const OperationsObjectives = () => {
               (Específico, Medible, Alcanzable, Relevante, Temporal)
             </p>
             <div className="hero-actions">
-              <button className="btn-primary" onClick={() => setShowObjectiveWizard(true)}>
+              <button className="btn-primary" onClick={() => openObjective()}>
                 <Plus size={20} />
                 Crear Objetivo
               </button>
-              <button className="btn-secondary">
+              <button className="btn-secondary" onClick={savePlan} disabled={saving}>
+                {saving ? 'Guardando…' : 'Guardar cambios'}
+              </button>
+              <button className="btn-secondary" onClick={exportPlan}>
                 <Download size={20} />
                 Exportar Plan
               </button>
+              {!isExample && !generalObjective.description && specificObjectives.length === 0 && (
+                <button className="btn-secondary" onClick={loadExample}>Cargar ejemplo</button>
+              )}
+              {isExample && <button className="btn-secondary" onClick={clearExample}>Quitar ejemplo</button>}
             </div>
           </div>
           <div className="hero-stats">
@@ -381,7 +549,7 @@ const OperationsObjectives = () => {
           onClick={() => setActiveTab('insights')}
         >
           <Sparkles size={18} />
-          Insights IA
+          Resumen
         </button>
       </div>
 
@@ -398,7 +566,20 @@ const OperationsObjectives = () => {
               {getStatusBadge(generalObjective.status)}
             </div>
             <div className="general-objective-content">
-              <p className="objective-description">{generalObjective.description}</p>
+              <div className="operations-general-form">
+                <label htmlFor="operations-general">Objetivo general</label>
+                <textarea id="operations-general" rows={3} value={generalObjective.description}
+                  onChange={(event) => changeGeneral('description', event.target.value)} />
+                <label htmlFor="operations-timeframe">Plazo</label>
+                <input id="operations-timeframe" value={generalObjective.timeframe}
+                  onChange={(event) => changeGeneral('timeframe', event.target.value)} />
+                <label htmlFor="operations-owner">Responsable</label>
+                <input id="operations-owner" value={generalObjective.owner}
+                  onChange={(event) => changeGeneral('owner', event.target.value)} />
+                <label htmlFor="operations-progress">Progreso (%)</label>
+                <input id="operations-progress" type="number" min="0" max="100" value={generalObjective.progress}
+                  onChange={(event) => changeGeneral('progress', Math.min(100, Math.max(0, Number(event.target.value))))} />
+              </div>
               <div className="objective-meta">
                 <div className="meta-item">
                   <Clock size={16} />
@@ -481,7 +662,7 @@ const OperationsObjectives = () => {
             <div className="priority-distribution">
               {['alta', 'media', 'baja'].map(priority => {
                 const count = specificObjectives.filter(obj => obj.priority === priority).length;
-                const percentage = (count / specificObjectives.length) * 100;
+                const percentage = specificObjectives.length ? (count / specificObjectives.length) * 100 : 0;
 
                 return (
                   <div key={priority} className="priority-item">
@@ -513,16 +694,14 @@ const OperationsObjectives = () => {
                 Objetivos Específicos ({specificObjectives.length})
               </h3>
               <div className="card-actions">
-                <button className="btn-icon">
-                  <Filter size={18} />
-                </button>
-                <button className="btn-primary-small" onClick={() => setShowObjectiveWizard(true)}>
+                <button className="btn-primary-small" onClick={() => openObjective()}>
                   <Plus size={16} />
                   Nuevo
                 </button>
               </div>
             </div>
             <div className="objectives-list">
+              {specificObjectives.length === 0 && <p>Aún no hay objetivos específicos.</p>}
               {specificObjectives.map(objective => {
                 const CategoryIcon = getCategoryIcon(objective.category);
                 const daysRemaining = getDaysRemaining(objective.endDate);
@@ -623,24 +802,20 @@ const OperationsObjectives = () => {
                           <Calendar size={14} />
                           <span>{formatDate(objective.startDate)} - {formatDate(objective.endDate)}</span>
                         </div>
-                        <div className={`days-remaining ${daysRemaining < 30 ? 'urgent' : ''}`}>
+                        <div className={`days-remaining ${daysRemaining !== null && daysRemaining < 30 ? 'urgent' : ''}`}>
                           <Clock size={14} />
-                          <span>{daysRemaining > 0 ? `${daysRemaining} días restantes` : 'Vencido'}</span>
+                          <span>{daysRemaining === null ? 'Sin fecha de término' : daysRemaining > 0 ? `${daysRemaining} días restantes` : 'Vencido'}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Actions */}
                     <div className="objective-actions">
-                      <button className="btn-action">
-                        <Eye size={16} />
-                        Ver Detalle
-                      </button>
-                      <button className="btn-action">
+                      <button className="btn-action" onClick={() => openObjective(objective)}>
                         <Edit size={16} />
                         Editar
                       </button>
-                      <button className="btn-action danger">
+                      <button className="btn-action danger" onClick={() => deleteObjective(objective.id)}>
                         <Trash2 size={16} />
                         Eliminar
                       </button>
@@ -663,6 +838,7 @@ const OperationsObjectives = () => {
               </h3>
             </div>
             <div className="timeline-container">
+              {specificObjectives.length === 0 && <p>Aún no hay objetivos específicos.</p>}
               {specificObjectives.map(objective => (
                 <div key={objective.id} className="timeline-row">
                   <div className="timeline-objective-info">
@@ -710,69 +886,89 @@ const OperationsObjectives = () => {
           <div className="card">
             <div className="card-header">
               <h3>
-                <Sparkles size={20} />
-                Insights Generados por IA
+                <BarChart3 size={20} />
+                Resumen de tus objetivos
               </h3>
             </div>
-            <div className="insights-list">
-              <div className="insight-card insight-success">
-                <div className="insight-icon">
-                  <CheckCircle2 size={32} />
-                </div>
-                <div className="insight-content">
-                  <h4>Objetivos Bien Estructurados</h4>
-                  <p>
-                    Todos tus objetivos siguen la metodología SMART, lo que aumenta en 80%
-                    las probabilidades de éxito según estudios de Harvard Business Review.
-                  </p>
-                </div>
-              </div>
-
-              <div className="insight-card insight-warning">
-                <div className="insight-icon">
-                  <AlertCircle size={32} />
-                </div>
-                <div className="insight-content">
-                  <h4>Riesgo de Sobrecarga</h4>
-                  <p>
-                    Tienes 3 objetivos de alta prioridad con plazos similares. Considera
-                    redistribuir recursos o escalonar fechas para evitar conflictos.
-                  </p>
-                  <button className="insight-action">
-                    Ver Recomendaciones <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="insight-card insight-info">
-                <div className="insight-icon">
-                  <TrendingUp size={32} />
-                </div>
-                <div className="insight-content">
-                  <h4>Progreso por Encima del Promedio</h4>
-                  <p>
-                    Tu progreso promedio (65%) está 15% por encima del benchmark de la industria.
-                    Mantén el ritmo y considera documentar tus mejores prácticas.
-                  </p>
-                </div>
-              </div>
-
-              <div className="insight-card insight-success">
-                <div className="insight-icon">
-                  <Award size={32} />
-                </div>
-                <div className="insight-content">
-                  <h4>Balance de Categorías</h4>
-                  <p>
-                    Excelente distribución entre Eficiencia, Calidad, Crecimiento y Costos.
-                    Este balance holístico es característico de organizaciones de alto desempeño.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <p>{dashboardMetrics.activeObjectives} objetivos específicos activos; {dashboardMetrics.highPriority} de prioridad alta.</p>
+            <p>Progreso promedio registrado: {dashboardMetrics.averageProgress}%.</p>
           </div>
         </div>
       )}
+
+      {showObjectiveWizard && objectiveDraft && (
+        <div className="operations-modal-backdrop">
+          <section className="operations-modal" role="dialog" aria-modal="true" aria-labelledby="operations-draft-title">
+            <h2 id="operations-draft-title">{objectiveDraft.id == null ? 'Crear objetivo' : 'Editar objetivo'}</h2>
+            <form onSubmit={saveObjective}>
+              <label htmlFor="objective-title">Título *</label>
+              <input id="objective-title" value={objectiveDraft.title} autoFocus
+                onChange={(event) => setObjectiveDraft({ ...objectiveDraft, title: event.target.value })} />
+              <label htmlFor="objective-description">Descripción *</label>
+              <textarea id="objective-description" rows={3} value={objectiveDraft.description}
+                onChange={(event) => setObjectiveDraft({ ...objectiveDraft, description: event.target.value })} />
+              <div className="operations-form-grid">
+                <label>Categoría
+                  <select value={objectiveDraft.category}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, category: event.target.value })}>
+                    {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                  </select>
+                </label>
+                <label>Prioridad
+                  <select value={objectiveDraft.priority}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, priority: event.target.value })}>
+                    <option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option>
+                  </select>
+                </label>
+                <label>Estado
+                  <select value={objectiveDraft.status}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, status: event.target.value })}>
+                    <option value="planning">En planificación</option><option value="active">Activo</option>
+                    <option value="in-progress">En progreso</option><option value="completed">Completado</option>
+                    <option value="paused">Pausado</option><option value="at-risk">En riesgo</option>
+                  </select>
+                </label>
+                <label>Progreso (%)
+                  <input type="number" min="0" max="100" value={objectiveDraft.progress}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, progress: Math.min(100, Math.max(0, Number(event.target.value))) })} />
+                </label>
+                <label>Fecha de inicio
+                  <input type="date" value={objectiveDraft.startDate}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, startDate: event.target.value })} />
+                </label>
+                <label>Fecha de término
+                  <input type="date" value={objectiveDraft.endDate}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, endDate: event.target.value })} />
+                </label>
+                <label>Responsable
+                  <input value={objectiveDraft.owner}
+                    onChange={(event) => setObjectiveDraft({ ...objectiveDraft, owner: event.target.value })} />
+                </label>
+              </div>
+              <fieldset>
+                <legend>Criterios SMART</legend>
+                {[
+                  ['specific', 'Específico'], ['measurable', 'Medible'], ['achievable', 'Alcanzable'],
+                  ['relevant', 'Relevante'], ['timebound', 'Temporal']
+                ].map(([field, label]) => (
+                  <label key={field}>{label}
+                    <input value={objectiveDraft.smart[field]}
+                      onChange={(event) => setObjectiveDraft({
+                        ...objectiveDraft, smart: { ...objectiveDraft.smart, [field]: event.target.value }
+                      })} />
+                  </label>
+                ))}
+              </fieldset>
+              {draftError && <p role="alert">{draftError}</p>}
+              <div className="operations-form-actions">
+                <button type="submit" className="btn-primary-small">Aplicar objetivo</button>
+                <button type="button" className="btn-action" onClick={() => setShowObjectiveWizard(false)}>Cancelar</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+      </fieldset>
     </div>
   );
 };

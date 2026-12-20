@@ -1,6 +1,9 @@
 import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/financial/FinancialObjectives.jsx
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../../hooks/useAuth';
+import { useBusinessPlan } from '../../../hooks/useBusinessPlan';
+import { WINAZ_FINANCIAL_OBJECTIVES } from '../../../constants/winazFormDefaults.mjs';
 import {
   Target,
   Plus,
@@ -17,6 +20,20 @@ import {
 import './FinancialObjectives.css';
 
 const FinancialObjectives = () => {
+  const { user } = useAuth();
+  return user?.isWinazDemo ? <WinazFinancialObjectives /> : <FinancialObjectivesForm />;
+};
+
+const WinazFinancialObjectives = () => {
+  const demoPlan = useBusinessPlan();
+  return <FinancialObjectivesForm demoPlan={demoPlan} />;
+};
+
+const FinancialObjectivesForm = ({ demoPlan }) => {
+  const { businessPlan, loading, error, updateSection } = demoPlan || {};
+  const isWinaz = businessPlan?.templateId === 'winaz-sample';
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [generalObjective, setGeneralObjective] = useState({
     company: '',
     financialGoal: '',
@@ -40,13 +57,16 @@ const FinancialObjectives = () => {
 
   // Cargar datos guardados
   useEffect(() => {
+    if (demoPlan && (loading || error || !isWinaz)) return;
     const savedData = accountDataStorage.getItem('financialObjectivesData');
-    if (savedData) {
-      const data = JSON.parse(savedData);
+    const data = (isWinaz && businessPlan.financial?.objectives)
+      || (savedData && JSON.parse(savedData))
+      || (isWinaz && WINAZ_FINANCIAL_OBJECTIVES);
+    if (data) {
       setGeneralObjective(data.generalObjective || generalObjective);
       setSpecificObjectives(data.specificObjectives || specificObjectives);
     }
-  }, []);
+  }, [demoPlan ? loading : false, error, isWinaz, businessPlan?.financial?.objectives]);
 
   const handleGeneralObjectiveChange = (field, value) => {
     setGeneralObjective(prev => ({
@@ -108,16 +128,28 @@ const FinancialObjectives = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (validateForm()) {
       const dataToSave = {
         generalObjective,
         specificObjectives,
         lastUpdated: new Date().toISOString()
       };
-      accountDataStorage.setItem('financialObjectivesData', JSON.stringify(dataToSave));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      setSaving(true);
+      setSaveError('');
+      try {
+        if (isWinaz) {
+          await updateSection('financial', { objectives: dataToSave });
+        } else {
+          accountDataStorage.setItem('financialObjectivesData', JSON.stringify(dataToSave));
+        }
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      } catch (requestError) {
+        setSaveError(requestError.userMessage || requestError.message || 'No se pudieron guardar los objetivos.');
+      } finally {
+        setSaving(false);
+      }
     }
   };
 
@@ -142,10 +174,13 @@ const FinancialObjectives = () => {
   const getGeneralObjectiveText = () => {
     const { company, financialGoal, timeframe } = generalObjective;
     if (company && financialGoal && timeframe) {
-      return `Diseñar un plan financiero que permita a la empresa "${company}" ${financialGoal} al finalizar ${timeframe}`;
+      return `DiseÃ±ar un plan financiero que permita a la empresa "${company}" ${financialGoal} al finalizar ${timeframe}`;
     }
     return generalObjective.description;
   };
+
+  if (demoPlan && loading) return <p role="status">Cargando los objetivos financieros del planâ€¦</p>;
+  if (demoPlan && !isWinaz) return <p role="alert">No se pudo cargar el plan Winaz: {error || 'plan no disponible'}</p>;
 
   return (
     <div className="financial-objectives-container">
@@ -155,7 +190,7 @@ const FinancialObjectives = () => {
           <Target size={32} className="header-icon" />
           <div>
             <h1>Objetivos Financieros</h1>
-            <p>Define los objetivos financieros estratégicos de tu plan de negocio</p>
+            <p>Define los objetivos financieros estratÃ©gicos de tu plan de negocio</p>
           </div>
         </div>
         <div className="header-actions">
@@ -163,7 +198,7 @@ const FinancialObjectives = () => {
             <Download size={20} />
             Exportar
           </button>
-          <button className="btn-primary" onClick={handleSave}>
+          <button className="btn-primary" onClick={handleSave} disabled={saving}>
             <Save size={20} />
             Guardar
           </button>
@@ -171,10 +206,12 @@ const FinancialObjectives = () => {
       </div>
 
       {/* Mensaje de guardado */}
+      {isWinaz && !businessPlan.financial?.objectives && <p role="status">Datos aÃºn no guardados en este plan; revÃ­salos y guarda el formulario.</p>}
+      {saveError && <p role="alert">{saveError}</p>}
       {saved && (
         <div className="alert alert-success">
           <CheckCircle2 size={20} />
-          <span>¡Objetivos guardados exitosamente!</span>
+          <span>Â¡Objetivos guardados exitosamente!</span>
         </div>
       )}
 
@@ -182,7 +219,7 @@ const FinancialObjectives = () => {
       <div className="card">
         <div className="card-header">
           <h3>Objetivo General</h3>
-          <p className="card-subtitle">Define el objetivo financiero principal de tu organización</p>
+          <p className="card-subtitle">Define el objetivo financiero principal de tu organizaciÃ³n</p>
         </div>
 
         <div className="form-grid">
@@ -203,7 +240,7 @@ const FinancialObjectives = () => {
             <input
               type="text"
               className={`form-input ${errors.financialGoal ? 'error' : ''}`}
-              placeholder="Ej: alcanzar una rentabilidad del 25% sobre la inversión"
+              placeholder="Ej: alcanzar una rentabilidad del 25% sobre la inversiÃ³n"
               value={generalObjective.financialGoal}
               onChange={(e) => handleGeneralObjectiveChange('financialGoal', e.target.value)}
             />
@@ -215,7 +252,7 @@ const FinancialObjectives = () => {
             <input
               type="text"
               className={`form-input ${errors.timeframe ? 'error' : ''}`}
-              placeholder="Ej: el quinto año de operación"
+              placeholder="Ej: el quinto aÃ±o de operaciÃ³n"
               value={generalObjective.timeframe}
               onChange={(e) => handleGeneralObjectiveChange('timeframe', e.target.value)}
             />
@@ -235,12 +272,12 @@ const FinancialObjectives = () => {
         )}
       </div>
 
-      {/* Objetivos Específicos */}
+      {/* Objetivos EspecÃ­ficos */}
       <div className="card">
         <div className="card-header">
           <div>
-            <h3>Objetivos Específicos (SMART)</h3>
-            <p className="card-subtitle">Define objetivos específicos, medibles, alcanzables, relevantes y temporales</p>
+            <h3>Objetivos EspecÃ­ficos (SMART)</h3>
+            <p className="card-subtitle">Define objetivos especÃ­ficos, medibles, alcanzables, relevantes y temporales</p>
           </div>
           <button className="btn-primary-small" onClick={addSpecificObjective}>
             <Plus size={16} />
@@ -273,11 +310,11 @@ const FinancialObjectives = () => {
                 <div className="smart-item">
                   <div className="smart-header">
                     <span className="smart-badge blue">E</span>
-                    <label>Específico</label>
+                    <label>EspecÃ­fico</label>
                   </div>
                   <textarea
                     className="smart-textarea"
-                    placeholder="Ej: Alcanzar ingresos anuales de $500,000 en el primer año"
+                    placeholder="Ej: Alcanzar ingresos anuales de $500,000 en el primer aÃ±o"
                     rows="3"
                     value={objective.especifico}
                     onChange={(e) => handleSpecificObjectiveChange(objective.id, 'especifico', e.target.value)}
@@ -333,7 +370,7 @@ const FinancialObjectives = () => {
                   </div>
                   <textarea
                     className="smart-textarea"
-                    placeholder="Ej: Al finalizar el tercer trimestre del año fiscal"
+                    placeholder="Ej: Al finalizar el tercer trimestre del aÃ±o fiscal"
                     rows="2"
                     value={objective.temporal}
                     onChange={(e) => handleSpecificObjectiveChange(objective.id, 'temporal', e.target.value)}
@@ -345,14 +382,14 @@ const FinancialObjectives = () => {
         </div>
       </div>
 
-      {/* Información SMART */}
+      {/* InformaciÃ³n SMART */}
       <div className="info-card">
         <h3 className="info-title">Objetivos Financieros SMART</h3>
         <div className="info-grid">
           <div className="info-item">
             <span className="info-badge blue">E</span>
             <div>
-              <strong>Específico:</strong> Define metas financieras claras (ingresos, rentabilidad, costos).
+              <strong>EspecÃ­fico:</strong> Define metas financieras claras (ingresos, rentabilidad, costos).
             </div>
           </div>
           <div className="info-item">
@@ -376,7 +413,7 @@ const FinancialObjectives = () => {
           <div className="info-item">
             <span className="info-badge red">T</span>
             <div>
-              <strong>Temporal:</strong> Define plazos específicos para cada meta financiera.
+              <strong>Temporal:</strong> Define plazos especÃ­ficos para cada meta financiera.
             </div>
           </div>
         </div>
@@ -391,17 +428,17 @@ const FinancialObjectives = () => {
           <div className="example-card">
             <TrendingUp size={24} className="example-icon" />
             <h4>Crecimiento de Ingresos</h4>
-            <p>Aumentar los ingresos totales en un 30% anual durante los próximos 3 años.</p>
+            <p>Aumentar los ingresos totales en un 30% anual durante los prÃ³ximos 3 aÃ±os.</p>
           </div>
           <div className="example-card">
             <DollarSign size={24} className="example-icon" />
             <h4>Rentabilidad</h4>
-            <p>Alcanzar un ROI (retorno sobre inversión) del 25% al finalizar el segundo año.</p>
+            <p>Alcanzar un ROI (retorno sobre inversiÃ³n) del 25% al finalizar el segundo aÃ±o.</p>
           </div>
           <div className="example-card">
             <PieChart size={24} className="example-icon" />
-            <h4>Reducción de Costos</h4>
-            <p>Disminuir los costos operativos en 20% mediante optimización de procesos.</p>
+            <h4>ReducciÃ³n de Costos</h4>
+            <p>Disminuir los costos operativos en 20% mediante optimizaciÃ³n de procesos.</p>
           </div>
           <div className="example-card">
             <BarChart3 size={24} className="example-icon" />

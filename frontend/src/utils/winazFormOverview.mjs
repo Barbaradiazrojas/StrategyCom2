@@ -10,6 +10,9 @@ export function getWinazFormOverview(plan) {
     valueProposition: Array.isArray(canvas.valueProposition)
       ? canvas.valueProposition.map((item) => item.text).filter(Boolean)
       : [],
+    customerSegments: Array.isArray(canvas.customerSegments)
+      ? canvas.customerSegments.map((item) => item.text).filter(Boolean)
+      : [],
     mission: mission.whatWeDo || '',
     vision: mission.vision || ''
   };

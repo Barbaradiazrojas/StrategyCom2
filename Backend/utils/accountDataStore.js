@@ -33,6 +33,7 @@ const allowedKeys = new Set([
   'strategyCom_strategicObjectives',
   'strategyCom_missionVision',
   'hrObjectives',
+  'organizationalStructure',
   'strategyCom_qualityControl',
   'strategyCom_logistics',
   'strategyCom_activeBusinessPlan',
@@ -106,6 +107,14 @@ function createAccountDataStore(filePath = storePath) {
       });
     },
 
+    compareAndSwap(userId, key, expected, value) {
+      return updateStore((store) => {
+        if (!isRecord(store[userId]) || store[userId][key] !== expected) return false;
+        store[userId][key] = value;
+        return true;
+      });
+    },
+
     removeItem(userId, key) {
       return updateStore((store) => {
         if (!Object.prototype.hasOwnProperty.call(store, userId)) return;
@@ -152,6 +161,14 @@ function createPostgresAccountDataStore(database = pool) {
          ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value`,
         [userId, key, value]
       );
+    },
+
+    async compareAndSwap(userId, key, expected, value) {
+      const { rowCount } = await database.query(
+        'UPDATE account_data SET value = $4 WHERE user_id = $1 AND key = $2 AND value = $3',
+        [userId, key, expected, value]
+      );
+      return rowCount === 1;
     },
 
     async removeItem(userId, key) {

@@ -135,21 +135,40 @@ function createBusinessPlanStore(storage = accountDataStore) {
       });
     },
 
-    update(userId, id, updates) {
+    update(userId, id, updates, { expectedUpdatedAt } = {}) {
       return runExclusive(async () => {
-        const plans = await loadPlans(userId);
+        await loadPlans(userId);
+        const items = await storage.getItems(userId);
+        const serialized = items[PLANS_KEY];
+        const plans = serialized === undefined ? [] : parsePlans(serialized);
         const index = plans.findIndex((plan) => plan.id === id);
         if (index === -1) return null;
 
+        if (expectedUpdatedAt !== undefined && plans[index].updatedAt !== expectedUpdatedAt) {
+          const error = new Error('El plan cambió en otra pestaña. Recarga el plan antes de guardar.');
+          error.status = 409;
+          throw error;
+        }
+        const previousTime = Date.parse(plans[index].updatedAt);
         const updatedPlan = {
           ...plans[index],
           ...updates,
           id: plans[index].id,
           createdAt: plans[index].createdAt,
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date(Math.max(Date.now(), Number.isFinite(previousTime) ? previousTime + 1 : 0)).toISOString()
         };
         plans[index] = updatedPlan;
-        await savePlans(userId, plans);
+        const next = JSON.stringify(plans);
+        if (Buffer.byteLength(next, 'utf8') > MAX_VALUE_BYTES) {
+          const error = new Error('Los planes de negocio superan el tamaño máximo permitido');
+          error.status = 413;
+          throw error;
+        }
+        if (!await storage.compareAndSwap(userId, PLANS_KEY, serialized, next)) {
+          const error = new Error('El plan cambió en otra pestaña. Recarga el plan antes de guardar.');
+          error.status = 409;
+          throw error;
+        }
         return updatedPlan;
       });
     },

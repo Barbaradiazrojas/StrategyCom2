@@ -17,6 +17,7 @@ import {
 import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
 import { WINAZ_SAMPLE_PLAN } from '../../constants/winazSamplePlan';
+import { WINAZ_FINANCIAL_OBJECTIVES, WINAZ_OPERATIONS_OBJECTIVES, WINAZ_SEGMENTATION } from '../../constants/winazFormDefaults.mjs';
 import { getWinazReference } from '../../constants/winazReference.mjs';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
@@ -86,7 +87,7 @@ const ProgressRing = ({ percent }) => {
   const offset = RING_LENGTH * (1 - (drawn ? percent : 0) / 100);
 
   return (
-    <div className="dash-ring" role="img" aria-label={`Avance estimado del plan: ${percent}%`}>
+    <div className="dash-ring" role="img" aria-label={`Áreas con datos: ${percent}%`}>
       <svg viewBox="0 0 128 128" aria-hidden="true">
         <defs>
           <linearGradient id="dash-ring-gradient" x1="0" y1="0" x2="1" y2="1">
@@ -106,7 +107,7 @@ const ProgressRing = ({ percent }) => {
       </svg>
       <div className="dash-ring__label">
         <strong>{displayed}<span>%</span></strong>
-        <small>del plan</small>
+        <small>áreas con datos</small>
       </div>
     </div>
   );
@@ -184,7 +185,7 @@ const Dashboard = () => {
 
   const metrics = [
     { title: 'Áreas con información', value: areasDone.length, suffix: `/${areas.length}`, icon: CheckCircle2, tone: 'emerald' },
-    { title: 'Avance estimado', value: completionPercentage, suffix: '%', icon: Rocket, tone: 'violet' },
+    { title: 'Áreas con datos (%)', value: completionPercentage, suffix: '%', icon: Rocket, tone: 'violet' },
     { title: 'Áreas por iniciar', value: areasToStart.length, icon: Sparkles, tone: 'amber' },
     { title: 'Campos en el plan', value: totalRecords, icon: Layers, tone: 'blue' }
   ];
@@ -255,6 +256,7 @@ const Dashboard = () => {
           <MetricCard key={metric.title} {...metric} index={index + 1} />
         ))}
       </section>
+      <p>El porcentaje muestra áreas con algún dato guardado; no mide formularios completados.</p>
 
       {user?.isWinazDemo && <section className="dash-example" aria-labelledby="dash-example-title">
         <div>
@@ -305,6 +307,30 @@ const Dashboard = () => {
                 ? <ul>{winazForms.valueProposition.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
                 : <p>Sin elementos.</p>}
               <Link to="/canvas-method">Editar Canvas →</Link>
+            </article>
+            <article>
+              <h3>Segmentación</h3>
+              <p>{businessPlan.marketing?.segmentation ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              <p>{(businessPlan.marketing?.segmentation || WINAZ_SEGMENTATION).geographic.ciudad}</p>
+              <Link to="/segmentation">Editar segmentación →</Link>
+            </article>
+            <article>
+              <h3>Objetivos financieros</h3>
+              <p>{businessPlan.financial?.objectives ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              <p>{(businessPlan.financial?.objectives || WINAZ_FINANCIAL_OBJECTIVES).generalObjective.financialGoal}</p>
+              <Link to="/financial-objectives">Editar objetivos financieros →</Link>
+            </article>
+            <article>
+              <h3>Objetivos de operaciones</h3>
+              <p>{businessPlan.operations?.objectives ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              <p>{(businessPlan.operations?.objectives || WINAZ_OPERATIONS_OBJECTIVES).general}</p>
+              <Link to="/operations-objectives">Editar objetivos de operaciones →</Link>
+            </article>
+            <article>
+              <h3>Estructura organizacional</h3>
+              <p>{businessPlan.hr?.organizationalStructure ? 'Guardado en el plan' : 'Ejemplo inicial aún no guardado'}</p>
+              <p>Dotación proyectada y cargos del estudio.</p>
+              <Link to="/organizational-structure">Editar estructura →</Link>
             </article>
           </div>
         </section>

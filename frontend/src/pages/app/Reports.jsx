@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { BUSINESS_PLAN_AREAS } from '../../constants/businessPlanAreas';
 import { useBusinessPlan } from '../../hooks/useBusinessPlan';
 import { countPlanFields, hasPlanData } from '../../utils/planProgress.mjs';
+import { getWinazFormOverview } from '../../utils/winazFormOverview.mjs';
 
 const Reports = () => {
   const {
@@ -69,9 +70,12 @@ const Reports = () => {
 
   const metrics = [
     { label: 'Áreas con información', value: `${areasWithData.length} de ${BUSINESS_PLAN_AREAS.length}`, icon: CheckCircle2 },
-    { label: 'Avance del plan', value: `${completionPercentage}%`, icon: BarChart3 },
-    { label: 'Áreas por completar', value: areasToComplete.length, icon: Target }
+    { label: 'Áreas con datos (%)', value: `${completionPercentage}%`, icon: BarChart3 },
+    { label: 'Áreas sin datos', value: areasToComplete.length, icon: Target }
   ];
+  const winazCanvas = businessPlan.templateId === 'winaz-sample'
+    ? getWinazFormOverview(businessPlan)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -83,7 +87,7 @@ const Reports = () => {
           <div>
             <h1 className="mb-2 text-3xl font-bold text-gray-900">Reportes del plan</h1>
             <p className="text-gray-600">
-              Revisa el avance de las áreas y descarga un archivo con la información guardada de{' '}
+              Revisa qué áreas tienen datos y descarga un archivo con la información guardada de{' '}
               <strong>{businessPlan.name || 'Mi plan estratégico'}</strong>.
             </p>
           </div>
@@ -101,9 +105,10 @@ const Reports = () => {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <article className="rounded-lg bg-white p-4">
               <h3 className="font-semibold text-gray-900">Propuesta y clientes</h3>
+              <p className="text-sm text-gray-600">{winazCanvas.canvasSaved ? 'Canvas guardado' : 'Ejemplo inicial de Canvas aún no guardado'}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
-                {businessPlan.strategic.businessModel.valueProposition.map((item) => <li key={item}>{item}</li>)}
-                {businessPlan.strategic.businessModel.customerSegments.map((item) => <li key={item}>{item}</li>)}
+                {winazCanvas.valueProposition.map((item, index) => <li key={`propuesta-${index}`}>{item}</li>)}
+                {winazCanvas.customerSegments.map((item, index) => <li key={`cliente-${index}`}>{item}</li>)}
               </ul>
             </article>
             <article className="rounded-lg bg-white p-4">
@@ -144,6 +149,7 @@ const Reports = () => {
           </article>
         ))}
       </section>
+      <p className="text-sm text-gray-600">El porcentaje indica áreas con algún dato guardado; no mide formularios completados.</p>
 
       <section className="rounded-xl bg-white p-6 shadow-lg">
         <div className="mb-4">

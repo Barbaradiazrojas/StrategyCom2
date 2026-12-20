@@ -4,6 +4,7 @@ import { businessPlanService } from '../services/businessPlanService';
 import { accountDataStorage } from '../services/accountDataStorage';
 import { WINAZ_SAMPLE_PLAN } from '../constants/winazSamplePlan';
 import { hasPlanData } from '../utils/planProgress.mjs';
+import { getWinazMigration } from '../utils/winazMigration.mjs';
 
 const PLAN_TEMPLATES = [
   { id: 'new-business', name: 'Nuevo emprendimiento', description: 'Estructura inicial para una empresa en etapa de validación.' },
@@ -19,7 +20,9 @@ const createDefaultPlan = (ownerId) => ({
   status: 'draft'
 });
 
-const loadOrCreatePlan = async (ownerId, isWinazDemo = false) => {
+const pendingPlanLoads = new Map();
+
+const loadOrCreatePlanOnce = async (ownerId, isWinazDemo = false) => {
   const plans = await businessPlanService.getBusinessPlans();
   if (!Array.isArray(plans)) throw new Error('La respuesta de planes tiene un formato inválido');
   if (isWinazDemo) {
@@ -37,6 +40,25 @@ const loadOrCreatePlan = async (ownerId, isWinazDemo = false) => {
         if (!samplePlan) throw requestError;
       }
     }
+    let updates = getWinazMigration(samplePlan, WINAZ_SAMPLE_PLAN);
+    if (Object.keys(updates).length) {
+      try {
+        samplePlan = await businessPlanService.updateBusinessPlan(samplePlan.id, {
+          ...updates,
+          expectedUpdatedAt: samplePlan.updatedAt
+        });
+      } catch (requestError) {
+        if (requestError.response?.status !== 409) throw requestError;
+        samplePlan = await businessPlanService.getBusinessPlan(samplePlan.id);
+        updates = getWinazMigration(samplePlan, WINAZ_SAMPLE_PLAN);
+        if (Object.keys(updates).length) {
+          samplePlan = await businessPlanService.updateBusinessPlan(samplePlan.id, {
+            ...updates,
+            expectedUpdatedAt: samplePlan.updatedAt
+          });
+        }
+      }
+    }
     accountDataStorage.setItem(ACTIVE_PLAN_KEY, samplePlan.id);
     return samplePlan;
   }
@@ -45,6 +67,16 @@ const loadOrCreatePlan = async (ownerId, isWinazDemo = false) => {
     return plans.find((plan) => plan.id === activePlanId) || plans[0];
   }
   return businessPlanService.createBusinessPlan(createDefaultPlan(ownerId));
+};
+
+const loadOrCreatePlan = (ownerId, isWinazDemo = false) => {
+  const key = `${ownerId}:${isWinazDemo}`;
+  if (pendingPlanLoads.has(key)) return pendingPlanLoads.get(key);
+  const pending = loadOrCreatePlanOnce(ownerId, isWinazDemo).finally(() => {
+    if (pendingPlanLoads.get(key) === pending) pendingPlanLoads.delete(key);
+  });
+  pendingPlanLoads.set(key, pending);
+  return pending;
 };
 
 export const useBusinessPlan = () => {
@@ -138,7 +170,10 @@ export const useBusinessPlan = () => {
     }
 
     try {
-      const updatedPlan = await businessPlanService.updateBusinessPlan(currentPlan.id, updates);
+      const updatedPlan = await businessPlanService.updateBusinessPlan(currentPlan.id, {
+        ...updates,
+        expectedUpdatedAt: currentPlan.updatedAt
+      });
       setCurrentPlan(updatedPlan, ownerId);
       setError(null);
       return updatedPlan;
