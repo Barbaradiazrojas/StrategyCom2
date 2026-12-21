@@ -2,26 +2,67 @@ import { accountDataStorage } from '../../../services/accountDataStorage.js';
 // frontend/src/pages/app/marketing/MarketingObjectives.jsx
 import React, { useState, useEffect } from 'react';
 import { Target, Plus, Trash2, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '../../../hooks/useAuth';
 import './MarketingObjectives.css';
 
-const MarketingObjectives = () => {
-  const [generalObjective, setGeneralObjective] = useState({
-    company: '',
-    product: '',
-    location: '',
-    description: ''
-  });
-
-  const [specificObjectives, setSpecificObjectives] = useState([
+const winazMarketingObjectivesPreset = {
+  generalObjective: {
+    company: 'Winaz',
+    product: 'Juguetes educativos para padres de niños con TEA',
+    location: 'Viña del Mar, Concón y Santiago',
+    description:
+      'Diseñar un Plan de Marketing que permita a Winaz ser líder en ventas en la industria de Juguetes educativos para padres de niños con TEA en Viña, Concón y Santiago el quinto año de operación.'
+  },
+  specificObjectives: [
     {
       id: 1,
-      especifico: '',
-      medible: '',
-      alcanzable: '',
-      relevante: '',
-      temporal: ''
+      especifico: 'Diseñar un portafolio compuesto por 4 productos y 2 servicios.',
+      medible: 'Lograr un atractivo del 80% del nicho de mercado.',
+      alcanzable: 'Actualizar los productos y servicios una vez al año según las necesidades identificadas.',
+      relevante: 'Ampliar y renovar la oferta para responder a las preferencias de padres de niños con TEA.',
+      temporal: 'Mantener el portafolio actualizado durante toda la operación.'
+    },
+    {
+      id: 2,
+      especifico: 'Generar una fidelización del 77% mediante una estrategia de marketing digital.',
+      medible: 'Alcanzar y mantener una tasa de fidelización del 77%.',
+      alcanzable: 'Diseñar contenido relevante y atractivo en múltiples formatos, centrado en la conciencia y la educación.',
+      relevante: 'Fortalecer la relación con los clientes y aumentar el reconocimiento de la marca Winaz.',
+      temporal: 'Implementar la estrategia desde el segundo año de operación.'
+    },
+    {
+      id: 3,
+      especifico: 'Aumentar la presencia de la marca mediante redes sociales y asociaciones.',
+      medible: 'Obtener 5000 seguidores durante el primer año y aumentar la comunidad en 30% desde el tercer año.',
+      alcanzable: 'Registrar interacciones de Guardado, Comentario y Me gusta, y establecer asociaciones con aliados relevantes.',
+      relevante: 'Ampliar el alcance de la marca y generar relaciones comerciales sostenibles.',
+      temporal: 'Alcanzar 5000 seguidores al término del primer año y aplicar el crecimiento del 30% desde el tercer año.'
+    },
+    {
+      id: 4,
+      especifico: 'Incorporar alianzas estratégicas para ampliar el alcance comercial.',
+      medible: 'Alcanzar una penetración de mercado del 22%.',
+      alcanzable: 'Establecer alianzas con organizaciones, instituciones y canales vinculados al nicho de niños con TEA.',
+      relevante: 'Acceder a nuevos clientes y fortalecer la posición de Winaz en el mercado objetivo.',
+      temporal: 'Lograr una penetración del 22% desde el segundo año de operación.'
     }
-  ]);
+  ]
+};
+
+const MarketingObjectives = () => {
+  const { user } = useAuth();
+  const isWinazDemo = Boolean(user?.isWinazDemo);
+  const [generalObjective, setGeneralObjective] = useState(() => (
+    isWinazDemo
+      ? { ...winazMarketingObjectivesPreset.generalObjective }
+      : { company: '', product: '', location: '', description: '' }
+  ));
+
+  const [specificObjectives, setSpecificObjectives] = useState(() => (
+    isWinazDemo
+      ? winazMarketingObjectivesPreset.specificObjectives.map(objective => ({ ...objective }))
+      : [{ id: 1, especifico: '', medible: '', alcanzable: '', relevante: '', temporal: '' }]
+  ));
 
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState({});
@@ -39,8 +80,19 @@ const MarketingObjectives = () => {
   const handleGeneralObjectiveChange = (field, value) => {
     setGeneralObjective(prev => ({
       ...prev,
-      [field]: value
+      [field]: value,
+      description: ''
     }));
+    setSaved(false);
+  };
+
+  const loadWinazExample = () => {
+    if (!window.confirm('Se reemplazarán los campos visibles por el ejemplo de Winaz. Los datos guardados solo cambiarán si pulsas Guardar Objetivos. ¿Continuar?')) {
+      return;
+    }
+    setGeneralObjective({ ...winazMarketingObjectivesPreset.generalObjective });
+    setSpecificObjectives(winazMarketingObjectivesPreset.specificObjectives.map(objective => ({ ...objective })));
+    setErrors({});
     setSaved(false);
   };
 
@@ -100,7 +152,8 @@ const MarketingObjectives = () => {
     if (validateForm()) {
       const dataToSave = {
         generalObjective,
-        specificObjectives
+        specificObjectives,
+        savedAt: new Date().toISOString()
       };
       accountDataStorage.setItem('marketingObjectives', JSON.stringify(dataToSave));
       setSaved(true);
@@ -109,6 +162,9 @@ const MarketingObjectives = () => {
   };
 
   const getGeneralObjectiveText = () => {
+    if (generalObjective.description) {
+      return generalObjective.description;
+    }
     const { company, product, location } = generalObjective;
     if (company && product && location) {
       return `Diseñar un plan de marketing que permita a la empresa "${company}" ser líder en ventas de ${product} al finalizar el quinto año de operación en ${location}`;
@@ -130,13 +186,21 @@ const MarketingObjectives = () => {
           </div>
         </div>
         
-        <button 
-          onClick={handleSave}
-          className="save-button"
-        >
-          <Save className="w-5 h-5" />
-          Guardar Objetivos
-        </button>
+        <div className="flex items-center gap-3">
+          {isWinazDemo && (
+            <button type="button" onClick={loadWinazExample} className="add-button">
+              Cargar ejemplo Winaz
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSave}
+            className="save-button"
+          >
+            <Save className="w-5 h-5" />
+            Guardar Objetivos
+          </button>
+        </div>
       </div>
 
       {/* Mensaje de guardado exitoso */}
