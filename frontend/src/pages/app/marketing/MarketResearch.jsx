@@ -18,6 +18,51 @@ import {
 } from 'lucide-react';
 import './MarketResearch.css';
 
+const qualitativeResearchPreset = {
+  problem:
+    'Existe una brecha importante en el acceso a servicios y apoyos para las personas con TEA en Chile, especialmente en educación, salud y empleo. Las familias son las principales responsables del cuidado y apoyo de los niños con TEA, lo que genera una gran carga emocional y económica.',
+  objectives: {
+    general:
+      'Diseñar una mezcla de marketing para que permita a la empresa “Winaz” ser líder en ventas de juguetes educativos para padres de niños con TEA al finalizar el quinto año de operación en la comuna de Viña del Mar, Concón y Santiago.',
+    specific: [
+      'Categorizar los atributos más relevantes para la elaboración del portafolio de productos.',
+      'Validar la importancia de herramientas que ayuden a disminuir la frustración de los padres de niños con TEA.',
+      'Fijar los precios de los productos del portafolio.',
+      'Establecer los dos canales de distribución más utilizados para el alcance de los clientes objetivos.'
+    ]
+  },
+  hypothesis: {
+    h0:
+      'El Plan de Marketing NO permitirá a Winaz ser líder en ventas en la industria de juguetes para niños con TEA en Chile el quinto año de operación.',
+    h1:
+      'El Plan de Marketing permitirá a Winaz ser líder en ventas en la industria de juguetes para niños con TEA en Chile el quinto año de operación.'
+  },
+  researchDesign: {
+    tipo: 'descriptivo',
+    instrumentos: ['Entrevista a Expertos', 'Estudios Existentes']
+  },
+  sample: {
+    poblacion: '9',
+    tipo: 'finita',
+    nivelConfianza: '95',
+    errorMuestral: '5',
+    desviacionEstandar: '0.5',
+    tamanoMuestra: 9
+  }
+};
+
+const qualitativeExperts = [
+  ['Francesca Peirano', 'Psicopedagoga', 'Universidad Andres Bello', 'Tutora de una niña con TEA con mutismo'],
+  ['Mauricio Hidalgo', 'Fonoaudiólogo', 'Universidad de Valparaíso', 'Apoyo a NNA con diagnóstico de Autismo'],
+  ['Makarena Alcázar', 'Fonoaudióloga', 'Universidad Santo Tomas', 'Hospital Gustavo Fricke, área infantil'],
+  ['Jayne Araya', 'Fonoaudióloga', 'Universidad Santo Tomas', 'Escuela Isabel Peña Morales'],
+  ['Alondra Mella', 'Fonoaudióloga', 'Universidad de Valparaíso', 'Evaluación y terapia a niños con TEA'],
+  ['Dayans Pacheco Alday', 'Educadora de Párvulos, mención TEL', 'Universidad de Viña del Mar', 'Docente del PIE'],
+  ['Claudio Anabalon', 'Psicólogo', 'Universidad de Valparaíso', 'Psicólogo PIE'],
+  ['Michelle Baeza Daroch', 'Terapeuta ocupacional', 'Universidad Andrés Bello', 'Escuela Naciones Unidas, PIE'],
+  ['Andrea Nuñez', 'Pedagogía en Educación Diferencial', 'USEK', 'Escuela Naciones Unidas, PIE']
+];
+
 const MarketResearch = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [saved, setSaved] = useState(false);
@@ -108,6 +153,41 @@ const MarketResearch = () => {
       ? current.filter(i => i !== instrument)
       : [...current, instrument];
     setResearchDesign(prev => ({ ...prev, instrumentos: updated }));
+  };
+
+  const handleResearchTypeChange = (type) => {
+    setResearchType(type);
+    if (type === 'cualitativa') {
+      setProblem(qualitativeResearchPreset.problem);
+      setObjectives(qualitativeResearchPreset.objectives);
+      setHypothesis(qualitativeResearchPreset.hypothesis);
+      setResearchDesign(qualitativeResearchPreset.researchDesign);
+      setSample(qualitativeResearchPreset.sample);
+      setErrors({});
+      setCurrentStep(1);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const stepIsCompleted = (stepNumber) => {
+    switch (stepNumber) {
+      case 1:
+        return Boolean(problem.trim());
+      case 2:
+        return Boolean(objectives.general.trim() && objectives.specific.some(obj => obj.trim()));
+      case 3:
+        return Boolean(hypothesis.h0.trim() && hypothesis.h1.trim());
+      case 4:
+        return Boolean(researchDesign.tipo && researchDesign.instrumentos.length > 0);
+      case 5:
+        return Boolean(sample.poblacion && sample.tipo);
+      case 6:
+        return researchDesign.instrumentos.length > 0;
+      case 7:
+        return Boolean(problem && objectives.general && hypothesis.h0 && hypothesis.h1);
+      default:
+        return false;
+    }
   };
 
   const validateStep = (step) => {
@@ -220,7 +300,7 @@ const MarketResearch = () => {
         <div className="research-type-grid">
           <div 
             className={`type-card ${researchType === 'cuantitativa' ? 'active' : ''}`}
-            onClick={() => setResearchType('cuantitativa')}
+            onClick={() => handleResearchTypeChange('cuantitativa')}
           >
             <Calculator className="w-8 h-8" />
             <h4>Investigación Cuantitativa</h4>
@@ -228,7 +308,7 @@ const MarketResearch = () => {
           </div>
           <div 
             className={`type-card ${researchType === 'cualitativa' ? 'active' : ''}`}
-            onClick={() => setResearchType('cualitativa')}
+            onClick={() => handleResearchTypeChange('cualitativa')}
           >
             <MessageSquare className="w-8 h-8" />
             <h4>Investigación Cualitativa</h4>
@@ -244,11 +324,11 @@ const MarketResearch = () => {
           return (
             <div key={step.number} className="step-wrapper">
               <div 
-                className={`step-item ${currentStep === step.number ? 'active' : ''} ${currentStep > step.number ? 'completed' : ''}`}
+                className={`step-item ${currentStep === step.number ? 'active' : ''} ${stepIsCompleted(step.number) ? 'completed' : ''}`}
                 onClick={() => setCurrentStep(step.number)}
               >
                 <div className="step-number">
-                  {currentStep > step.number ? (
+                  {stepIsCompleted(step.number) ? (
                     <CheckCircle2 className="w-6 h-6" />
                   ) : (
                     <Icon className="w-6 h-6" />
@@ -603,6 +683,55 @@ const MarketResearch = () => {
               </div>
             </div>
 
+            {researchType === 'cualitativa' && (
+              <>
+                <div className="qualitative-details">
+                  <h3 className="subsection-title">Entrevistas realizadas</h3>
+                  <p className="subsection-description">
+                    Se realizaron entrevistas a 9 especialistas de TEA en Viña del Mar y Santiago.
+                  </p>
+                  <div className="expert-table-wrap">
+                    <table className="expert-table">
+                      <thead>
+                        <tr>
+                          <th>Nombre</th>
+                          <th>Profesión</th>
+                          <th>Institución</th>
+                          <th>Relación con el TEA</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {qualitativeExperts.map(([name, profession, institution, relation]) => (
+                          <tr key={name}>
+                            <td>{name}</td>
+                            <td>{profession}</td>
+                            <td>{institution}</td>
+                            <td>{relation}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="qualitative-details">
+                  <h3 className="subsection-title">Preguntas de la entrevista</h3>
+                  <ol className="interview-questions">
+                    <li>¿Cuáles son las principales barreras que enfrentan los niños con TEA en el desarrollo de su autonomía en distintos entornos?</li>
+                    <li>¿Qué hace que las herramientas actuales sean efectivas para generar autonomía en los niños con TEA?</li>
+                    <li>¿Existen tecnologías o innovaciones digitales que puedan integrarse en juguetes o herramientas educativas?</li>
+                    <li>¿Con qué recursos pueden ser apoyados los padres para facilitar el desarrollo de la autonomía?</li>
+                    <li>¿Qué aspectos de la frustración parental son más comunes y cómo puede abordarlos un modelo de negocios?</li>
+                    <li>¿Consideras que los padres tienen las herramientas necesarias para generar autonomía?</li>
+                    <li>¿Qué opinas respecto a la interacción entre autonomía y entorno social-educativo?</li>
+                    <li>¿Qué valores podrían reforzarse para generar autonomía en los niños con TEA?</li>
+                    <li>¿Qué disciplinas serían beneficiosas para integrar en un equipo de trabajo enfocado en autonomía?</li>
+                    <li>¿Qué herramientas serían buenas para integrar en productos destinados a la autonomía?</li>
+                  </ol>
+                </div>
+              </>
+            )}
+
             <div className="info-box">
               <Info className="w-5 h-5" />
               <div>
@@ -661,6 +790,47 @@ const MarketResearch = () => {
                 </div>
               </div>
             </div>
+
+            {researchType === 'cualitativa' && (
+              <div className="qualitative-conclusions">
+                <h3 className="subsection-title">Conclusiones de la investigación cualitativa</h3>
+                <div className="conclusion-grid">
+                  <div className="conclusion-item">
+                    <h4>Barreras para la autonomía</h4>
+                    <ul>
+                      <li>Entornos inadecuados y escasez de adaptaciones.</li>
+                      <li>Dificultades en vestirse, ir al baño y comunicar necesidades.</li>
+                      <li>Discriminación, exclusión y sobreprotección parental.</li>
+                      <li>Insuficiencia de recursos y redes de apoyo para las familias.</li>
+                    </ul>
+                  </div>
+                  <div className="conclusion-item">
+                    <h4>Herramientas efectivas</h4>
+                    <ul>
+                      <li>Herramientas adaptables a diferentes niveles de necesidad.</li>
+                      <li>Tecnologías digitales y apoyo de profesionales especializados.</li>
+                      <li>Apoyos visuales, auditivos y sensoriales con rutinas claras.</li>
+                    </ul>
+                  </div>
+                  <div className="conclusion-item">
+                    <h4>Apoyo a las familias</h4>
+                    <ul>
+                      <li>Educación sobre TEA y talleres prácticos.</li>
+                      <li>Acompañamiento profesional y apoyo emocional.</li>
+                      <li>Herramientas digitales para enseñar estrategias a los padres.</li>
+                    </ul>
+                  </div>
+                  <div className="conclusion-item">
+                    <h4>Equipo interdisciplinario recomendado</h4>
+                    <ul>
+                      <li>Terapeutas ocupacionales y fonoaudiólogos.</li>
+                      <li>Psicólogos y educadores especializados.</li>
+                      <li>Integración con el entorno social y educativo.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="info-box success">
               <CheckCircle2 className="w-5 h-5" />

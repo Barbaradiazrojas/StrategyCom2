@@ -585,6 +585,74 @@
   border-radius: 10px;
 }
 
+.qualitative-details,
+.qualitative-conclusions {
+  margin: 2rem 0;
+}
+
+.expert-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+}
+
+.expert-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-size: 0.9rem;
+}
+
+.expert-table th,
+.expert-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.expert-table th {
+  background: #eef2ff;
+  color: #3730a3;
+  font-weight: 700;
+}
+
+.expert-table tr:last-child td {
+  border-bottom: none;
+}
+
+.interview-questions {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 1.5rem;
+  color: var(--c-ink-2);
+  line-height: 1.55;
+}
+
+.conclusion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.conclusion-item {
+  padding: 1.25rem;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--c-bg) 0%, #f1f5f9 100%);
+}
+
+.conclusion-item h4 {
+  color: var(--c-ink);
+  margin-bottom: 0.75rem;
+}
+
+.conclusion-item ul {
+  padding-left: 1.25rem;
+  color: var(--c-ink-2);
+  line-height: 1.55;
+}
+
 /* ========================================
    ANALYSIS GUIDE
 ======================================== */
